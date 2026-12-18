@@ -3,1506 +3,784 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Supra Split — Разделение счёта</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Telegram WebApp SDK -->
+  <title>AntiKidala</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Inter Font (fallback close to SF Pro) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
   <style>
     :root {
-      --bg-base: #07070b;
-      --glass-bg: rgba(255, 255, 255, 0.055);
-      --glass-bg-strong: rgba(22, 22, 30, 0.72);
-      --glass-bg-hover: rgba(255, 255, 255, 0.09);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --glass-border-bright: rgba(255, 255, 255, 0.22);
-      --text-primary: #f5f5f7;
-      --text-secondary: rgba(235, 235, 245, 0.62);
-      --text-tertiary: rgba(235, 235, 245, 0.38);
+      --bg: #07090f;
+      --bg-grad-1: rgba(59, 130, 246, 0.22);
+      --bg-grad-2: rgba(168, 85, 247, 0.16);
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-strong: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f5f7fb;
+      --muted: rgba(245, 247, 251, 0.62);
+      --input-bg: rgba(0, 0, 0, 0.34);
+      --bar-bg: rgba(15, 20, 32, 0.88);
+      --accent: #3b82f6;
+      --accent-2: #a855f7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 20px;
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --radius-xl: 26px;
-      --radius-lg: 20px;
-      --radius-md: 14px;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
+    html[data-theme="light"] {
+      --bg: #eef2f8;
+      --bg-grad-1: rgba(59, 130, 246, 0.16);
+      --bg-grad-2: rgba(14, 165, 233, 0.14);
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: rgba(15, 23, 42, 0.62);
+      --input-bg: rgba(255, 255, 255, 0.9);
+      --bar-bg: rgba(255, 255, 255, 0.9);
     }
-
-    input, textarea {
-      user-select: text;
-    }
-
-    html, body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: var(--bg-base);
-      color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Desktop presentation wrapper so it feels like an iPhone Mini App */
-    .viewport-wrapper {
-      min-height: 100dvh;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: stretch;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 20% 10%, rgba(99, 102, 241, 0.18), transparent 42%),
-        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.12), transparent 40%),
-        #050508;
-    }
-
-    .app-shell {
-      position: relative;
-      width: 100%;
-      max-width: 430px;
+        radial-gradient(circle at 12% 8%, var(--bg-grad-1), transparent 45%),
+        radial-gradient(circle at 88% 18%, var(--bg-grad-2), transparent 45%),
+        var(--bg);
+      color: var(--text);
       min-height: 100dvh;
-      background: #09090e;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      padding: 16px 14px 108px;
+      transition: background 0.25s ease, color 0.25s ease;
     }
-
-    @media (min-width: 500px) {
-      .viewport-wrapper {
-        padding: 24px 0;
-      }
-      .app-shell {
-        min-height: calc(100dvh - 48px);
-        max-height: 900px;
-        border-radius: 44px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        box-shadow:
-          0 40px 100px rgba(0, 0, 0, 0.78),
-          0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-      }
+    .app { max-width: 540px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; position: relative;
     }
-
-    /* Ambient floating glows behind glass */
-    .ambient-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    .glow-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(75px);
-      opacity: 0.42;
-      animation: floatOrb 14s ease-in-out infinite alternate;
-    }
-
-    .glow-1 {
-      width: 260px;
-      height: 260px;
-      top: -60px;
-      left: -60px;
-      background: #4f46e5;
-    }
-
-    .glow-2 {
-      width: 240px;
-      height: 240px;
-      top: 140px;
-      right: -80px;
-      background: #7c3aed;
-      animation-delay: -5s;
-    }
-
-    .glow-3 {
-      width: 220px;
-      height: 220px;
-      bottom: 80px;
-      left: -50px;
-      background: #059669;
-      opacity: 0.28;
-      animation-delay: -9s;
-    }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(22px, 18px) scale(1.08); }
-    }
-
-    /* Liquid Glass Surfaces */
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid var(--glass-border);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 12px 32px rgba(0, 0, 0, 0.28);
-    }
-
-    .glass-strong {
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      border: 1px solid var(--glass-border-bright);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        0 20px 44px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Scrollable content area */
-    .scroll-area {
-      position: relative;
-      z-index: 1;
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 0 16px 132px;
-      scrollbar-width: none;
-    }
-
-    .scroll-area::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* Segmented Pill Switcher */
-    .segmented-wrap {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    .card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
       backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    input, select {
+      background: var(--input-bg); border: 1px solid var(--border);
+      color: var(--text); border-radius: 14px; padding: 10px 12px; font-size: 15px;
+      outline: none; width: 100%;
+    }
+    input:focus { border-color: var(--accent); }
+    button {
+      border: 1px solid var(--border); background: var(--glass-strong); color: var(--text);
+      border-radius: 14px; padding: 10px 13px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: transform 0.15s var(--spring);
+    }
+    button:active { transform: scale(0.96); }
+    button.primary { background: var(--accent); border-color: transparent; color: #fff; }
+    button.ok { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.45); color: var(--text); }
+    button.ghost { background: transparent; }
+    button.icon-btn {
+      width: 38px; height: 38px; padding: 0; border-radius: 12px;
+      display: grid; place-items: center; font-size: 17px;
     }
 
-    .segmented-indicator {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      left: 4px;
-      width: calc((100% - 8px) / 3);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.28),
-        0 6px 16px rgba(0, 0, 0, 0.25);
-      transition: transform 0.42s var(--spring);
-      pointer-events: none;
+    /* Компактное меню темы */
+    .theme-menu {
+      position: absolute; top: 46px; right: 0; z-index: 40;
+      background: var(--bar-bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 6px; min-width: 146px;
+      backdrop-filter: blur(22px); box-shadow: 0 14px 34px rgba(0,0,0,0.32);
+      display: none; flex-direction: column; gap: 4px;
     }
-
-    .segmented-btn {
-      position: relative;
-      z-index: 1;
-      padding: 8px 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      border-radius: 999px;
-      transition: color 0.28s ease;
-      text-align: center;
-      cursor: pointer;
+    .theme-menu.open { display: flex; }
+    .theme-menu button {
+      background: transparent; border: none; text-align: left;
+      padding: 9px 11px; border-radius: 10px; font-size: 13px;
     }
+    .theme-menu button.active { background: var(--glass-strong); }
 
-    .segmented-btn.active {
-      color: #ffffff;
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip {
+      padding: 7px 11px; border-radius: 999px; font-size: 13px;
+      background: var(--glass); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; user-select: none;
     }
-
-    /* Tab Panels */
-    .tab-panel {
-      display: none;
-      animation: panelIn 0.38s var(--spring);
+    .chip.active { background: rgba(59, 130, 246, 0.22); border-color: var(--accent); color: var(--text); }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 8px;
     }
+    .muted { color: var(--muted); font-size: 13px; }
+    .big { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge.ok { background: rgba(34,197,94,0.2); }
+    .badge.warn { background: rgba(245,158,11,0.2); }
 
-    .tab-panel.active {
-      display: block;
+    /* Инфографика полосок */
+    .bar-track {
+      width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
+      background: var(--input-bg); display: flex; margin-top: 8px;
     }
+    .bar-food { background: #3b82f6; height: 100%; }
+    .bar-srv { background: #f59e0b; height: 100%; }
+    .bar-tip { background: #22c55e; height: 100%; }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
 
-    @keyframes panelIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    /* Бильярд */
+    .pool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .player-box {
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      background: var(--input-bg); text-align: center;
     }
-
-    /* Accordion smooth height */
-    .accordion-content {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 0.4s var(--spring), opacity 0.3s ease;
-      opacity: 0;
+    .score-num { font-size: 36px; font-weight: 800; line-height: 1.1; margin: 6px 0; }
+    .vs-bar {
+      width: 100%; height: 14px; border-radius: 999px; overflow: hidden;
+      display: flex; background: var(--input-bg); margin-top: 10px;
     }
+    .vs-p1 { background: linear-gradient(90deg, #3b82f6, #60a5fa); transition: width 0.35s var(--spring); }
+    .vs-p2 { background: linear-gradient(90deg, #a855f7, #c084fc); transition: width 0.35s var(--spring); }
 
-    .accordion-card.open .accordion-content {
-      grid-template-rows: 1fr;
-      opacity: 1;
+    .tabs {
+      position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%); width: min(500px, calc(100% - 20px));
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      padding: 6px; border-radius: 24px; background: var(--bar-bg);
+      border: 1px solid var(--border); backdrop-filter: blur(22px); z-index: 20;
     }
+    .tabs button { background: transparent; border-color: transparent; color: var(--muted); padding: 10px 4px; font-size: 13px; }
+    .tabs button.active { background: var(--glass-strong); border-color: var(--border); color: var(--text); }
 
-    .accordion-inner {
-      overflow: hidden;
+    .overlay {
+      position: fixed; inset: 0; background: var(--bg); z-index: 60;
+      padding: 18px 14px 32px; overflow: auto; display: none;
     }
+    .overlay.open { display: block; }
+    .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); }
+    .seg button { padding: 6px 10px; font-size: 12px; border: none; background: transparent; border-radius: 9px; }
+    .seg button.active { background: var(--glass-strong); }
 
-    .accordion-chevron {
-      transition: transform 0.35s var(--spring);
-    }
-
-    .accordion-card.open .accordion-chevron {
-      transform: rotate(180deg);
-    }
-
-    /* Swipe-to-delete item card */
-    .swipe-row {
-      position: relative;
-      overflow: hidden;
-      border-radius: var(--radius-lg);
-      margin-bottom: 12px;
-    }
-
-    .swipe-delete-bg {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      padding-right: 18px;
-      background: linear-gradient(90deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.92));
-      border-radius: var(--radius-lg);
-    }
-
-    .swipe-card {
-      position: relative;
-      z-index: 1;
-      transition: transform 0.32s var(--spring);
-      touch-action: pan-y;
-    }
-
-    .swipe-card.dragging {
-      transition: none;
-    }
-
-    /* Tactile press effect */
-    .tap-scale {
-      transition: transform 0.18s var(--spring), background-color 0.2s ease, opacity 0.2s ease;
-    }
-
-    .tap-scale:active {
-      transform: scale(0.96);
-    }
-
-    /* Bottom Sheet Modal */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.58);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s ease;
-    }
-
-    .sheet-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .sheet-panel {
-      width: 100%;
-      max-width: 430px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      border-radius: 30px 30px 0 0;
-      background: rgba(20, 20, 28, 0.88);
-      backdrop-filter: blur(32px) saturate(190%);
-      -webkit-backdrop-filter: blur(32px) saturate(190%);
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
-      border-left: 1px solid rgba(255, 255, 255, 0.1);
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
-      transform: translateY(105%);
-      transition: transform 0.44s var(--spring);
-      padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
-    }
-
-    .sheet-backdrop.open .sheet-panel {
-      transform: translateY(0);
-    }
-
-    /* Toast notification */
     .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translate(-50%, -140%);
-      z-index: 80;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: rgba(28, 28, 38, 0.9);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-      transition: transform 0.42s var(--spring-bounce), opacity 0.28s ease;
-      opacity: 0;
-      pointer-events: none;
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      background: var(--bar-bg); border: 1px solid var(--border); padding: 10px 16px;
+      border-radius: 999px; font-size: 13px; z-index: 100; transition: transform 0.3s var(--spring);
     }
-
-    .toast.show {
-      transform: translate(-50%, 0);
-      opacity: 1;
-    }
-
-    /* Popover menu */
-    .menu-popover {
-      position: absolute;
-      top: 56px;
-      right: 16px;
-      z-index: 40;
-      min-width: 190px;
-      border-radius: 18px;
-      padding: 6px;
-      transform-origin: top right;
-      transform: scale(0.88) translateY(-8px);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.28s var(--spring), opacity 0.2s ease;
-    }
-
-    .menu-popover.open {
-      transform: scale(1) translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Subtle tabular numerals */
-    .tabular {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Sticky bottom bar inside app-shell */
-    .bottom-bar {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
-      background: linear-gradient(180deg, rgba(9, 9, 14, 0) 0%, rgba(9, 9, 14, 0.86) 28%, rgba(9, 9, 14, 0.96) 100%);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-
-    .glass-input {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 12px 14px;
-      color: #fff;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .glass-input:focus {
-      border-color: rgba(129, 140, 248, 0.75);
-      background: rgba(255, 255, 255, 0.09);
-    }
-
-    .glass-input::placeholder {
-      color: rgba(235, 235, 245, 0.35);
-    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="viewport-wrapper">
-    <div class="app-shell" id="appShell">
-      <!-- Ambient glowing gradients -->
-      <div class="ambient-layer">
-        <div class="glow-orb glow-1"></div>
-        <div class="glow-orb glow-2"></div>
-        <div class="glow-orb glow-3"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>AntiKidala</h1>
+        <small>Личный пульт стола и бильярда</small>
       </div>
-
-      <!-- Telegram Mini App Top Bar -->
-      <header class="relative z-20 flex items-center justify-between px-4 pt-3 pb-2">
-        <button id="closeBtn" class="tap-scale w-9 h-9 rounded-full glass flex items-center justify-center text-white/80 hover:text-white" aria-label="Закрыть">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-
-        <div class="text-center">
-          <div class="text-[16px] font-bold tracking-tight text-white leading-tight">Supra Split</div>
-          <div class="text-[11px] font-medium text-white/50">Разделение счёта</div>
+      <div>
+        <button class="icon-btn" id="themeToggleBtn" title="Тема">◐</button>
+        <div class="theme-menu" id="themeMenu">
+          <button data-theme="system">🖥 Системная</button>
+          <button data-theme="dark">🌙 Тёмная</button>
+          <button data-theme="light">☀️ Светлая</button>
         </div>
-
-        <button id="menuBtn" class="tap-scale w-9 h-9 rounded-full glass flex items-center justify-center text-white/80 hover:text-white" aria-label="Меню">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="5" cy="12" r="1.8" />
-            <circle cx="12" cy="12" r="1.8" />
-            <circle cx="19" cy="12" r="1.8" />
-          </svg>
-        </button>
-      </header>
-
-      <!-- Top-right popover menu -->
-      <div id="menuPopover" class="menu-popover glass-strong">
-        <button id="openReceiptFromMenu" class="w-full text-left px-3 py-2.5 rounded-xl text-[14px] font-medium text-white/90 hover:bg-white/10 flex items-center gap-2.5 transition">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
-          Показать чек
-        </button>
-        <button id="resetDemoBtn" class="w-full text-left px-3 py-2.5 rounded-xl text-[14px] font-medium text-rose-400 hover:bg-rose-500/15 flex items-center gap-2.5 transition">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-          Сбросить демо
-        </button>
       </div>
+    </header>
 
-      <!-- Segmented Tab Navigation -->
-      <div class="relative z-10 px-4 pt-2 pb-3">
-        <div class="segmented-wrap" id="tabSwitcher">
-          <div class="segmented-indicator" id="tabIndicator"></div>
-          <button class="segmented-btn active" data-tab="summary">Итог</button>
-          <button class="segmented-btn" data-tab="items">Чек <span id="itemsCountBadge" class="opacity-60 font-normal">6</span></button>
-          <button class="segmented-btn" data-tab="friends">Участники <span id="friendsCountBadge" class="opacity-60 font-normal">4</span></button>
+    <!-- ТАБ 1: ЗАКАЗ -->
+    <section id="tab-order">
+      <div class="card">
+        <div class="row-between">
+          <strong>Кто за столом</strong>
+          <span class="muted" id="peopleCount">4 чел.</span>
+        </div>
+        <div class="chips" id="peopleChips"></div>
+        <div class="row" style="margin-top:10px;">
+          <input id="newPersonInput" placeholder="Имя кидака" style="flex:1;" />
+          <button id="addPersonBtn">+ Добавить кидака</button>
         </div>
       </div>
 
-      <!-- Scrollable Main Area -->
-      <main class="scroll-area" id="mainScroll">
-        <!-- TAB 1: SUMMARY -->
-        <section id="tab-summary" class="tab-panel active">
-          <!-- Hero Glass Card -->
-          <div class="glass rounded-[26px] p-4 mb-4">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <button id="editVenueBtn" class="tap-scale flex items-center gap-2 text-left group">
-                <span class="text-base">🇬🇪</span>
-                <span id="venueNameDisplay" class="text-[14px] font-semibold text-white/90 group-hover:text-white transition">Ресторан «Шуши»</span>
-                <svg class="w-3.5 h-3.5 text-white/40 group-hover:text-white/80 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              </button>
-              <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/8 text-white/60 border border-white/10">Сегодня</span>
-            </div>
-
-            <div class="flex items-end justify-between mb-1">
-              <div>
-                <div class="text-[12px] font-medium text-white/50 mb-0.5">Общий счёт</div>
-                <div id="heroTotalAmount" class="text-[32px] font-extrabold tracking-tight text-white tabular leading-none">244.95 ₾</div>
-              </div>
-              <div class="text-right">
-                <div id="heroMenuAmount" class="text-[12px] font-medium text-white/65 tabular">Меню: 213.00 ₾</div>
-                <div id="heroServiceAmount" class="text-[12px] font-medium text-indigo-300 tabular">+15%: 31.95 ₾</div>
-              </div>
-            </div>
-
-            <!-- Service Charge Segmented Pills -->
-            <div class="mt-4 pt-3 border-t border-white/10">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-white/45">Обслуживание</span>
-                <div class="flex items-center gap-1.5" id="servicePills">
-                  <button class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="0">0%</button>
-                  <button class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="10">10%</button>
-                  <button class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="12">12%</button>
-                  <button class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="15">15%</button>
-                  <button id="customServiceBtn" class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="custom">Свой</button>
-                </div>
-              </div>
-              <div id="customServiceRow" class="hidden mt-2 flex items-center gap-2">
-                <input id="customServiceInput" type="number" min="0" max="100" step="0.5" placeholder="Например: 18" class="glass-input !py-2 !text-[13px] tabular" />
-                <button id="applyCustomServiceBtn" class="tap-scale px-4 py-2 rounded-[14px] bg-indigo-500 text-white text-[13px] font-semibold whitespace-nowrap">ОК</button>
-              </div>
-            </div>
-
-            <!-- Multi-colored proportional progress bar -->
-            <div class="mt-4">
-              <div id="shareStackedBar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-white/10"></div>
-              <div id="shareLegend" class="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-1.5 mt-2.5"></div>
-            </div>
-          </div>
-
-          <!-- Collected status line -->
-          <div class="glass rounded-[18px] px-4 py-3 mb-4">
-            <div class="flex items-center justify-between text-[13px] font-semibold mb-2">
-              <span class="text-white/75">Собрано</span>
-              <span id="collectedText" class="tabular text-white">0.00 / 244.95 ₾</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div id="collectedProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <!-- Accordion Participant Cards -->
-          <div class="flex items-center justify-between px-1 mb-2.5">
-            <span class="text-[12px] font-semibold uppercase tracking-wider text-white/45">Кто сколько должен</span>
-            <span class="text-[11px] text-white/40">Нажми для деталей</span>
-          </div>
-          <div id="summaryCardsList" class="space-y-2.5"></div>
-        </section>
-
-        <!-- TAB 2: ITEMS (CHEK) -->
-        <section id="tab-items" class="tab-panel">
-          <div class="flex items-center justify-between px-1 mb-3">
-            <div>
-              <h2 class="text-[17px] font-bold text-white">Позиции в чеке</h2>
-              <p class="text-[12px] text-white/45">Свайп влево — удалить • Тап по имени — делить</p>
-            </div>
-            <button id="addItemBtnTop" class="tap-scale px-3.5 py-2 rounded-full bg-indigo-500/90 hover:bg-indigo-500 text-white text-[13px] font-semibold shadow-lg shadow-indigo-500/25 flex items-center gap-1.5">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              Добавить
-            </button>
-          </div>
-
-          <div id="itemsList"></div>
-
-          <button id="addItemBtnBottom" class="tap-scale w-full mt-2 py-3.5 rounded-[20px] glass text-white/90 font-semibold text-[15px] flex items-center justify-center gap-2 border-dashed border-white/20 hover:bg-white/10">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            Добавить позицию
-          </button>
-        </section>
-
-        <!-- TAB 3: FRIENDS -->
-        <section id="tab-friends" class="tab-panel">
-          <div class="px-1 mb-3">
-            <h2 class="text-[17px] font-bold text-white">Участники</h2>
-            <p class="text-[12px] text-white/45">От 1 до 8 друзей за одним столом</p>
-          </div>
-
-          <!-- Inline add friend form -->
-          <form id="addFriendForm" class="glass rounded-[20px] p-3 mb-4 flex items-center gap-2">
-            <input id="newFriendInput" type="text" maxlength="20" placeholder="Имя друга (например, Давид)" class="glass-input !py-2.5 !text-[14px]" />
-            <button type="submit" class="tap-scale px-4 py-2.5 rounded-[14px] bg-white text-black font-semibold text-[14px] whitespace-nowrap shadow-md">
-              Добавить
-            </button>
-          </form>
-
-          <div id="friendsList" class="space-y-2.5"></div>
-        </section>
-      </main>
-
-      <!-- Bottom Sticky Glass Action Bar -->
-      <div class="bottom-bar" id="bottomBar">
-        <div class="flex items-center gap-2.5">
-          <button id="shareBtn" class="tap-scale flex-1 py-3.5 rounded-[18px] bg-white text-[#0b0b10] font-bold text-[15px] shadow-[0_10px_28px_rgba(255,255,255,0.16)] flex items-center justify-center gap-2">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-            Поделиться в чат
-          </button>
-          <button id="showReceiptBtn" class="tap-scale px-4 py-3.5 rounded-[18px] glass text-white font-semibold text-[14px] flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
-            Чек
-          </button>
+      <div class="card">
+        <strong>Добавить позицию</strong>
+        <div class="row" style="margin-top:8px;">
+          <input id="dishName" placeholder="Например: Хинкали" style="flex:2;" />
+          <input id="dishPrice" type="number" step="0.1" placeholder="Цена ₾" style="flex:1;" />
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="toast">
-    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[12px]">✓</span>
-    <span id="toastText">Скопировано для Telegram!</span>
-  </div>
-
-  <!-- Bottom Sheet: Add Item -->
-  <div id="addItemSheet" class="sheet-backdrop" role="dialog" aria-modal="true">
-    <div class="sheet-panel">
-      <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-[19px] font-bold text-white">Новая позиция</h3>
-        <button data-close-sheet="addItemSheet" class="tap-scale w-8 h-8 rounded-full bg-white/10 text-white/70 flex items-center justify-center">✕</button>
+        <div class="row" style="margin-top:8px;">
+          <input id="dishQty" type="number" min="1" value="1" placeholder="Кол-во" style="max-width:105px;" />
+          <div class="chips" style="margin-top:0; flex:1;" id="qtyPresets">
+            <span class="chip" data-qty="1">×1</span>
+            <span class="chip" data-qty="5">×5</span>
+            <span class="chip" data-qty="10">×10</span>
+            <span class="chip" data-qty="20">×20</span>
+            <span class="chip" data-qty="50">×50</span>
+          </div>
+        </div>
+        <div class="muted" style="margin-top:8px;">Кто ест (пусто = все за столом):</div>
+        <div class="chips" id="dishConsumers"></div>
+        <button class="primary" id="addDishBtn" style="width:100%; margin-top:12px;">Добавить</button>
       </div>
 
-      <form id="addItemForm" class="space-y-4">
-        <div>
-          <label class="block text-[12px] font-medium text-white/55 mb-1.5">Название блюда или напитка</label>
-          <input id="itemNameInput" type="text" required placeholder="Например: Хачапури по-имеретински" class="glass-input" />
+      <div class="card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong>Заказ</strong>
+          <span class="muted" id="subtotalText">0.0 ₾</span>
         </div>
-
-        <div>
-          <label class="block text-[12px] font-medium text-white/55 mb-1.5">Цена (₾)</label>
-          <input id="itemPriceInput" type="number" required min="0.01" step="0.01" placeholder="25.00" class="glass-input tabular" />
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="text-[12px] font-medium text-white/55">Кто заказывал?</label>
-            <button type="button" id="selectAllFriendsBtn" class="text-[12px] font-semibold text-indigo-300 hover:text-indigo-200">Выбрать всех</button>
-          </div>
-          <div id="addItemParticipantsChips" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <button type="submit" class="tap-scale w-full py-3.5 rounded-[18px] bg-indigo-500 text-white font-bold text-[15px] shadow-lg shadow-indigo-500/30 mt-2">
-          Добавить в счёт
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Bottom Sheet: Itemized Receipt -->
-  <div id="receiptSheet" class="sheet-backdrop" role="dialog" aria-modal="true">
-    <div class="sheet-panel">
-      <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h3 class="text-[19px] font-bold text-white">Детализация чека</h3>
-          <p id="receiptVenueSubtitle" class="text-[12px] text-white/50">Ресторан «Шуши»</p>
-        </div>
-        <button data-close-sheet="receiptSheet" class="tap-scale w-8 h-8 rounded-full bg-white/10 text-white/70 flex items-center justify-center">✕</button>
+        <div id="itemsList"></div>
       </div>
-      <div id="receiptBody" class="mt-3 space-y-2 border-t border-b border-dashed border-white/15 py-4 text-[14px]"></div>
-      <div id="receiptTotals" class="mt-4 space-y-1.5 text-[14px]"></div>
-      <button data-close-sheet="receiptSheet" class="tap-scale w-full mt-5 py-3 rounded-[16px] glass text-white font-semibold text-[15px]">
-        Готово
+
+      <button class="primary" id="openListBtn" style="width:100%; padding:14px; font-size:15px;">
+        📋 Лист (для официанта и по людям)
       </button>
+    </section>
+
+    <!-- ТАБ 2: ИТОГ -->
+    <section id="tab-summary" class="hidden">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="muted">Общий счёт (с округлением 0.5 ₾)</div>
+            <div class="big" id="grandTotalText">0.0 ₾</div>
+          </div>
+          <button class="primary" id="shareBtn">В чат</button>
+        </div>
+
+        <div class="bar-track" id="totalBar">
+          <div class="bar-food" id="barFood" style="width:100%"></div>
+          <div class="bar-srv" id="barSrv" style="width:0%"></div>
+          <div class="bar-tip" id="barTip" style="width:0%"></div>
+        </div>
+        <div class="legend" id="totalLegend"></div>
+
+        <div style="margin-top:12px;">
+          <div class="muted">Сервис заведения (%)</div>
+          <div class="chips" id="serviceChips">
+            <span class="chip" data-srv="0">0%</span>
+            <span class="chip" data-srv="10">10%</span>
+            <span class="chip" data-srv="15">15%</span>
+            <span class="chip" data-srv="18">18%</span>
+            <input id="customService" type="number" step="0.5" placeholder="Свой %" style="max-width:105px; padding:7px 10px;" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div class="muted">Чаевые сверху в ₾ (поровну на всех)</div>
+          <div class="chips" id="tipChips">
+            <span class="chip" data-tip="0">0 ₾</span>
+            <span class="chip" data-tip="10">10 ₾</span>
+            <span class="chip" data-tip="20">20 ₾</span>
+            <span class="chip" data-tip="40">40 ₾</span>
+            <input id="customTip" type="number" step="1" placeholder="Свой ₾" style="max-width:105px; padding:7px 10px;" />
+          </div>
+        </div>
+
+        <div class="row-between" style="margin-top:12px;">
+          <span class="muted">Округлять доли до 0.5 ₾</span>
+          <input type="checkbox" id="roundHalfToggle" checked style="width:20px; height:20px;" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="muted">Личный номер для перевода</div>
+            <strong id="phoneText">60701160619</strong>
+          </div>
+          <button id="copyPhoneBtn">Копировать</button>
+        </div>
+      </div>
+
+      <div id="sharesList"></div>
+
+      <div class="row" style="margin-top:8px;">
+        <button class="ok" id="saveHistoryBtn" style="flex:1;">Сохранить ужин</button>
+        <button class="ghost" id="resetDinnerBtn">Новый ужин</button>
+      </div>
+    </section>
+
+    <!-- ТАБ 3: БИЛЬЯРД -->
+    <section id="tab-billiard" class="hidden">
+      <div class="card">
+        <div class="row-between">
+          <strong>Общий счёт дней</strong>
+          <span class="muted" id="totalDaysLabel">0 дней</span>
+        </div>
+        <div class="row-between" style="margin-top:10px;">
+          <div>
+            <div class="muted" id="bName1Label">Я</div>
+            <div class="big" id="bDays1">0</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="muted" id="bName2Label">Друг</div>
+            <div class="big" id="bDays2">0</div>
+          </div>
+        </div>
+        <div class="vs-bar">
+          <div class="vs-p1" id="vsBar1" style="width:50%"></div>
+          <div class="vs-p2" id="vsBar2" style="width:50%"></div>
+        </div>
+        <div class="row-between muted" style="margin-top:8px;">
+          <span id="bTotalFrames1">Партий: 0</span>
+          <span id="bTotalFrames2">Партий: 0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong>Новая игровая сессия</strong>
+          <input type="date" id="bDate" style="max-width:155px; padding:6px 10px; font-size:13px;" />
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="bName1" placeholder="Игрок 1" style="flex:1;" />
+          <input id="bName2" placeholder="Игрок 2" style="flex:1;" />
+        </div>
+        <div class="pool-grid">
+          <div class="player-box">
+            <div class="muted" id="bCurLabel1">Я</div>
+            <div class="score-num" id="bCurScore1">0</div>
+            <div class="row" style="justify-content:center;">
+              <button data-bdelta="1:-1">−</button>
+              <button class="primary" data-bdelta="1:1">+1</button>
+            </div>
+          </div>
+          <div class="player-box">
+            <div class="muted" id="bCurLabel2">Друг</div>
+            <div class="score-num" id="bCurScore2">0</div>
+            <div class="row" style="justify-content:center;">
+              <button data-bdelta="2:-1">−</button>
+              <button class="primary" data-bdelta="2:1">+1</button>
+            </div>
+          </div>
+        </div>
+        <button class="ok" id="saveBilliardDayBtn" style="width:100%; margin-top:12px;">Сохранить день</button>
+      </div>
+
+      <div class="card">
+        <strong style="display:block; margin-bottom:8px;">История дней</strong>
+        <div id="billiardHistory"></div>
+      </div>
+    </section>
+
+    <!-- ТАБ 4: ИСТОРИЯ РЕСТОРАНА -->
+    <section id="tab-history" class="hidden">
+      <div id="historyList"></div>
+    </section>
+  </div>
+
+  <!-- Полноэкранный Лист -->
+  <div class="overlay" id="listOverlay">
+    <div class="app">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h2 style="margin:0;">Лист заказа</h2>
+        <button id="closeListBtn">Закрыть</button>
+      </div>
+      <div class="seg" style="margin-bottom:12px;">
+        <button class="active" data-mode="waiter">Для официанта</button>
+        <button data-mode="people">По кидакам</button>
+      </div>
+      <div class="card" id="listOverlayContent"></div>
     </div>
   </div>
 
-  <!-- Bottom Sheet: Edit Venue Name -->
-  <div id="venueSheet" class="sheet-backdrop" role="dialog" aria-modal="true">
-    <div class="sheet-panel">
-      <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
-      <h3 class="text-[18px] font-bold text-white mb-3">Название ресторана</h3>
-      <form id="venueForm" class="space-y-3">
-        <input id="venueInput" type="text" required maxlength="40" class="glass-input" />
-        <button type="submit" class="tap-scale w-full py-3.5 rounded-[16px] bg-white text-black font-bold text-[15px]">
-          Сохранить
-        </button>
-      </form>
-    </div>
-  </div>
+  <nav class="tabs">
+    <button class="active" data-tab="order">Заказ</button>
+    <button data-tab="summary">Итог</button>
+    <button data-tab="billiard">Бильярд</button>
+    <button data-tab="history">История</button>
+  </nav>
 
   <script>
-    (() => {
-      // Safe Telegram WebApp SDK integration
-      const tg = window.Telegram?.WebApp || null;
-      if (tg) {
-        try {
-          tg.ready();
-          tg.expand();
-          tg.setHeaderColor?.('#09090e');
-          tg.setBackgroundColor?.('#09090e');
-        } catch (e) {}
+    const KEY = 'antikidala_v3';
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
+    const defaultState = () => ({
+      theme: 'system',
+      phone: '60701160619',
+      people: ['Шакира', 'Ачико', 'Буха', 'Арсен'],
+      servicePct: 0,
+      extraTipGel: 0,
+      roundHalf: true,
+      items: [],
+      paidBy: {},
+      history: [],
+      billiard: {
+        p1: 'Я',
+        p2: 'Друг',
+        cur1: 0,
+        cur2: 0,
+        date: todayISO(),
+        days: []
       }
+    });
 
-      const haptic = (type = 'light') => {
-        try {
-          if (tg?.HapticFeedback) {
-            if (type === 'success' || type === 'warning' || type === 'error') {
-              tg.HapticFeedback.notificationOccurred(type);
-            } else {
-              tg.HapticFeedback.impactOccurred(type);
-            }
-          }
-        } catch (e) {}
-      };
+    let state = loadState();
+    let selectedConsumers = new Set();
+    let listMode = 'waiter';
 
-      const STORAGE_KEY = 'supra_split_state_v1';
-
-      const PALETTE = [
-        '#3b82f6', // blue
-        '#f59e0b', // amber
-        '#10b981', // emerald
-        '#a855f7', // purple
-        '#ec4899', // pink
-        '#06b6d4', // cyan
-        '#f97316', // orange
-        '#84cc16', // lime
-      ];
-
-      const getInitialDemoState = () => ({
-        venue: 'Ресторан «Шуши»',
-        serviceRate: 15,
-        participants: [
-          { id: 'p1', name: 'Георгий', color: '#3b82f6', paid: false },
-          { id: 'p2', name: 'Нино', color: '#f59e0b', paid: false },
-          { id: 'p3', name: 'Лука', color: '#10b981', paid: false },
-          { id: 'p4', name: 'Анна', color: '#a855f7', paid: true },
-        ],
-        items: [
-          { id: 'i1', name: 'Хачапури по-аджарски', price: 22.00, sharedBy: ['p1', 'p2', 'p3', 'p4'] },
-          { id: 'i2', name: 'Хинкали (20 шт)', price: 40.00, sharedBy: ['p1', 'p3', 'p4'] },
-          { id: 'i3', name: 'Салат Цезарь с курицей', price: 28.00, sharedBy: ['p4'] },
-          { id: 'i4', name: 'Вино Саперави (бутылка)', price: 65.00, sharedBy: ['p1', 'p2', 'p4'] },
-          { id: 'i5', name: 'Лимонад Тархун (3 шт)', price: 24.00, sharedBy: ['p2', 'p3', 'p4'] },
-          { id: 'i6', name: 'Шашлык свиной', price: 34.00, sharedBy: ['p1', 'p3'] },
-        ],
-      });
-
-      const loadState = () => {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return getInitialDemoState();
-          const parsed = JSON.parse(raw);
-          if (!parsed.participants?.length) return getInitialDemoState();
-          return parsed;
-        } catch {
-          return getInitialDemoState();
-        }
-      };
-
-      const saveState = () => {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {}
-      };
-
-      let state = loadState();
-      let activeTab = 'summary';
-      let openAccordions = new Set();
-      let selectedFriendsForNewItem = new Set(state.participants.map(p => p.id));
-
-      // Helpers
-      const fmt = (num) => Number(num || 0).toFixed(2);
-      const escapeHtml = (str) => String(str).replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
-
-      // Toast
-      let toastTimer = null;
-      const showToast = (msg) => {
-        const toast = document.getElementById('toast');
-        document.getElementById('toastText').textContent = msg;
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
-      };
-
-      // Exact calculation with 0.01 ₾ tetri distribution
-      const computeTotals = () => {
-        const menuCents = state.items.reduce((sum, item) => sum + Math.round(item.price * 100), 0);
-        const serviceCents = Math.round(menuCents * (state.serviceRate / 100));
-        const grandTotalCents = menuCents + serviceCents;
-
-        const map = {};
-        state.participants.forEach(p => {
-          map[p.id] = {
-            participant: p,
-            menuCents: 0,
-            serviceCents: 0,
-            totalCents: 0,
-            breakdown: [],
-          };
-        });
-
-        // Distribute each item's exact cents across its assigned participants
-        state.items.forEach(item => {
-          const validIds = item.sharedBy.filter(id => map[id]);
-          if (!validIds.length) return;
-          const itemCents = Math.round(item.price * 100);
-          const count = validIds.length;
-          const base = Math.floor(itemCents / count);
-          let rem = itemCents - base * count;
-
-          validIds.forEach(id => {
-            const share = base + (rem > 0 ? 1 : 0);
-            if (rem > 0) rem--;
-            map[id].menuCents += share;
-            map[id].breakdown.push({
-              name: item.name,
-              fraction: count === 1 ? '1/1' : `1/${count}`,
-              amount: share / 100,
-              fullPrice: item.price,
-            });
-          });
-        });
-
-        // Distribute service charge proportionally using Largest Remainder method
-        const activeEntries = state.participants
-          .map(p => map[p.id])
-          .filter(e => e.menuCents > 0);
-
-        const assignedMenuSum = activeEntries.reduce((s, e) => s + e.menuCents, 0);
-        const targetServiceCents = assignedMenuSum > 0
-          ? Math.round(assignedMenuSum * (state.serviceRate / 100))
-          : 0;
-
-        if (assignedMenuSum > 0 && targetServiceCents > 0) {
-          const exactShares = activeEntries.map(entry => {
-            const exact = (targetServiceCents * entry.menuCents) / assignedMenuSum;
-            const floored = Math.floor(exact);
-            return { entry, floored, rem: exact - floored };
-          });
-          let left = targetServiceCents - exactShares.reduce((s, x) => s + x.floored, 0);
-          exactShares.sort((a, b) => b.rem - a.rem);
-          for (let i = 0; i < exactShares.length; i++) {
-            const add = i < left ? 1 : 0;
-            exactShares[i].entry.serviceCents = exactShares[i].floored + add;
-          }
-        }
-
-        const results = state.participants.map(p => {
-          const entry = map[p.id];
-          entry.totalCents = entry.menuCents + entry.serviceCents;
-          return {
-            participant: p,
-            menu: entry.menuCents / 100,
-            service: entry.serviceCents / 100,
-            total: entry.totalCents / 100,
-            totalCents: entry.totalCents,
-            breakdown: entry.breakdown,
-          };
-        });
-
-        const collectedCents = results
-          .filter(r => r.participant.paid)
-          .reduce((s, r) => s + r.totalCents, 0);
-
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+        const def = defaultState();
         return {
-          menuTotal: menuCents / 100,
-          serviceTotal: serviceCents / 100,
-          grandTotal: grandTotalCents / 100,
-          collected: collectedCents / 100,
-          results,
+          ...def,
+          ...raw,
+          billiard: { ...def.billiard, ...(raw.billiard || {}) }
         };
-      };
+      } catch {
+        return defaultState();
+      }
+    }
+    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
 
-      // Render Summary Tab
-      const renderSummary = () => {
-        const { menuTotal, serviceTotal, grandTotal, collected, results } = computeTotals();
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
 
-        document.getElementById('venueNameDisplay').textContent = state.venue;
-        document.getElementById('heroTotalAmount').textContent = `${fmt(grandTotal)} ₾`;
-        document.getElementById('heroMenuAmount').textContent = `Меню: ${fmt(menuTotal)} ₾`;
-        document.getElementById('heroServiceAmount').textContent = `+${state.serviceRate}%: ${fmt(serviceTotal)} ₾`;
+    function applyTheme() {
+      const isLight = state.theme === 'light' ||
+        (state.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+      document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
+      document.querySelectorAll('#themeMenu button').forEach(b => {
+        b.classList.toggle('active', b.dataset.theme === state.theme);
+      });
+      if (tg?.setHeaderColor) {
+        try { tg.setHeaderColor(isLight ? '#eef2f8' : '#07090f'); } catch {}
+      }
+    }
+    matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+      if (state.theme === 'system') applyTheme();
+    });
 
-        // Service pills active state
-        const presetRates = [0, 10, 12, 15];
-        const isCustom = !presetRates.includes(Number(state.serviceRate));
-        document.querySelectorAll('.service-pill').forEach(btn => {
-          const rate = btn.dataset.rate;
-          const active = (rate === 'custom' && isCustom) || Number(rate) === Number(state.serviceRate);
-          btn.className = `service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition ${
-            active
-              ? 'bg-white text-black border-white shadow-sm'
-              : 'bg-white/5 text-white/70 border-white/12 hover:bg-white/10'
-          }`;
-          if (rate === 'custom') {
-            btn.textContent = isCustom ? `${state.serviceRate}%` : 'Свой';
-          }
+    function roundHalf(v) { return state.roundHalf ? Math.round(v * 2) / 2 : Math.round(v * 100) / 100; }
+
+    function computeShares() {
+      const base = {};
+      state.people.forEach(p => base[p] = 0);
+      let subtotal = 0;
+
+      state.items.forEach(it => {
+        const line = (Number(it.price) || 0) * (Number(it.qty) || 1);
+        subtotal += line;
+        const cons = (it.consumers && it.consumers.length) ? it.consumers : state.people;
+        const share = line / cons.length;
+        cons.forEach(p => { if (base[p] !== undefined) base[p] += share; });
+      });
+
+      const serviceTotal = subtotal * ((Number(state.servicePct) || 0) / 100);
+      const tipTotal = Number(state.extraTipGel) || 0;
+      const tipPerPerson = state.people.length ? tipTotal / state.people.length : 0;
+
+      const rows = state.people.map(p => {
+        const food = base[p] || 0;
+        const srv = subtotal > 0 ? serviceTotal * (food / subtotal) : 0;
+        const total = roundHalf(food + srv + tipPerPerson);
+        return { person: p, food, srv, tip: tipPerPerson, total, paid: !!state.paidBy[p] };
+      });
+
+      const grandTotal = rows.reduce((s, r) => s + r.total, 0);
+      return { subtotal, serviceTotal, tipTotal, rows, grandTotal };
+    }
+
+    function renderListOverlay() {
+      const el = document.getElementById('listOverlayContent');
+      if (listMode === 'waiter') {
+        const agg = {};
+        state.items.forEach(it => { agg[it.name] = (agg[it.name] || 0) + (Number(it.qty) || 1); });
+        const keys = Object.keys(agg);
+        el.innerHTML = keys.length
+          ? keys.map(k => `<div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border); font-size:17px;"><span>${k}</span><strong>×${agg[k]}</strong></div>`).join('')
+          : '<div class="muted">Заказ пока пуст</div>';
+        return;
+      }
+      const byPerson = {};
+      state.people.forEach(p => byPerson[p] = []);
+      state.items.forEach(it => {
+        const cons = (it.consumers && it.consumers.length) ? it.consumers : state.people;
+        const per = (Number(it.qty) || 1) / cons.length;
+        cons.forEach(p => {
+          if (!byPerson[p]) byPerson[p] = [];
+          byPerson[p].push(`${it.name} (${per % 1 === 0 ? per : per.toFixed(1)} шт)`);
         });
+      });
+      el.innerHTML = state.people.map(p => `
+        <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <strong>${p}</strong>
+          <div class="muted" style="margin-top:4px;">${(byPerson[p] || []).join(', ') || 'Пусто'}</div>
+        </div>
+      `).join('');
+    }
 
-        // Stacked proportional bar & legend
-        const barEl = document.getElementById('shareStackedBar');
-        const legendEl = document.getElementById('shareLegend');
-        const totalForBar = results.reduce((s, r) => s + r.total, 0) || 1;
+    function renderBilliard() {
+      const b = state.billiard;
+      document.getElementById('bName1').value = b.p1;
+      document.getElementById('bName2').value = b.p2;
+      document.getElementById('bDate').value = b.date || todayISO();
+      document.getElementById('bName1Label').textContent = b.p1;
+      document.getElementById('bName2Label').textContent = b.p2;
+      document.getElementById('bCurLabel1').textContent = b.p1;
+      document.getElementById('bCurLabel2').textContent = b.p2;
+      document.getElementById('bCurScore1').textContent = b.cur1;
+      document.getElementById('bCurScore2').textContent = b.cur2;
 
-        barEl.innerHTML = results
-          .filter(r => r.total > 0)
-          .map(r => {
-            const pct = (r.total / totalForBar) * 100;
-            return `<div style="width:${pct}%; background:${r.participant.color};" class="h-full transition-all duration-500"></div>`;
-          }).join('');
+      let days1 = 0, days2 = 0, frames1 = 0, frames2 = 0;
+      b.days.forEach(d => {
+        frames1 += d.s1; frames2 += d.s2;
+        if (d.s1 > d.s2) days1++;
+        else if (d.s2 > d.s1) days2++;
+      });
+      const totalDays = days1 + days2;
+      const pct1 = totalDays > 0 ? Math.round((days1 / totalDays) * 100) : 50;
+      document.getElementById('bDays1').textContent = days1;
+      document.getElementById('bDays2').textContent = days2;
+      document.getElementById('totalDaysLabel').textContent = `${b.days.length} сессий`;
+      document.getElementById('vsBar1').style.width = `${pct1}%`;
+      document.getElementById('vsBar2').style.width = `${100 - pct1}%`;
+      document.getElementById('bTotalFrames1').textContent = `Партий: ${frames1}`;
+      document.getElementById('bTotalFrames2').textContent = `Партий: ${frames2}`;
 
-        legendEl.innerHTML = results.map(r => `
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-2 h-2 rounded-full shrink-0" style="background:${r.participant.color};"></span>
-            <div class="min-w-0">
-              <div class="text-[11px] text-white/55 truncate">${escapeHtml(r.participant.name)}</div>
-              <div class="text-[12px] font-bold text-white tabular">${fmt(r.total)} ₾</div>
-            </div>
-          </div>
-        `).join('');
-
-        // Collected progress
-        document.getElementById('collectedText').textContent = `${fmt(collected)} / ${fmt(grandTotal)} ₾`;
-        const colPct = grandTotal > 0 ? Math.min(100, (collected / grandTotal) * 100) : 0;
-        document.getElementById('collectedProgressBar').style.width = `${colPct}%`;
-
-        // Accordion participant cards
-        const listEl = document.getElementById('summaryCardsList');
-        listEl.innerHTML = results.map(r => {
-          const p = r.participant;
-          const isOpen = openAccordions.has(p.id);
-          const initial = p.name.trim().charAt(0).toUpperCase() || '?';
-
-          const breakdownHtml = r.breakdown.length
-            ? r.breakdown.map(b => `
-                <div class="flex items-center justify-between py-1.5 text-[13px]">
-                  <div class="min-w-0 pr-2">
-                    <span class="text-white/85">${escapeHtml(b.name)}</span>
-                    <span class="text-[11px] text-white/40 ml-1">(${b.fraction})</span>
-                  </div>
-                  <span class="tabular text-white/85 font-medium shrink-0">${fmt(b.amount)} ₾</span>
-                </div>
-              `).join('') + `
-                <div class="flex items-center justify-between pt-2 mt-1 border-t border-white/10 text-[13px]">
-                  <span class="text-indigo-300/90">Обслуживание (${state.serviceRate}%)</span>
-                  <span class="tabular text-indigo-300 font-medium">+${fmt(r.service)} ₾</span>
-                </div>
-              `
-            : `<div class="py-2 text-[13px] text-white/45">Ничего не выбрано в чеке</div>`;
-
-          return `
-            <div class="accordion-card glass rounded-[22px] overflow-hidden ${isOpen ? 'open' : ''}" data-pid="${p.id}">
-              <div class="p-3.5 flex items-center gap-3 cursor-pointer" data-toggle-accordion="${p.id}">
-                <div class="w-11 h-11 rounded-full flex items-center justify-center text-[16px] font-bold text-white shrink-0 shadow-inner" style="background: linear-gradient(135deg, ${p.color}, ${p.color}99); box-shadow: 0 4px 14px ${p.color}44;">
-                  ${escapeHtml(initial)}
-                </div>
-
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[15px] font-bold text-white truncate">${escapeHtml(p.name)}</span>
-                    <svg class="accordion-chevron w-3.5 h-3.5 text-white/40 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-                  </div>
-                  <div class="text-[12px] text-white/50 tabular">
-                    ${fmt(r.menu)} ₾ меню + ${fmt(r.service)} ₾ сервис
-                  </div>
-                </div>
-
-                <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
-                  <div class="text-[17px] font-extrabold tabular ${p.paid ? 'text-emerald-400' : 'text-white'}">${fmt(r.total)} ₾</div>
-                  <button
-                    class="tap-scale px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition ${
-                      p.paid
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35'
-                        : 'bg-amber-500/15 text-amber-300 border-amber-400/30'
-                    }"
-                    data-toggle-paid="${p.id}"
-                  >
-                    ${p.paid ? 'Оплачено ✓' : 'Ожидает'}
-                  </button>
-                </div>
-              </div>
-
-              <div class="accordion-content">
-                <div class="accordion-inner">
-                  <div class="px-4 pb-3.5 pt-2 border-t border-white/10 bg-black/15">
-                    ${breakdownHtml}
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        // Bind accordion & paid events
-        listEl.querySelectorAll('[data-toggle-accordion]').forEach(el => {
-          el.addEventListener('click', (e) => {
-            if (e.target.closest('[data-toggle-paid]')) return;
-            const id = el.dataset.toggleAccordion;
-            haptic('light');
-            if (openAccordions.has(id)) openAccordions.delete(id);
-            else openAccordions.add(id);
-            el.closest('.accordion-card').classList.toggle('open');
-          });
-        });
-
-        listEl.querySelectorAll('[data-toggle-paid]').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const id = btn.dataset.togglePaid;
-            const p = state.participants.find(x => x.id === id);
-            if (!p) return;
-            p.paid = !p.paid;
-            haptic(p.paid ? 'success' : 'light');
-            saveState();
-            renderAll();
-          });
-        });
-      };
-
-      // Render Items Tab with Swipe-to-Delete
-      const renderItems = () => {
-        const listEl = document.getElementById('itemsList');
-        document.getElementById('itemsCountBadge').textContent = state.items.length;
-
-        if (!state.items.length) {
-          listEl.innerHTML = `
-            <div class="glass rounded-[22px] p-8 text-center">
-              <div class="text-3xl mb-2">🍽️</div>
-              <div class="text-[15px] font-semibold text-white/80">Чек пока пуст</div>
-              <div class="text-[13px] text-white/45 mt-1">Добавь первое блюдо или напиток</div>
-            </div>
-          `;
-          return;
-        }
-
-        listEl.innerHTML = state.items.map(item => {
-          const count = item.sharedBy.filter(id => state.participants.some(p => p.id === id)).length;
-          const perPerson = count > 0 ? item.price / count : 0;
-
-          const chipsHtml = state.participants.map(p => {
-            const active = item.sharedBy.includes(p.id);
+      const hEl = document.getElementById('billiardHistory');
+      hEl.innerHTML = b.days.length
+        ? b.days.map((d, i) => {
+            const winner = d.s1 > d.s2 ? b.p1 : (d.s2 > d.s1 ? b.p2 : 'Ничья');
             return `
-              <button
-                class="tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold flex items-center gap-1.5 border transition ${
-                  active
-                    ? 'text-white border-white/25'
-                    : 'bg-white/5 text-white/40 border-white/10 hover:text-white/70'
-                }"
-                style="${active ? `background:${p.color}33; border-color:${p.color}88;` : ''}"
-                data-toggle-item-friend="${item.id}:${p.id}"
-              >
-                <span class="w-2 h-2 rounded-full" style="background:${active ? p.color : 'rgba(255,255,255,0.25)'};"></span>
-                ${escapeHtml(p.name)}
-              </button>
-            `;
-          }).join('');
-
-          return `
-            <div class="swipe-row" data-item-id="${item.id}">
-              <div class="swipe-delete-bg">
-                <button class="text-white font-semibold text-[13px] flex items-center gap-1.5 px-3 py-2 rounded-xl" data-delete-item="${item.id}">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                  Удалить
-                </button>
-              </div>
-              <div class="swipe-card glass rounded-[20px] p-3.5">
-                <div class="flex items-start justify-between gap-2 mb-2.5">
-                  <div class="min-w-0">
-                    <div class="text-[15px] font-bold text-white leading-snug">${escapeHtml(item.name)}</div>
-                    <div class="text-[12px] text-white/45 tabular mt-0.5">
-                      ${count > 0 ? `По ${fmt(perPerson)} ₾ × ${count}` : 'Никто не выбран'}
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-[16px] font-extrabold text-white tabular">${fmt(item.price)} ₾</span>
-                    <button class="tap-scale w-7 h-7 rounded-full bg-white/5 hover:bg-rose-500/20 text-white/40 hover:text-rose-400 flex items-center justify-center transition" data-delete-item="${item.id}" title="Удалить позицию">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                    </button>
-                  </div>
+              <div class="item">
+                <div>
+                  <strong>${d.date}</strong> · <span class="badge ${winner === 'Ничья' ? 'warn' : 'ok'}">${winner === 'Ничья' ? 'Ничья' : `Забрал: ${winner}`}</span>
+                  <div class="muted" style="margin-top:4px;">${b.p1}: ${d.s1} — ${d.s2} :${b.p2}</div>
                 </div>
-                <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
-              </div>
-            </div>
-          `;
-        }).join('');
+                <button class="ghost" data-del-bday="${i}">✕</button>
+              </div>`;
+          }).join('')
+        : '<div class="muted">Пока нет сохранённых дней</div>';
+    }
 
-        // Toggle participant on item
-        listEl.querySelectorAll('[data-toggle-item-friend]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const [itemId, pid] = btn.dataset.toggleItemFriend.split(':');
-            const item = state.items.find(i => i.id === itemId);
-            if (!item) return;
-            haptic('light');
-            if (item.sharedBy.includes(pid)) {
-              item.sharedBy = item.sharedBy.filter(id => id !== pid);
-            } else {
-              item.sharedBy.push(pid);
-            }
-            saveState();
-            renderAll();
-          });
-        });
+    function render() {
+      document.getElementById('peopleCount').textContent = `${state.people.length} чел.`;
+      document.getElementById('peopleChips').innerHTML = state.people.map(p => `<span class="chip active">${p}</span>`).join('');
+      document.getElementById('dishConsumers').innerHTML = state.people.map(p =>
+        `<span class="chip ${selectedConsumers.has(p) ? 'active' : ''}" data-consumer="${p}">${p}</span>`
+      ).join('');
 
-        // Delete item button
-        listEl.querySelectorAll('[data-delete-item]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.deleteItem;
-            haptic('warning');
-            state.items = state.items.filter(i => i.id !== id);
-            saveState();
-            renderAll();
-            showToast('Позиция удалена');
-          });
-        });
+      let subtotal = 0;
+      document.getElementById('itemsList').innerHTML = state.items.length
+        ? state.items.map((it, idx) => {
+            const sum = (Number(it.price) || 0) * (Number(it.qty) || 1);
+            subtotal += sum;
+            const who = (it.consumers && it.consumers.length) ? it.consumers.join(', ') : 'Все';
+            return `<div class="item"><div><strong>${it.name}</strong> <span class="muted">×${it.qty}</span><div class="muted">${who}</div></div><div class="row"><strong>${sum.toFixed(1)} ₾</strong><button class="ghost" data-del="${idx}">✕</button></div></div>`;
+          }).join('')
+        : '<div class="muted">Добавь блюда сверху</div>';
+      document.getElementById('subtotalText').textContent = `${subtotal.toFixed(1)} ₾`;
 
-        // Swipe-to-delete gesture
-        listEl.querySelectorAll('.swipe-card').forEach(card => {
-          let startX = 0;
-          let currentX = 0;
-          let dragging = false;
+      document.getElementById('roundHalfToggle').checked = !!state.roundHalf;
+      document.getElementById('customService').value = state.servicePct || '';
+      document.getElementById('customTip').value = state.extraTipGel || '';
+      document.querySelectorAll('#serviceChips .chip').forEach(ch => ch.classList.toggle('active', Number(ch.dataset.srv) === Number(state.servicePct)));
+      document.querySelectorAll('#tipChips .chip').forEach(ch => ch.classList.toggle('active', Number(ch.dataset.tip) === Number(state.extraTipGel)));
 
-          card.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('button')) return;
-            startX = e.clientX;
-            dragging = true;
-            card.classList.add('dragging');
-          });
+      const calc = computeShares();
+      document.getElementById('grandTotalText').textContent = `${calc.grandTotal.toFixed(1)} ₾`;
 
-          window.addEventListener('pointermove', (e) => {
-            if (!dragging) return;
-            const dx = e.clientX - startX;
-            if (dx < 0) {
-              currentX = Math.max(-110, dx);
-              card.style.transform = `translateX(${currentX}px)`;
-            } else {
-              currentX = 0;
-              card.style.transform = 'translateX(0px)';
-            }
-          });
+      const rawSum = calc.subtotal + calc.serviceTotal + calc.tipTotal;
+      const pFood = rawSum > 0 ? (calc.subtotal / rawSum) * 100 : 100;
+      const pSrv = rawSum > 0 ? (calc.serviceTotal / rawSum) * 100 : 0;
+      const pTip = rawSum > 0 ? (calc.tipTotal / rawSum) * 100 : 0;
+      document.getElementById('barFood').style.width = `${pFood}%`;
+      document.getElementById('barSrv').style.width = `${pSrv}%`;
+      document.getElementById('barTip').style.width = `${pTip}%`;
+      document.getElementById('totalLegend').innerHTML = `
+        <span><i class="dot" style="background:#3b82f6"></i>Еда ${calc.subtotal.toFixed(1)} ₾</span>
+        <span><i class="dot" style="background:#f59e0b"></i>Сервис ${calc.serviceTotal.toFixed(1)} ₾</span>
+        <span><i class="dot" style="background:#22c55e"></i>Чай ${calc.tipTotal.toFixed(1)} ₾</span>
+      `;
 
-          const endDrag = () => {
-            if (!dragging) return;
-            dragging = false;
-            card.classList.remove('dragging');
-            if (currentX < -55) {
-              card.style.transform = 'translateX(-96px)';
-            } else {
-              card.style.transform = 'translateX(0px)';
-            }
-          };
-
-          window.addEventListener('pointerup', endDrag);
-          window.addEventListener('pointercancel', endDrag);
-        });
-      };
-
-      // Render Friends Tab
-      const renderFriends = () => {
-        const { results } = computeTotals();
-        document.getElementById('friendsCountBadge').textContent = state.participants.length;
-
-        const listEl = document.getElementById('friendsList');
-        listEl.innerHTML = results.map(r => {
-          const p = r.participant;
-          const initial = p.name.trim().charAt(0).toUpperCase() || '?';
-          const canDelete = state.participants.length > 1;
-
-          return `
-            <div class="glass rounded-[20px] p-3.5 flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shrink-0" style="background: linear-gradient(135deg, ${p.color}, ${p.color}99);">
-                ${escapeHtml(initial)}
-              </div>
-              <div class="flex-1 min-w-0">
-                <input
-                  type="text"
-                  value="${escapeHtml(p.name)}"
-                  maxlength="20"
-                  data-rename-friend="${p.id}"
-                  class="bg-transparent text-[15px] font-bold text-white outline-none w-full border-b border-transparent focus:border-white/30 pb-0.5"
-                />
-                <div class="text-[12px] text-white/50 tabular">К оплате: ${fmt(r.total)} ₾</div>
-              </div>
-              ${canDelete ? `
-                <button class="tap-scale w-8 h-8 rounded-full bg-white/5 hover:bg-rose-500/20 text-white/45 hover:text-rose-400 flex items-center justify-center transition" data-delete-friend="${p.id}" title="Удалить">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                </button>
-              ` : ''}
-            </div>
-          `;
-        }).join('');
-
-        listEl.querySelectorAll('[data-rename-friend]').forEach(input => {
-          input.addEventListener('change', () => {
-            const p = state.participants.find(x => x.id === input.dataset.renameFriend);
-            const val = input.value.trim();
-            if (p && val) {
-              p.name = val;
-              saveState();
-              renderAll();
-            } else if (p) {
-              input.value = p.name;
-            }
-          });
-        });
-
-        listEl.querySelectorAll('[data-delete-friend]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            if (state.participants.length <= 1) return;
-            const id = btn.dataset.deleteFriend;
-            haptic('warning');
-            state.participants = state.participants.filter(p => p.id !== id);
-            state.items.forEach(item => {
-              item.sharedBy = item.sharedBy.filter(pid => pid !== id);
-            });
-            saveState();
-            renderAll();
-            showToast('Участник удалён');
-          });
-        });
-      };
-
-      const renderAddItemChips = () => {
-        const container = document.getElementById('addItemParticipantsChips');
-        container.innerHTML = state.participants.map(p => {
-          const selected = selectedFriendsForNewItem.has(p.id);
-          return `
-            <button type="button" data-pick-friend="${p.id}" class="tap-scale px-3 py-1.5 rounded-full text-[13px] font-semibold flex items-center gap-1.5 border transition ${
-              selected ? 'text-white' : 'bg-white/5 text-white/45 border-white/12'
-            }" style="${selected ? `background:${p.color}33; border-color:${p.color};` : ''}">
-              <span class="w-2 h-2 rounded-full" style="background:${p.color};"></span>
-              ${escapeHtml(p.name)}
-            </button>
-          `;
-        }).join('');
-
-        container.querySelectorAll('[data-pick-friend]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.pickFriend;
-            haptic('light');
-            if (selectedFriendsForNewItem.has(id)) selectedFriendsForNewItem.delete(id);
-            else selectedFriendsForNewItem.add(id);
-            renderAddItemChips();
-          });
-        });
-      };
-
-      const renderReceiptSheet = () => {
-        const { menuTotal, serviceTotal, grandTotal } = computeTotals();
-        document.getElementById('receiptVenueSubtitle').textContent = state.venue;
-        document.getElementById('receiptBody').innerHTML = state.items.map(i => `
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-white/85">${escapeHtml(i.name)}</span>
-            <span class="tabular text-white font-semibold shrink-0">${fmt(i.price)} ₾</span>
+      document.getElementById('sharesList').innerHTML = calc.rows.map(r => `
+        <div class="card row-between">
+          <div>
+            <strong>${r.person}</strong>
+            <div class="muted">еда ${r.food.toFixed(1)} + серв ${r.srv.toFixed(1)} + чай ${r.tip.toFixed(1)}</div>
           </div>
-        `).join('') || `<div class="text-white/45 text-center py-2">Пусто</div>`;
-
-        document.getElementById('receiptTotals').innerHTML = `
-          <div class="flex justify-between text-white/65">
-            <span>По меню</span>
-            <span class="tabular">${fmt(menuTotal)} ₾</span>
+          <div class="row">
+            <strong>${r.total.toFixed(1)} ₾</strong>
+            <button class="${r.paid ? 'ok' : ''}" data-paid="${r.person}">${r.paid ? 'Оплачено ✓' : 'Должен'}</button>
           </div>
-          <div class="flex justify-between text-indigo-300">
-            <span>Обслуживание (${state.serviceRate}%)</span>
-            <span class="tabular">${fmt(serviceTotal)} ₾</span>
-          </div>
-          <div class="flex justify-between text-white font-extrabold text-[17px] pt-2 border-t border-white/15">
-            <span>Итого</span>
-            <span class="tabular">${fmt(grandTotal)} ₾</span>
-          </div>
-        `;
-      };
+        </div>
+      `).join('');
 
-      const renderAll = () => {
-        renderSummary();
-        renderItems();
-        renderFriends();
-      };
+      document.getElementById('historyList').innerHTML = state.history.length
+        ? state.history.map((h, i) => {
+            const unpaid = h.rows.filter(r => !r.paid);
+            return `<div class="card"><div class="row-between"><strong>${h.date}</strong><span class="badge ${unpaid.length ? 'warn' : 'ok'}">${unpaid.length ? `Должны: ${unpaid.length}` : 'Закрыт ✓'}</span></div><div class="muted" style="margin-top:6px;">Сервис ${h.servicePct}% · Чай ${h.tipTotal} ₾</div><div class="muted" style="margin-top:4px;">${unpaid.length ? unpaid.map(u => `${u.person} (${u.total.toFixed(1)} ₾)`).join(', ') : 'Все рассчитались'}</div><button class="ghost" style="margin-top:8px;" data-del-hist="${i}">Удалить</button></div>`;
+          }).join('')
+        : '<div class="card muted">История пуста</div>';
 
-      // Tab Switching with sliding pill indicator
-      const tabBtns = document.querySelectorAll('.segmented-btn');
-      const indicator = document.getElementById('tabIndicator');
-      const switchTab = (tabName, index) => {
-        activeTab = tabName;
-        haptic('light');
-        tabBtns.forEach((b, i) => b.classList.toggle('active', i === index));
-        indicator.style.transform = `translateX(${index * 100}%)`;
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        document.getElementById(`tab-${tabName}`).classList.add('active');
-        document.getElementById('mainScroll').scrollTo({ top: 0, behavior: 'smooth' });
-      };
+      renderBilliard();
+    }
 
-      tabBtns.forEach((btn, idx) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab, idx));
-      });
+    // Theme menu popup
+    const themeMenu = document.getElementById('themeMenu');
+    document.getElementById('themeToggleBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      themeMenu.classList.toggle('open');
+    });
+    document.addEventListener('click', () => themeMenu.classList.remove('open'));
+    themeMenu.addEventListener('click', e => {
+      const t = e.target.dataset.theme;
+      if (!t) return;
+      state.theme = t;
+      saveState(); applyTheme();
+      themeMenu.classList.remove('open');
+    });
 
-      // Service Charge Pills
-      document.querySelectorAll('.service-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rate = btn.dataset.rate;
-          haptic('light');
-          const customRow = document.getElementById('customServiceRow');
-          if (rate === 'custom') {
-            customRow.classList.toggle('hidden');
-            document.getElementById('customServiceInput').focus();
-          } else {
-            customRow.classList.add('hidden');
-            state.serviceRate = Number(rate);
-            saveState();
-            renderAll();
-          }
+    // Tabs
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['order', 'summary', 'billiard', 'history'].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== btn.dataset.tab);
         });
+        render();
       });
+    });
 
-      document.getElementById('applyCustomServiceBtn').addEventListener('click', () => {
-        const val = parseFloat(document.getElementById('customServiceInput').value);
-        if (!isNaN(val) && val >= 0 && val <= 100) {
-          state.serviceRate = Math.round(val * 10) / 10;
-          document.getElementById('customServiceRow').classList.add('hidden');
-          saveState();
-          renderAll();
-          haptic('success');
-        }
+    // Order actions
+    document.getElementById('qtyPresets').addEventListener('click', e => {
+      if (e.target.dataset.qty) document.getElementById('dishQty').value = e.target.dataset.qty;
+    });
+    document.getElementById('addPersonBtn').addEventListener('click', () => {
+      const name = document.getElementById('newPersonInput').value.trim();
+      if (!name || state.people.includes(name)) return;
+      state.people.push(name);
+      document.getElementById('newPersonInput').value = '';
+      saveState(); render(); toast(`Добавлен: ${name}`);
+    });
+    document.getElementById('dishConsumers').addEventListener('click', e => {
+      const p = e.target.dataset.consumer;
+      if (!p) return;
+      selectedConsumers.has(p) ? selectedConsumers.delete(p) : selectedConsumers.add(p);
+      render();
+    });
+    document.getElementById('addDishBtn').addEventListener('click', () => {
+      const name = document.getElementById('dishName').value.trim();
+      const price = parseFloat(document.getElementById('dishPrice').value) || 0;
+      const qty = Math.max(1, parseInt(document.getElementById('dishQty').value, 10) || 1);
+      if (!name) return toast('Введи название');
+      state.items.push({ name, price, qty, consumers: Array.from(selectedConsumers) });
+      document.getElementById('dishName').value = '';
+      document.getElementById('dishPrice').value = '';
+      document.getElementById('dishQty').value = '1';
+      selectedConsumers.clear();
+      saveState(); render(); toast('Добавлено');
+    });
+    document.getElementById('itemsList').addEventListener('click', e => {
+      if (e.target.dataset.del === undefined) return;
+      state.items.splice(Number(e.target.dataset.del), 1);
+      saveState(); render();
+    });
+
+    // Fullscreen List overlay
+    document.getElementById('openListBtn').addEventListener('click', () => {
+      renderListOverlay();
+      document.getElementById('listOverlay').classList.add('open');
+    });
+    document.getElementById('closeListBtn').addEventListener('click', () => {
+      document.getElementById('listOverlay').classList.remove('open');
+    });
+    document.querySelector('#listOverlay .seg').addEventListener('click', e => {
+      if (!e.target.dataset.mode) return;
+      listMode = e.target.dataset.mode;
+      document.querySelectorAll('#listOverlay .seg button').forEach(b => b.classList.toggle('active', b.dataset.mode === listMode));
+      renderListOverlay();
+    });
+
+    // Summary actions
+    document.getElementById('serviceChips').addEventListener('click', e => {
+      if (e.target.dataset.srv !== undefined) { state.servicePct = Number(e.target.dataset.srv); saveState(); render(); }
+    });
+    document.getElementById('customService').addEventListener('input', e => {
+      state.servicePct = parseFloat(e.target.value) || 0; saveState(); render();
+    });
+    document.getElementById('tipChips').addEventListener('click', e => {
+      if (e.target.dataset.tip !== undefined) { state.extraTipGel = Number(e.target.dataset.tip); saveState(); render(); }
+    });
+    document.getElementById('customTip').addEventListener('input', e => {
+      state.extraTipGel = parseFloat(e.target.value) || 0; saveState(); render();
+    });
+    document.getElementById('roundHalfToggle').addEventListener('change', e => {
+      state.roundHalf = e.target.checked; saveState(); render();
+    });
+    document.getElementById('copyPhoneBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(state.phone);
+      toast(`Скопировано: ${state.phone}`);
+    });
+    document.getElementById('sharesList').addEventListener('click', e => {
+      const p = e.target.dataset.paid;
+      if (!p) return;
+      state.paidBy[p] = !state.paidBy[p];
+      saveState(); render();
+    });
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      const calc = computeShares();
+      const lines = [
+        `AntiKidala · Сервис ${state.servicePct}% · Чай ${calc.tipTotal} ₾`,
+        `Перевод на личный номер: ${state.phone}`,
+        ...calc.rows.map(r => `${r.paid ? '✅' : '⏳'} ${r.person}: ${r.total.toFixed(1)} ₾`)
+      ];
+      navigator.clipboard?.writeText(lines.join('\n'));
+      toast('Сводка скопирована');
+    });
+    document.getElementById('saveHistoryBtn').addEventListener('click', () => {
+      const calc = computeShares();
+      state.history.unshift({ date: new Date().toLocaleDateString('ru-RU'), servicePct: state.servicePct, tipTotal: calc.tipTotal, rows: calc.rows });
+      saveState(); toast('Сохранено в историю');
+    });
+    document.getElementById('resetDinnerBtn').addEventListener('click', () => {
+      state.items = []; state.paidBy = {}; state.extraTipGel = 0;
+      saveState(); render(); toast('Новый ужин готов');
+    });
+    document.getElementById('historyList').addEventListener('click', e => {
+      if (e.target.dataset.delHist === undefined) return;
+      state.history.splice(Number(e.target.dataset.delHist), 1);
+      saveState(); render();
+    });
+
+    // Billiard actions
+    document.getElementById('bName1').addEventListener('input', e => { state.billiard.p1 = e.target.value || 'Я'; saveState(); renderBilliard(); });
+    document.getElementById('bName2').addEventListener('input', e => { state.billiard.p2 = e.target.value || 'Друг'; saveState(); renderBilliard(); });
+    document.getElementById('bDate').addEventListener('change', e => { state.billiard.date = e.target.value; saveState(); });
+    document.querySelectorAll('[data-bdelta]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [p, d] = btn.dataset.bdelta.split(':').map(Number);
+        if (p === 1) state.billiard.cur1 = Math.max(0, state.billiard.cur1 + d);
+        else state.billiard.cur2 = Math.max(0, state.billiard.cur2 + d);
+        saveState(); renderBilliard();
       });
+    });
+    document.getElementById('saveBilliardDayBtn').addEventListener('click', () => {
+      const b = state.billiard;
+      if (b.cur1 === 0 && b.cur2 === 0) return toast('Счёт 0:0 — добавь партии');
+      b.days.unshift({ date: b.date || todayISO(), s1: b.cur1, s2: b.cur2 });
+      b.cur1 = 0; b.cur2 = 0; b.date = todayISO();
+      saveState(); renderBilliard(); toast('День сохранён');
+    });
+    document.getElementById('billiardHistory').addEventListener('click', e => {
+      if (e.target.dataset.delBday === undefined) return;
+      state.billiard.days.splice(Number(e.target.dataset.delBday), 1);
+      saveState(); renderBilliard();
+    });
 
-      // Sheet Controls
-      const openSheet = (id) => {
-        haptic('light');
-        document.getElementById(id).classList.add('open');
-      };
-      const closeSheet = (id) => {
-        document.getElementById(id).classList.remove('open');
-      };
-
-      document.querySelectorAll('[data-close-sheet]').forEach(btn => {
-        btn.addEventListener('click', () => closeSheet(btn.dataset.closeSheet));
-      });
-
-      document.querySelectorAll('.sheet-backdrop').forEach(backdrop => {
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) backdrop.classList.remove('open');
-        });
-      });
-
-      // Open Add Item sheet
-      const handleOpenAddItem = () => {
-        selectedFriendsForNewItem = new Set(state.participants.map(p => p.id));
-        renderAddItemChips();
-        document.getElementById('itemNameInput').value = '';
-        document.getElementById('itemPriceInput').value = '';
-        openSheet('addItemSheet');
-      };
-      document.getElementById('addItemBtnTop').addEventListener('click', handleOpenAddItem);
-      document.getElementById('addItemBtnBottom').addEventListener('click', handleOpenAddItem);
-
-      document.getElementById('selectAllFriendsBtn').addEventListener('click', () => {
-        selectedFriendsForNewItem = new Set(state.participants.map(p => p.id));
-        renderAddItemChips();
-      });
-
-      document.getElementById('addItemForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('itemNameInput').value.trim();
-        const price = parseFloat(document.getElementById('itemPriceInput').value);
-        if (!name || isNaN(price) || price <= 0) return;
-
-        const sharedBy = selectedFriendsForNewItem.size
-          ? Array.from(selectedFriendsForNewItem)
-          : state.participants.map(p => p.id);
-
-        state.items.unshift({
-          id: 'i_' + Date.now(),
-          name,
-          price: Math.round(price * 100) / 100,
-          sharedBy,
-        });
-        saveState();
-        renderAll();
-        closeSheet('addItemSheet');
-        haptic('success');
-        showToast('Позиция добавлена');
-      });
-
-      // Add Friend inline
-      document.getElementById('addFriendForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (state.participants.length >= 8) {
-          showToast('Максимум 8 участников');
-          return;
-        }
-        const input = document.getElementById('newFriendInput');
-        const name = input.value.trim();
-        if (!name) return;
-        const color = PALETTE[state.participants.length % PALETTE.length];
-        state.participants.push({
-          id: 'p_' + Date.now(),
-          name,
-          color,
-          paid: false,
-        });
-        input.value = '';
-        saveState();
-        renderAll();
-        haptic('success');
-        showToast(`${name} добавлен(а)`);
-      });
-
-      // Edit Venue Name
-      document.getElementById('editVenueBtn').addEventListener('click', () => {
-        document.getElementById('venueInput').value = state.venue;
-        openSheet('venueSheet');
-      });
-
-      document.getElementById('venueForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = document.getElementById('venueInput').value.trim();
-        if (val) {
-          state.venue = val;
-          saveState();
-          renderSummary();
-          closeSheet('venueSheet');
-          haptic('success');
-        }
-      });
-
-      // Receipt Sheet
-      const openReceipt = () => {
-        renderReceiptSheet();
-        openSheet('receiptSheet');
-        document.getElementById('menuPopover').classList.remove('open');
-      };
-      document.getElementById('showReceiptBtn').addEventListener('click', openReceipt);
-      document.getElementById('openReceiptFromMenu').addEventListener('click', openReceipt);
-
-      // Copy Summary for Telegram Chat
-      document.getElementById('shareBtn').addEventListener('click', () => {
-        const { menuTotal, serviceTotal, grandTotal, collected, results } = computeTotals();
-        const lines = [
-          `🧾 ${state.venue}`,
-          `Общий счёт: ${fmt(grandTotal)} ₾ (меню ${fmt(menuTotal)} ₾ + ${state.serviceRate}% сервис ${fmt(serviceTotal)} ₾)`,
-          ``,
-          `Кто сколько должен:`,
-          ...results.map(r => `${r.participant.paid ? '✅' : '⏳'} ${r.participant.name}: ${fmt(r.total)} ₾ ${r.participant.paid ? '(оплачено)' : '(ожидает)'}`),
-          ``,
-          `Собрано: ${fmt(collected)} / ${fmt(grandTotal)} ₾`,
-        ];
-        const text = lines.join('\n');
-
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try {
-          document.execCommand('copy');
-        } catch (e) {}
-        document.body.removeChild(textarea);
-
-        haptic('success');
-        showToast('Скопировано для Telegram!');
-      });
-
-      // Top bar buttons
-      document.getElementById('closeBtn').addEventListener('click', () => {
-        haptic('light');
-        if (tg?.close) tg.close();
-        else showToast('В Telegram это закроет окно');
-      });
-
-      const menuPopover = document.getElementById('menuPopover');
-      document.getElementById('menuBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        haptic('light');
-        menuPopover.classList.toggle('open');
-      });
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('#menuPopover') && !e.target.closest('#menuBtn')) {
-          menuPopover.classList.remove('open');
-        }
-      });
-
-      document.getElementById('resetDemoBtn').addEventListener('click', () => {
-        state = getInitialDemoState();
-        openAccordions.clear();
-        saveState();
-        renderAll();
-        menuPopover.classList.remove('open');
-        haptic('success');
-        showToast('Демо-данные восстановлены');
-      });
-
-      // Initial render
-      renderAll();
-    })();
+    applyTheme();
+    render();
   </script>
 </body>
 </html>
