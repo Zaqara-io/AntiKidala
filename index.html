@@ -16,9 +16,8 @@
       --text: #f5f7fb;
       --muted: rgba(245, 247, 251, 0.62);
       --input-bg: rgba(0, 0, 0, 0.34);
-      --bar-bg: rgba(15, 20, 32, 0.88);
+      --bar-bg: rgba(15, 20, 32, 0.9);
       --accent: #3b82f6;
-      --accent-2: #a855f7;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -35,7 +34,7 @@
       --text: #0f172a;
       --muted: rgba(15, 23, 42, 0.62);
       --input-bg: rgba(255, 255, 255, 0.9);
-      --bar-bg: rgba(255, 255, 255, 0.9);
+      --bar-bg: rgba(255, 255, 255, 0.92);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -47,7 +46,7 @@
         var(--bg);
       color: var(--text);
       min-height: 100dvh;
-      padding: 16px 14px 108px;
+      padding: 16px 14px 104px;
       transition: background 0.25s ease, color 0.25s ease;
     }
     .app { max-width: 540px; margin: 0 auto; }
@@ -56,7 +55,6 @@
       margin-bottom: 14px; position: relative;
     }
     .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
-    .brand small { color: var(--muted); font-size: 12px; }
     .card {
       background: var(--glass); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
@@ -69,7 +67,7 @@
       color: var(--text); border-radius: 14px; padding: 10px 12px; font-size: 15px;
       outline: none; width: 100%;
     }
-    input:focus { border-color: var(--accent); }
+    input:focus, select:focus { border-color: var(--accent); }
     button {
       border: 1px solid var(--border); background: var(--glass-strong); color: var(--text);
       border-radius: 14px; padding: 10px 13px; font-size: 14px; font-weight: 600;
@@ -81,42 +79,67 @@
     button.ghost { background: transparent; }
     button.icon-btn {
       width: 38px; height: 38px; padding: 0; border-radius: 12px;
-      display: grid; place-items: center; font-size: 17px;
+      display: grid; place-items: center; font-size: 16px;
     }
 
-    /* Компактное меню темы */
-    .theme-menu {
-      position: absolute; top: 46px; right: 0; z-index: 40;
+    .popover-menu {
+      position: absolute; top: 46px; right: 0; z-index: 45;
       background: var(--bar-bg); border: 1px solid var(--border);
-      border-radius: 16px; padding: 6px; min-width: 146px;
-      backdrop-filter: blur(22px); box-shadow: 0 14px 34px rgba(0,0,0,0.32);
+      border-radius: 16px; padding: 6px; min-width: 152px;
+      backdrop-filter: blur(22px); box-shadow: 0 14px 34px rgba(0,0,0,0.34);
       display: none; flex-direction: column; gap: 4px;
     }
-    .theme-menu.open { display: flex; }
-    .theme-menu button {
+    .popover-menu.open { display: flex; }
+    .popover-menu button {
       background: transparent; border: none; text-align: left;
       padding: 9px 11px; border-radius: 10px; font-size: 13px;
     }
-    .theme-menu button.active { background: var(--glass-strong); }
+    .popover-menu button.active { background: var(--glass-strong); }
 
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .chip {
       padding: 7px 11px; border-radius: 999px; font-size: 13px;
       background: var(--glass); border: 1px solid var(--border); color: var(--muted);
-      cursor: pointer; user-select: none;
+      cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 6px;
     }
     .chip.active { background: rgba(59, 130, 246, 0.22); border-color: var(--accent); color: var(--text); }
-    .item {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 8px;
-    }
+    .chip .rm { opacity: 0.65; font-size: 11px; }
     .muted { color: var(--muted); font-size: 13px; }
     .big { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
     .badge { padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
     .badge.ok { background: rgba(34,197,94,0.2); }
     .badge.warn { background: rgba(245,158,11,0.2); }
 
-    /* Инфографика полосок */
+    .swipe-wrap {
+      position: relative; overflow: hidden; border-radius: 16px;
+      margin-bottom: 8px; border: 1px solid var(--border);
+    }
+    .swipe-actions {
+      position: absolute; inset: 0; display: flex;
+      justify-content: space-between; align-items: stretch;
+    }
+    .swipe-btn {
+      border: none; border-radius: 0; width: 88px; font-size: 13px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      color: #fff;
+    }
+    .swipe-edit { background: #3b82f6; }
+    .swipe-del { background: #ef4444; }
+    .swipe-card {
+      position: relative; z-index: 2; background: var(--bar-bg);
+      padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      transition: transform 0.22s var(--spring);
+      touch-action: pan-y;
+    }
+
+    .dual-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px;
+    }
+    .dual-actions button {
+      padding: 14px 10px; font-size: 14px; display: flex; align-items: center;
+      justify-content: center; gap: 6px; text-align: center;
+    }
+
     .bar-track {
       width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
       background: var(--input-bg); display: flex; margin-top: 8px;
@@ -126,8 +149,15 @@
     .bar-tip { background: #22c55e; height: 100%; }
     .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .stat-box {
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px; background: var(--input-bg);
+    }
+    .mini-bar {
+      height: 8px; border-radius: 999px; background: var(--accent); margin-top: 6px;
+      transition: width 0.35s var(--spring);
+    }
 
-    /* Бильярд */
     .pool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .player-box {
       border: 1px solid var(--border); border-radius: 16px; padding: 12px;
@@ -143,19 +173,24 @@
 
     .tabs {
       position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom));
-      transform: translateX(-50%); width: min(500px, calc(100% - 20px));
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      transform: translateX(-50%); width: min(440px, calc(100% - 24px));
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       padding: 6px; border-radius: 24px; background: var(--bar-bg);
       border: 1px solid var(--border); backdrop-filter: blur(22px); z-index: 20;
     }
-    .tabs button { background: transparent; border-color: transparent; color: var(--muted); padding: 10px 4px; font-size: 13px; }
+    .tabs button { background: transparent; border-color: transparent; color: var(--muted); padding: 11px 6px; font-size: 14px; }
     .tabs button.active { background: var(--glass-strong); border-color: var(--border); color: var(--text); }
 
     .overlay {
       position: fixed; inset: 0; background: var(--bg); z-index: 60;
-      padding: 18px 14px 32px; overflow: auto; display: none;
+      padding: 18px 14px 36px; overflow: auto; display: none;
     }
     .overlay.open { display: block; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.58); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
     .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); }
     .seg button { padding: 6px 10px; font-size: 12px; border: none; background: transparent; border-radius: 9px; }
     .seg button.active { background: var(--glass-strong); }
@@ -163,7 +198,7 @@
     .toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px);
       background: var(--bar-bg); border: 1px solid var(--border); padding: 10px 16px;
-      border-radius: 999px; font-size: 13px; z-index: 100; transition: transform 0.3s var(--spring);
+      border-radius: 999px; font-size: 13px; z-index: 120; transition: transform 0.3s var(--spring);
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .hidden { display: none; }
@@ -176,14 +211,20 @@
     <header>
       <div class="brand">
         <h1>AntiKidala</h1>
-        <small>Личный пульт стола и бильярда</small>
       </div>
-      <div>
+      <div class="row" style="position:relative;">
+        <button class="icon-btn" id="langToggleBtn" title="Язык">🌐</button>
         <button class="icon-btn" id="themeToggleBtn" title="Тема">◐</button>
-        <div class="theme-menu" id="themeMenu">
-          <button data-theme="system">🖥 Системная</button>
-          <button data-theme="dark">🌙 Тёмная</button>
-          <button data-theme="light">☀️ Светлая</button>
+        <div class="popover-menu" id="langMenu">
+          <button data-lang="ru">🇷🇺 Русский</button>
+          <button data-lang="ka">🇬🇪 ქართული</button>
+          <button data-lang="en">🇬🇧 English</button>
+          <button data-lang="de">🇩🇪 Deutsch</button>
+        </div>
+        <div class="popover-menu" id="themeMenu">
+          <button data-theme="system" data-i18n="theme_system">🖥 Системная</button>
+          <button data-theme="dark" data-i18n="theme_dark">🌙 Тёмная</button>
+          <button data-theme="light" data-i18n="theme_light">☀️ Светлая</button>
         </div>
       </div>
     </header>
@@ -192,24 +233,29 @@
     <section id="tab-order">
       <div class="card">
         <div class="row-between">
-          <strong>Кто за столом</strong>
-          <span class="muted" id="peopleCount">4 чел.</span>
+          <strong data-i18n="restaurant_label">Ресторан</strong>
+          <span class="muted" id="peopleCount">0</span>
         </div>
+        <input id="restaurantInput" data-i18n-ph="restaurant_ph" placeholder="Название ресторана" style="margin-top:8px;" />
+      </div>
+
+      <div class="card">
+        <strong data-i18n="who_table">Кто за столом</strong>
         <div class="chips" id="peopleChips"></div>
         <div class="row" style="margin-top:10px;">
-          <input id="newPersonInput" placeholder="Имя кидака" style="flex:1;" />
-          <button id="addPersonBtn">+ Добавить кидака</button>
+          <input id="newPersonInput" data-i18n-ph="person_ph" placeholder="Имя кидака" style="flex:1;" />
+          <button id="addPersonBtn" data-i18n="add_kidaka">+ Добавить кидака</button>
         </div>
       </div>
 
       <div class="card">
-        <strong>Добавить позицию</strong>
+        <strong data-i18n="add_item_title">Добавить позицию</strong>
         <div class="row" style="margin-top:8px;">
-          <input id="dishName" placeholder="Например: Хинкали" style="flex:2;" />
-          <input id="dishPrice" type="number" step="0.1" placeholder="Цена ₾" style="flex:1;" />
+          <input id="dishName" data-i18n-ph="dish_ph" placeholder="Например: Хинкали" style="flex:2;" />
+          <input id="dishPrice" type="number" step="0.1" data-i18n-ph="price_ph" placeholder="Цена ₾" style="flex:1;" />
         </div>
         <div class="row" style="margin-top:8px;">
-          <input id="dishQty" type="number" min="1" value="1" placeholder="Кол-во" style="max-width:105px;" />
+          <input id="dishQty" type="number" min="1" value="1" style="max-width:100px;" />
           <div class="chips" style="margin-top:0; flex:1;" id="qtyPresets">
             <span class="chip" data-qty="1">×1</span>
             <span class="chip" data-qty="5">×5</span>
@@ -218,102 +264,40 @@
             <span class="chip" data-qty="50">×50</span>
           </div>
         </div>
-        <div class="muted" style="margin-top:8px;">Кто ест (пусто = все за столом):</div>
+        <div class="muted" style="margin-top:8px;" data-i18n="who_eats">Кто ест (пусто = все за столом):</div>
         <div class="chips" id="dishConsumers"></div>
-        <button class="primary" id="addDishBtn" style="width:100%; margin-top:12px;">Добавить</button>
+        <button class="primary" id="addDishBtn" style="width:100%; margin-top:12px;" data-i18n="add_btn">Добавить</button>
       </div>
 
       <div class="card">
-        <div class="row-between" style="margin-bottom:8px;">
-          <strong>Заказ</strong>
+        <div class="row-between" style="margin-bottom:6px;">
+          <strong data-i18n="order_title">Заказ</strong>
           <span class="muted" id="subtotalText">0.0 ₾</span>
         </div>
+        <div class="muted" style="font-size:12px; margin-bottom:8px;" data-i18n="swipe_hint">Свайп вправо — редакт · влево — удалить</div>
         <div id="itemsList"></div>
       </div>
 
-      <button class="primary" id="openListBtn" style="width:100%; padding:14px; font-size:15px;">
-        📋 Лист (для официанта и по людям)
-      </button>
-    </section>
-
-    <!-- ТАБ 2: ИТОГ -->
-    <section id="tab-summary" class="hidden">
-      <div class="card">
-        <div class="row-between">
-          <div>
-            <div class="muted">Общий счёт (с округлением 0.5 ₾)</div>
-            <div class="big" id="grandTotalText">0.0 ₾</div>
-          </div>
-          <button class="primary" id="shareBtn">В чат</button>
-        </div>
-
-        <div class="bar-track" id="totalBar">
-          <div class="bar-food" id="barFood" style="width:100%"></div>
-          <div class="bar-srv" id="barSrv" style="width:0%"></div>
-          <div class="bar-tip" id="barTip" style="width:0%"></div>
-        </div>
-        <div class="legend" id="totalLegend"></div>
-
-        <div style="margin-top:12px;">
-          <div class="muted">Сервис заведения (%)</div>
-          <div class="chips" id="serviceChips">
-            <span class="chip" data-srv="0">0%</span>
-            <span class="chip" data-srv="10">10%</span>
-            <span class="chip" data-srv="15">15%</span>
-            <span class="chip" data-srv="18">18%</span>
-            <input id="customService" type="number" step="0.5" placeholder="Свой %" style="max-width:105px; padding:7px 10px;" />
-          </div>
-        </div>
-
-        <div style="margin-top:12px;">
-          <div class="muted">Чаевые сверху в ₾ (поровну на всех)</div>
-          <div class="chips" id="tipChips">
-            <span class="chip" data-tip="0">0 ₾</span>
-            <span class="chip" data-tip="10">10 ₾</span>
-            <span class="chip" data-tip="20">20 ₾</span>
-            <span class="chip" data-tip="40">40 ₾</span>
-            <input id="customTip" type="number" step="1" placeholder="Свой ₾" style="max-width:105px; padding:7px 10px;" />
-          </div>
-        </div>
-
-        <div class="row-between" style="margin-top:12px;">
-          <span class="muted">Округлять доли до 0.5 ₾</span>
-          <input type="checkbox" id="roundHalfToggle" checked style="width:20px; height:20px;" />
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row-between">
-          <div>
-            <div class="muted">Личный номер для перевода</div>
-            <strong id="phoneText">60701160619</strong>
-          </div>
-          <button id="copyPhoneBtn">Копировать</button>
-        </div>
-      </div>
-
-      <div id="sharesList"></div>
-
-      <div class="row" style="margin-top:8px;">
-        <button class="ok" id="saveHistoryBtn" style="flex:1;">Сохранить ужин</button>
-        <button class="ghost" id="resetDinnerBtn">Новый ужин</button>
+      <div class="dual-actions">
+        <button id="openListBtn" data-i18n="btn_waiter_list">📋 Лист для официанта</button>
+        <button class="primary" id="openSummaryBtn" data-i18n="btn_summary">💳 Итог</button>
       </div>
     </section>
 
-    <!-- ТАБ 3: БИЛЬЯРД -->
+    <!-- ТАБ 2: БИЛЬЯРД -->
     <section id="tab-billiard" class="hidden">
       <div class="card">
         <div class="row-between">
-          <strong>Общий счёт дней</strong>
-          <span class="muted" id="totalDaysLabel">0 дней</span>
+          <strong data-i18n="pool_days_score">Общий счёт дней</strong>
+          <span class="muted" id="totalDaysLabel">0</span>
         </div>
         <div class="row-between" style="margin-top:10px;">
           <div>
-            <div class="muted" id="bName1Label">Я</div>
+            <div class="muted" id="bName1Label">Игрок 1</div>
             <div class="big" id="bDays1">0</div>
           </div>
           <div style="text-align:right;">
-            <div class="muted" id="bName2Label">Друг</div>
+            <div class="muted" id="bName2Label">Игрок 2</div>
             <div class="big" id="bDays2">0</div>
           </div>
         </div>
@@ -322,23 +306,23 @@
           <div class="vs-p2" id="vsBar2" style="width:50%"></div>
         </div>
         <div class="row-between muted" style="margin-top:8px;">
-          <span id="bTotalFrames1">Партий: 0</span>
-          <span id="bTotalFrames2">Партий: 0</span>
+          <span id="bTotalFrames1">0</span>
+          <span id="bTotalFrames2">0</span>
         </div>
       </div>
 
       <div class="card">
         <div class="row-between" style="margin-bottom:8px;">
-          <strong>Новая игровая сессия</strong>
+          <strong data-i18n="pool_new_session">Новая игровая сессия</strong>
           <input type="date" id="bDate" style="max-width:155px; padding:6px 10px; font-size:13px;" />
         </div>
         <div class="row" style="margin-bottom:8px;">
-          <input id="bName1" placeholder="Игрок 1" style="flex:1;" />
-          <input id="bName2" placeholder="Игрок 2" style="flex:1;" />
+          <input id="bName1" style="flex:1;" />
+          <input id="bName2" style="flex:1;" />
         </div>
         <div class="pool-grid">
           <div class="player-box">
-            <div class="muted" id="bCurLabel1">Я</div>
+            <div class="muted" id="bCurLabel1">Игрок 1</div>
             <div class="score-num" id="bCurScore1">0</div>
             <div class="row" style="justify-content:center;">
               <button data-bdelta="1:-1">−</button>
@@ -346,7 +330,7 @@
             </div>
           </div>
           <div class="player-box">
-            <div class="muted" id="bCurLabel2">Друг</div>
+            <div class="muted" id="bCurLabel2">Игрок 2</div>
             <div class="score-num" id="bCurScore2">0</div>
             <div class="row" style="justify-content:center;">
               <button data-bdelta="2:-1">−</button>
@@ -354,140 +338,417 @@
             </div>
           </div>
         </div>
-        <button class="ok" id="saveBilliardDayBtn" style="width:100%; margin-top:12px;">Сохранить день</button>
+        <button class="ok" id="saveBilliardDayBtn" style="width:100%; margin-top:12px;" data-i18n="pool_save_day">Сохранить день</button>
       </div>
 
       <div class="card">
-        <strong style="display:block; margin-bottom:8px;">История дней</strong>
+        <strong style="display:block; margin-bottom:8px;" data-i18n="pool_history">История дней</strong>
         <div id="billiardHistory"></div>
       </div>
     </section>
 
-    <!-- ТАБ 4: ИСТОРИЯ РЕСТОРАНА -->
+    <!-- ТАБ 3: ИСТОРИЯ -->
     <section id="tab-history" class="hidden">
+      <div class="card row-between">
+        <strong data-i18n="history_title">Рестораны</strong>
+        <button class="primary" id="openAnalyticsBtn" data-i18n="btn_analytics">📊 Сводка</button>
+      </div>
       <div id="historyList"></div>
     </section>
   </div>
 
-  <!-- Полноэкранный Лист -->
+  <!-- Полноэкранный Лист для официанта -->
   <div class="overlay" id="listOverlay">
     <div class="app">
       <div class="row-between" style="margin-bottom:12px;">
-        <h2 style="margin:0;">Лист заказа</h2>
-        <button id="closeListBtn">Закрыть</button>
+        <h2 style="margin:0;" data-i18n="list_overlay_title">Лист заказа</h2>
+        <button id="closeListBtn" data-i18n="close">Закрыть</button>
       </div>
       <div class="seg" style="margin-bottom:12px;">
-        <button class="active" data-mode="waiter">Для официанта</button>
-        <button data-mode="people">По кидакам</button>
+        <button class="active" data-mode="waiter" data-i18n="mode_waiter">Для официанта</button>
+        <button data-mode="people" data-i18n="mode_people">По кидакам</button>
       </div>
       <div class="card" id="listOverlayContent"></div>
     </div>
   </div>
 
+  <!-- Полноэкранный Итог -->
+  <div class="overlay" id="summaryOverlay">
+    <div class="app">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h2 style="margin:0;" data-i18n="summary_title">Итог</h2>
+        <button id="closeSummaryBtn" data-i18n="close">Закрыть</button>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="muted" data-i18n="total_bill">Общий счёт (0.5 ₾)</div>
+            <div class="big" id="grandTotalText">0.0 ₾</div>
+          </div>
+          <button class="primary" id="shareBtn" data-i18n="btn_to_chat">В чат</button>
+        </div>
+        <div class="bar-track">
+          <div class="bar-food" id="barFood" style="width:100%"></div>
+          <div class="bar-srv" id="barSrv" style="width:0%"></div>
+          <div class="bar-tip" id="barTip" style="width:0%"></div>
+        </div>
+        <div class="legend" id="totalLegend"></div>
+
+        <div style="margin-top:12px;">
+          <div class="muted" data-i18n="service_pct">Сервис заведения (%)</div>
+          <div class="chips" id="serviceChips">
+            <span class="chip" data-srv="0">0%</span>
+            <span class="chip" data-srv="10">10%</span>
+            <span class="chip" data-srv="15">15%</span>
+            <span class="chip" data-srv="18">18%</span>
+            <input id="customService" type="number" step="0.5" placeholder="%" style="max-width:95px; padding:7px 10px;" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div class="muted" data-i18n="tip_gel">Чаевые сверху в ₾ (поровну)</div>
+          <div class="chips" id="tipChips">
+            <span class="chip" data-tip="0">0 ₾</span>
+            <span class="chip" data-tip="10">10 ₾</span>
+            <span class="chip" data-tip="20">20 ₾</span>
+            <span class="chip" data-tip="40">40 ₾</span>
+            <input id="customTip" type="number" step="1" placeholder="₾" style="max-width:95px; padding:7px 10px;" />
+          </div>
+        </div>
+
+        <div class="row-between" style="margin-top:12px;">
+          <span class="muted" data-i18n="round_half">Округлять до 0.5 ₾</span>
+          <input type="checkbox" id="roundHalfToggle" checked style="width:20px; height:20px;" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="muted" data-i18n="personal_number">Личный номер для перевода</div>
+            <strong id="phoneText">60701160619</strong>
+          </div>
+          <div class="row">
+            <button id="copyPhoneBtn" data-i18n="copy">Копировать</button>
+            <button class="icon-btn" id="editPhoneBtn" title="Изменить">✏️</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sharesList"></div>
+
+      <div class="row" style="margin-top:8px;">
+        <button class="ok" id="saveHistoryBtn" style="flex:1;" data-i18n="save_dinner">Сохранить ужин</button>
+        <button class="ghost" id="resetDinnerBtn" data-i18n="new_dinner">Новый ужин</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Полноэкранная Сводка по ресторанам -->
+  <div class="overlay" id="analyticsOverlay">
+    <div class="app">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h2 style="margin:0;" data-i18n="analytics_title">Сводка по ресторанам</h2>
+        <button id="closeAnalyticsBtn" data-i18n="close">Закрыть</button>
+      </div>
+      <div class="card row-between">
+        <span class="muted" data-i18n="year_label">Год</span>
+        <select id="analyticsYearSelect" style="max-width:140px;"></select>
+      </div>
+      <div id="analyticsContent"></div>
+    </div>
+  </div>
+
+  <!-- Модалка редактирования позиции -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="card" style="width:100%; max-width:440px;">
+      <h3 style="margin:0 0 10px;" data-i18n="edit_item_title">Редактировать позицию</h3>
+      <div class="row" style="margin-bottom:8px;">
+        <input id="editName" style="flex:2;" />
+        <input id="editPrice" type="number" step="0.1" style="flex:1;" />
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input id="editQty" type="number" min="1" style="max-width:100px;" />
+        <div class="chips" style="margin-top:0; flex:1;" id="editQtyPresets">
+          <span class="chip" data-eqty="1">×1</span>
+          <span class="chip" data-eqty="5">×5</span>
+          <span class="chip" data-eqty="10">×10</span>
+          <span class="chip" data-eqty="20">×20</span>
+          <span class="chip" data-eqty="50">×50</span>
+        </div>
+      </div>
+      <div class="muted" data-i18n="who_eats">Кто ест (пусто = все за столом):</div>
+      <div class="chips" id="editConsumers"></div>
+      <div class="row" style="margin-top:14px; justify-content:flex-end;">
+        <button class="ghost" id="cancelEditBtn" data-i18n="cancel">Отмена</button>
+        <button class="primary" id="saveEditBtn" data-i18n="save">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="tabs">
-    <button class="active" data-tab="order">Заказ</button>
-    <button data-tab="summary">Итог</button>
-    <button data-tab="billiard">Бильярд</button>
-    <button data-tab="history">История</button>
+    <button class="active" data-tab="order" data-i18n="tab_order">Заказ</button>
+    <button data-tab="billiard" data-i18n="tab_billiard">Бильярд</button>
+    <button data-tab="history" data-i18n="tab_history">История</button>
   </nav>
 
   <script>
-    const KEY = 'antikidala_v3';
+    const KEY = 'antikidala_v5';
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const I18N = {
+      ru: {
+        theme_system: '🖥 Системная', theme_dark: '🌙 Тёмная', theme_light: '☀️ Светлая',
+        tab_order: 'Заказ', tab_billiard: 'Бильярд', tab_history: 'История',
+        restaurant_label: 'Ресторан', restaurant_ph: 'Название ресторана',
+        who_table: 'Кто за столом', person_ph: 'Имя кидака', add_kidaka: '+ Добавить кидака',
+        no_people: 'Пока никого нет — добавь имена выше',
+        add_item_title: 'Добавить позицию', dish_ph: 'Например: Хинкали', price_ph: 'Цена ₾',
+        who_eats: 'Кто ест (пусто = все за столом):', add_btn: 'Добавить',
+        order_title: 'Заказ', swipe_hint: 'Свайп вправо — редакт · влево — удалить',
+        btn_waiter_list: '📋 Лист для официанта', btn_summary: '💳 Итог',
+        list_overlay_title: 'Лист заказа', mode_waiter: 'Для официанта', mode_people: 'По кидакам',
+        summary_title: 'Итог', total_bill: 'Общий счёт (0.5 ₾)', btn_to_chat: 'В чат',
+        service_pct: 'Сервис заведения (%)', tip_gel: 'Чаевые сверху в ₾ (поровну)',
+        round_half: 'Округлять до 0.5 ₾', personal_number: 'Личный номер для перевода',
+        copy: 'Копировать', save_dinner: 'Сохранить ужин', new_dinner: 'Новый ужин',
+        close: 'Закрыть', cancel: 'Отмена', save: 'Сохранить',
+        edit_item_title: 'Редактировать позицию', edit: 'Редакт', del: 'Удалить',
+        paid: 'Оплачено ✓', owes: 'Должен', all: 'Все', empty: 'Пока пусто',
+        pool_days_score: 'Общий счёт дней', pool_new_session: 'Новая игровая сессия',
+        pool_save_day: 'Сохранить день', pool_history: 'История дней',
+        p1_default: 'Игрок 1', p2_default: 'Игрок 2',
+        history_title: 'Рестораны', btn_analytics: '📊 Сводка',
+        analytics_title: 'Сводка по ресторанам', year_label: 'Год',
+        food: 'Еда', service: 'Сервис', tip: 'Чай',
+        stat_visits: 'Посещений', stat_unique: 'Разных ресторанов',
+        stat_top_place: 'Чаще всего были', stat_spent: 'Всего потрачено',
+        stat_top_spender: 'Больше всех потратил', stat_top_eater: 'Больше всех съел',
+        sessions: 'сессий', frames: 'Партий', draw: 'Ничья', winner: 'Забрал'
+      },
+      ka: {
+        theme_system: '🖥 სისტემური', theme_dark: '🌙 მუქი', theme_light: '☀️ ნათელი',
+        tab_order: 'შეკვეთა', tab_billiard: 'ბილიარდი', tab_history: 'ისტორია',
+        restaurant_label: 'რესტორანი', restaurant_ph: 'რესტორნის სახელი',
+        who_table: 'ვინ ზის მაგიდასთან', person_ph: 'სახელი', add_kidaka: '+ დამატება',
+        no_people: 'ჯერ არავინაა — დაამატე სახელები',
+        add_item_title: 'პოზიციის დამატება', dish_ph: 'მაგ: ხინკალი', price_ph: 'ფასი ₾',
+        who_eats: 'ვინ მიირთმევს (ცარიელი = ყველა):', add_btn: 'დამატება',
+        order_title: 'შეკვეთა', swipe_hint: 'მარჯვნივ — რედაქტ · მარცხნივ — წაშლა',
+        btn_waiter_list: '📋 სია მიმტანისთვის', btn_summary: '💳 ჯამი',
+        list_overlay_title: 'შეკვეთის სია', mode_waiter: 'მიმტანისთვის', mode_people: 'ხალხის მიხედვით',
+        summary_title: 'ჯამი', total_bill: 'საერთო ანგარიში (0.5 ₾)', btn_to_chat: 'ჩატში',
+        service_pct: 'მომსახურება (%)', tip_gel: 'ჩაის ფული ₾ (თანაბრად)',
+        round_half: 'დამრგვალება 0.5 ₾', personal_number: 'პირადი ნომერი',
+        copy: 'კოპირება', save_dinner: 'შენახვა', new_dinner: 'ახალი სუფრა',
+        close: 'დახურვა', cancel: 'გაუქმება', save: 'შენახვა',
+        edit_item_title: 'რედაქტირება', edit: 'რედაქტ', del: 'წაშლა',
+        paid: 'გადახდილია ✓', owes: 'მოსატანი', all: 'ყველა', empty: 'ცარიელია',
+        pool_days_score: 'დღეების საერთო ანგარიში', pool_new_session: 'ახალი სესია',
+        pool_save_day: 'დღის შენახვა', pool_history: 'დღეების ისტორია',
+        p1_default: 'მოთამაშე 1', p2_default: 'მოთამაშე 2',
+        history_title: 'რესტორნები', btn_analytics: '📊 სტატისტიკა',
+        analytics_title: 'რესტორნების სტატისტიკა', year_label: 'წელი',
+        food: 'საჭმელი', service: 'სერვისი', tip: 'ჩაი',
+        stat_visits: 'ვიზიტები', stat_unique: 'რესტორნები',
+        stat_top_place: 'ყველაზე ხშირად', stat_spent: 'სულ დახარჯული',
+        stat_top_spender: 'ყველაზე მეტი დახარჯა', stat_top_eater: 'ყველაზე მეტი შეჭამა',
+        sessions: 'სესია', frames: 'პარტია', draw: 'ფრე', winner: 'მოიგო'
+      },
+      en: {
+        theme_system: '🖥 System', theme_dark: '🌙 Dark', theme_light: '☀️ Light',
+        tab_order: 'Order', tab_billiard: 'Billiard', tab_history: 'History',
+        restaurant_label: 'Restaurant', restaurant_ph: 'Restaurant name',
+        who_table: 'At the table', person_ph: 'Name', add_kidaka: '+ Add person',
+        no_people: 'No one yet — add names above',
+        add_item_title: 'Add item', dish_ph: 'e.g. Khinkali', price_ph: 'Price ₾',
+        who_eats: 'Who eats (empty = everyone):', add_btn: 'Add',
+        order_title: 'Order', swipe_hint: 'Swipe right — edit · left — delete',
+        btn_waiter_list: '📋 Waiter list', btn_summary: '💳 Summary',
+        list_overlay_title: 'Order list', mode_waiter: 'For waiter', mode_people: 'By person',
+        summary_title: 'Summary', total_bill: 'Total bill (0.5 ₾)', btn_to_chat: 'Share',
+        service_pct: 'Service fee (%)', tip_gel: 'Extra tip ₾ (split equally)',
+        round_half: 'Round to 0.5 ₾', personal_number: 'Personal ID for transfer',
+        copy: 'Copy', save_dinner: 'Save dinner', new_dinner: 'New dinner',
+        close: 'Close', cancel: 'Cancel', save: 'Save',
+        edit_item_title: 'Edit item', edit: 'Edit', del: 'Delete',
+        paid: 'Paid ✓', owes: 'Owes', all: 'All', empty: 'Empty',
+        pool_days_score: 'Total days score', pool_new_session: 'New session',
+        pool_save_day: 'Save day', pool_history: 'Days history',
+        p1_default: 'Player 1', p2_default: 'Player 2',
+        history_title: 'Restaurants', btn_analytics: '📊 Stats',
+        analytics_title: 'Restaurant stats', year_label: 'Year',
+        food: 'Food', service: 'Service', tip: 'Tip',
+        stat_visits: 'Visits', stat_unique: 'Unique places',
+        stat_top_place: 'Most visited', stat_spent: 'Total spent',
+        stat_top_spender: 'Top spender', stat_top_eater: 'Ate the most',
+        sessions: 'sessions', frames: 'Frames', draw: 'Draw', winner: 'Won'
+      },
+      de: {
+        theme_system: '🖥 System', theme_dark: '🌙 Dunkel', theme_light: '☀️ Hell',
+        tab_order: 'Bestellung', tab_billiard: 'Billard', tab_history: 'Verlauf',
+        restaurant_label: 'Restaurant', restaurant_ph: 'Restaurantname',
+        who_table: 'Am Tisch', person_ph: 'Name', add_kidaka: '+ Hinzufügen',
+        no_people: 'Noch niemand — Namen oben hinzufügen',
+        add_item_title: 'Position hinzufügen', dish_ph: 'z. B. Chinkali', price_ph: 'Preis ₾',
+        who_eats: 'Wer isst (leer = alle):', add_btn: 'Hinzufügen',
+        order_title: 'Bestellung', swipe_hint: 'Rechts wischen — bearb. · links — löschen',
+        btn_waiter_list: '📋 Kellnerliste', btn_summary: '💳 Gesamt',
+        list_overlay_title: 'Bestellliste', mode_waiter: 'Für Kellner', mode_people: 'Nach Person',
+        summary_title: 'Gesamt', total_bill: 'Gesamtrechnung (0.5 ₾)', btn_to_chat: 'Teilen',
+        service_pct: 'Servicegebühr (%)', tip_gel: 'Trinkgeld ₾ (gleichmäßig)',
+        round_half: 'Auf 0.5 ₾ runden', personal_number: 'Persönliche Nummer',
+        copy: 'Kopieren', save_dinner: 'Speichern', new_dinner: 'Neu',
+        close: 'Schließen', cancel: 'Abbrechen', save: 'Speichern',
+        edit_item_title: 'Position bearbeiten', edit: 'Bearb.', del: 'Löschen',
+        paid: 'Bezahlt ✓', owes: 'Offen', all: 'Alle', empty: 'Leer',
+        pool_days_score: 'Tage gesamt', pool_new_session: 'Neue Sitzung',
+        pool_save_day: 'Tag speichern', pool_history: 'Tagesverlauf',
+        p1_default: 'Spieler 1', p2_default: 'Spieler 2',
+        history_title: 'Restaurants', btn_analytics: '📊 Statistik',
+        analytics_title: 'Restaurant-Statistik', year_label: 'Jahr',
+        food: 'Essen', service: 'Service', tip: 'Trinkgeld',
+        stat_visits: 'Besuche', stat_unique: 'Restaurants',
+        stat_top_place: 'Am häufigsten', stat_spent: 'Ausgegeben',
+        stat_top_spender: 'Meiste Ausgaben', stat_top_eater: 'Am meisten gegessen',
+        sessions: 'Sitzungen', frames: 'Partien', draw: 'Unentsch.', winner: 'Gewonnen'
+      }
+    };
 
+    const todayISO = () => new Date().toISOString().slice(0, 10);
     const defaultState = () => ({
+      lang: 'ru',
       theme: 'system',
       phone: '60701160619',
-      people: ['Шакира', 'Ачико', 'Буха', 'Арсен'],
+      restaurant: '',
+      people: [],
       servicePct: 0,
       extraTipGel: 0,
       roundHalf: true,
       items: [],
       paidBy: {},
       history: [],
-      billiard: {
-        p1: 'Я',
-        p2: 'Друг',
-        cur1: 0,
-        cur2: 0,
-        date: todayISO(),
-        days: []
-      }
+      billiard: { p1: '', p2: '', cur1: 0, cur2: 0, date: todayISO(), days: [] }
     });
 
     let state = loadState();
     let selectedConsumers = new Set();
+    let editConsumers = new Set();
+    let editingIndex = -1;
     let listMode = 'waiter';
 
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
         const def = defaultState();
-        return {
-          ...def,
-          ...raw,
-          billiard: { ...def.billiard, ...(raw.billiard || {}) }
-        };
-      } catch {
-        return defaultState();
-      }
+        const people = Array.isArray(raw.people) ? raw.people : [];
+        return { ...def, ...raw, people, billiard: { ...def.billiard, ...(raw.billiard || {}) } };
+      } catch { return defaultState(); }
     }
     function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ru[key] || key; }
+    function p1Name() { return (state.billiard.p1 || '').trim() || t('p1_default'); }
+    function p2Name() { return (state.billiard.p2 || '').trim() || t('p2_default'); }
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    function applyLang() {
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+      document.querySelectorAll('#langMenu button').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
     }
 
     function applyTheme() {
-      const isLight = state.theme === 'light' ||
-        (state.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+      const isLight = state.theme === 'light' || (state.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
       document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
-      document.querySelectorAll('#themeMenu button').forEach(b => {
-        b.classList.toggle('active', b.dataset.theme === state.theme);
-      });
-      if (tg?.setHeaderColor) {
-        try { tg.setHeaderColor(isLight ? '#eef2f8' : '#07090f'); } catch {}
-      }
+      document.querySelectorAll('#themeMenu button').forEach(b => b.classList.toggle('active', b.dataset.theme === state.theme));
+      if (tg?.setHeaderColor) { try { tg.setHeaderColor(isLight ? '#eef2f8' : '#07090f'); } catch {} }
     }
-    matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-      if (state.theme === 'system') applyTheme();
-    });
+    matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (state.theme === 'system') applyTheme(); });
 
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
     function roundHalf(v) { return state.roundHalf ? Math.round(v * 2) / 2 : Math.round(v * 100) / 100; }
 
     function computeShares() {
-      const base = {};
-      state.people.forEach(p => base[p] = 0);
+      const base = {}; const eaten = {};
+      state.people.forEach(p => { base[p] = 0; eaten[p] = 0; });
       let subtotal = 0;
-
       state.items.forEach(it => {
-        const line = (Number(it.price) || 0) * (Number(it.qty) || 1);
+        const qty = Number(it.qty) || 1;
+        const line = (Number(it.price) || 0) * qty;
         subtotal += line;
-        const cons = (it.consumers && it.consumers.length) ? it.consumers : state.people;
-        const share = line / cons.length;
-        cons.forEach(p => { if (base[p] !== undefined) base[p] += share; });
+        const cons = (it.consumers && it.consumers.length) ? it.consumers.filter(p => state.people.includes(p)) : state.people;
+        if (!cons.length) return;
+        cons.forEach(p => {
+          base[p] += line / cons.length;
+          eaten[p] += qty / cons.length;
+        });
       });
-
       const serviceTotal = subtotal * ((Number(state.servicePct) || 0) / 100);
       const tipTotal = Number(state.extraTipGel) || 0;
       const tipPerPerson = state.people.length ? tipTotal / state.people.length : 0;
-
       const rows = state.people.map(p => {
         const food = base[p] || 0;
         const srv = subtotal > 0 ? serviceTotal * (food / subtotal) : 0;
         const total = roundHalf(food + srv + tipPerPerson);
-        return { person: p, food, srv, tip: tipPerPerson, total, paid: !!state.paidBy[p] };
+        return { person: p, food, srv, tip: tipPerPerson, qty: eaten[p] || 0, total, paid: !!state.paidBy[p] };
       });
+      return { subtotal, serviceTotal, tipTotal, rows, grandTotal: rows.reduce((s, r) => s + r.total, 0) };
+    }
 
-      const grandTotal = rows.reduce((s, r) => s + r.total, 0);
-      return { subtotal, serviceTotal, tipTotal, rows, grandTotal };
+    function attachSwipe(wrap) {
+      const card = wrap.querySelector('.swipe-card');
+      let startX = 0, curX = 0, dragging = false;
+      const setX = x => { card.style.transform = `translateX(${x}px)`; };
+      card.addEventListener('touchstart', e => { startX = e.touches[0].clientX; dragging = true; card.style.transition = 'none'; }, { passive: true });
+      card.addEventListener('touchmove', e => {
+        if (!dragging) return;
+        curX = Math.max(-96, Math.min(96, e.touches[0].clientX - startX));
+        setX(curX);
+      }, { passive: true });
+      card.addEventListener('touchend', () => {
+        dragging = false; card.style.transition = '';
+        if (curX > 44) setX(88);
+        else if (curX < -44) setX(-88);
+        else setX(0);
+        curX = 0;
+      });
+    }
+
+    function renderItems() {
+      let subtotal = 0;
+      const container = document.getElementById('itemsList');
+      if (!state.items.length) {
+        container.innerHTML = `<div class="muted">${t('empty')}</div>`;
+        document.getElementById('subtotalText').textContent = '0.0 ₾';
+        return;
+      }
+      container.innerHTML = state.items.map((it, idx) => {
+        const sum = (Number(it.price) || 0) * (Number(it.qty) || 1);
+        subtotal += sum;
+        const who = (it.consumers && it.consumers.length) ? it.consumers.join(', ') : (state.people.length ? t('all') : '—');
+        return `
+          <div class="swipe-wrap" data-idx="${idx}">
+            <div class="swipe-actions">
+              <button class="swipe-btn swipe-edit" data-edit="${idx}">✏️<span>${t('edit')}</span></button>
+              <button class="swipe-btn swipe-del" data-del="${idx}">🗑<span>${t('del')}</span></button>
+            </div>
+            <div class="swipe-card">
+              <div>
+                <div><strong>${it.name}</strong> <span class="muted">×${it.qty}</span></div>
+                <div class="muted">${who}</div>
+              </div>
+              <strong>${sum.toFixed(1)} ₾</strong>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('subtotalText').textContent = `${subtotal.toFixed(1)} ₾`;
+      container.querySelectorAll('.swipe-wrap').forEach(w => attachSwipe(w));
     }
 
     function renderListOverlay() {
@@ -498,89 +759,22 @@
         const keys = Object.keys(agg);
         el.innerHTML = keys.length
           ? keys.map(k => `<div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border); font-size:17px;"><span>${k}</span><strong>×${agg[k]}</strong></div>`).join('')
-          : '<div class="muted">Заказ пока пуст</div>';
+          : `<div class="muted">${t('empty')}</div>`;
         return;
       }
+      if (!state.people.length) { el.innerHTML = `<div class="muted">${t('no_people')}</div>`; return; }
       const byPerson = {};
       state.people.forEach(p => byPerson[p] = []);
       state.items.forEach(it => {
         const cons = (it.consumers && it.consumers.length) ? it.consumers : state.people;
         const per = (Number(it.qty) || 1) / cons.length;
-        cons.forEach(p => {
-          if (!byPerson[p]) byPerson[p] = [];
-          byPerson[p].push(`${it.name} (${per % 1 === 0 ? per : per.toFixed(1)} шт)`);
-        });
+        cons.forEach(p => { if (byPerson[p]) byPerson[p].push(`${it.name} (${per % 1 === 0 ? per : per.toFixed(1)})`); });
       });
-      el.innerHTML = state.people.map(p => `
-        <div style="padding:10px 0; border-bottom:1px solid var(--border);">
-          <strong>${p}</strong>
-          <div class="muted" style="margin-top:4px;">${(byPerson[p] || []).join(', ') || 'Пусто'}</div>
-        </div>
-      `).join('');
+      el.innerHTML = state.people.map(p => `<div style="padding:10px 0; border-bottom:1px solid var(--border);"><strong>${p}</strong><div class="muted" style="margin-top:4px;">${(byPerson[p] || []).join(', ') || '—'}</div></div>`).join('');
     }
 
-    function renderBilliard() {
-      const b = state.billiard;
-      document.getElementById('bName1').value = b.p1;
-      document.getElementById('bName2').value = b.p2;
-      document.getElementById('bDate').value = b.date || todayISO();
-      document.getElementById('bName1Label').textContent = b.p1;
-      document.getElementById('bName2Label').textContent = b.p2;
-      document.getElementById('bCurLabel1').textContent = b.p1;
-      document.getElementById('bCurLabel2').textContent = b.p2;
-      document.getElementById('bCurScore1').textContent = b.cur1;
-      document.getElementById('bCurScore2').textContent = b.cur2;
-
-      let days1 = 0, days2 = 0, frames1 = 0, frames2 = 0;
-      b.days.forEach(d => {
-        frames1 += d.s1; frames2 += d.s2;
-        if (d.s1 > d.s2) days1++;
-        else if (d.s2 > d.s1) days2++;
-      });
-      const totalDays = days1 + days2;
-      const pct1 = totalDays > 0 ? Math.round((days1 / totalDays) * 100) : 50;
-      document.getElementById('bDays1').textContent = days1;
-      document.getElementById('bDays2').textContent = days2;
-      document.getElementById('totalDaysLabel').textContent = `${b.days.length} сессий`;
-      document.getElementById('vsBar1').style.width = `${pct1}%`;
-      document.getElementById('vsBar2').style.width = `${100 - pct1}%`;
-      document.getElementById('bTotalFrames1').textContent = `Партий: ${frames1}`;
-      document.getElementById('bTotalFrames2').textContent = `Партий: ${frames2}`;
-
-      const hEl = document.getElementById('billiardHistory');
-      hEl.innerHTML = b.days.length
-        ? b.days.map((d, i) => {
-            const winner = d.s1 > d.s2 ? b.p1 : (d.s2 > d.s1 ? b.p2 : 'Ничья');
-            return `
-              <div class="item">
-                <div>
-                  <strong>${d.date}</strong> · <span class="badge ${winner === 'Ничья' ? 'warn' : 'ok'}">${winner === 'Ничья' ? 'Ничья' : `Забрал: ${winner}`}</span>
-                  <div class="muted" style="margin-top:4px;">${b.p1}: ${d.s1} — ${d.s2} :${b.p2}</div>
-                </div>
-                <button class="ghost" data-del-bday="${i}">✕</button>
-              </div>`;
-          }).join('')
-        : '<div class="muted">Пока нет сохранённых дней</div>';
-    }
-
-    function render() {
-      document.getElementById('peopleCount').textContent = `${state.people.length} чел.`;
-      document.getElementById('peopleChips').innerHTML = state.people.map(p => `<span class="chip active">${p}</span>`).join('');
-      document.getElementById('dishConsumers').innerHTML = state.people.map(p =>
-        `<span class="chip ${selectedConsumers.has(p) ? 'active' : ''}" data-consumer="${p}">${p}</span>`
-      ).join('');
-
-      let subtotal = 0;
-      document.getElementById('itemsList').innerHTML = state.items.length
-        ? state.items.map((it, idx) => {
-            const sum = (Number(it.price) || 0) * (Number(it.qty) || 1);
-            subtotal += sum;
-            const who = (it.consumers && it.consumers.length) ? it.consumers.join(', ') : 'Все';
-            return `<div class="item"><div><strong>${it.name}</strong> <span class="muted">×${it.qty}</span><div class="muted">${who}</div></div><div class="row"><strong>${sum.toFixed(1)} ₾</strong><button class="ghost" data-del="${idx}">✕</button></div></div>`;
-          }).join('')
-        : '<div class="muted">Добавь блюда сверху</div>';
-      document.getElementById('subtotalText').textContent = `${subtotal.toFixed(1)} ₾`;
-
+    function renderSummary() {
+      document.getElementById('phoneText').textContent = state.phone;
       document.getElementById('roundHalfToggle').checked = !!state.roundHalf;
       document.getElementById('customService').value = state.servicePct || '';
       document.getElementById('customTip').value = state.extraTipGel || '';
@@ -589,84 +783,169 @@
 
       const calc = computeShares();
       document.getElementById('grandTotalText').textContent = `${calc.grandTotal.toFixed(1)} ₾`;
-
-      const rawSum = calc.subtotal + calc.serviceTotal + calc.tipTotal;
-      const pFood = rawSum > 0 ? (calc.subtotal / rawSum) * 100 : 100;
-      const pSrv = rawSum > 0 ? (calc.serviceTotal / rawSum) * 100 : 0;
-      const pTip = rawSum > 0 ? (calc.tipTotal / rawSum) * 100 : 0;
-      document.getElementById('barFood').style.width = `${pFood}%`;
-      document.getElementById('barSrv').style.width = `${pSrv}%`;
-      document.getElementById('barTip').style.width = `${pTip}%`;
+      const raw = calc.subtotal + calc.serviceTotal + calc.tipTotal;
+      document.getElementById('barFood').style.width = `${raw > 0 ? (calc.subtotal / raw) * 100 : 100}%`;
+      document.getElementById('barSrv').style.width = `${raw > 0 ? (calc.serviceTotal / raw) * 100 : 0}%`;
+      document.getElementById('barTip').style.width = `${raw > 0 ? (calc.tipTotal / raw) * 100 : 0}%`;
       document.getElementById('totalLegend').innerHTML = `
-        <span><i class="dot" style="background:#3b82f6"></i>Еда ${calc.subtotal.toFixed(1)} ₾</span>
-        <span><i class="dot" style="background:#f59e0b"></i>Сервис ${calc.serviceTotal.toFixed(1)} ₾</span>
-        <span><i class="dot" style="background:#22c55e"></i>Чай ${calc.tipTotal.toFixed(1)} ₾</span>
+        <span><i class="dot" style="background:#3b82f6"></i>${t('food')} ${calc.subtotal.toFixed(1)} ₾</span>
+        <span><i class="dot" style="background:#f59e0b"></i>${t('service')} ${calc.serviceTotal.toFixed(1)} ₾</span>
+        <span><i class="dot" style="background:#22c55e"></i>${t('tip')} ${calc.tipTotal.toFixed(1)} ₾</span>
       `;
+      document.getElementById('sharesList').innerHTML = calc.rows.length
+        ? calc.rows.map(r => `
+            <div class="card row-between">
+              <div>
+                <strong>${r.person}</strong>
+                <div class="muted">${t('food')} ${r.food.toFixed(1)} + ${t('service')} ${r.srv.toFixed(1)} + ${t('tip')} ${r.tip.toFixed(1)}</div>
+              </div>
+              <div class="row">
+                <strong>${r.total.toFixed(1)} ₾</strong>
+                <button class="${r.paid ? 'ok' : ''}" data-paid="${r.person}">${r.paid ? t('paid') : t('owes')}</button>
+              </div>
+            </div>`).join('')
+        : `<div class="card muted">${t('no_people')}</div>`;
+    }
 
-      document.getElementById('sharesList').innerHTML = calc.rows.map(r => `
-        <div class="card row-between">
-          <div>
-            <strong>${r.person}</strong>
-            <div class="muted">еда ${r.food.toFixed(1)} + серв ${r.srv.toFixed(1)} + чай ${r.tip.toFixed(1)}</div>
-          </div>
-          <div class="row">
-            <strong>${r.total.toFixed(1)} ₾</strong>
-            <button class="${r.paid ? 'ok' : ''}" data-paid="${r.person}">${r.paid ? 'Оплачено ✓' : 'Должен'}</button>
-          </div>
+    function renderAnalytics() {
+      const years = [...new Set([String(new Date().getFullYear()), ...state.history.map(h => (h.isoDate || '').slice(0, 4)).filter(Boolean)])].sort().reverse();
+      const sel = document.getElementById('analyticsYearSelect');
+      if (!sel.options.length || !years.includes(sel.value)) {
+        sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      }
+      const year = sel.value || String(new Date().getFullYear());
+      const list = state.history.filter(h => (h.isoDate || '').startsWith(year));
+      const el = document.getElementById('analyticsContent');
+      if (!list.length) { el.innerHTML = `<div class="card muted">${t('empty')}</div>`; return; }
+
+      const placeCounts = {}; const spendByPerson = {}; const qtyByPerson = {};
+      let totalSpent = 0;
+      list.forEach(h => {
+        const place = (h.restaurant || '—').trim() || '—';
+        placeCounts[place] = (placeCounts[place] || 0) + 1;
+        (h.rows || []).forEach(r => {
+          totalSpent += Number(r.total) || 0;
+          spendByPerson[r.person] = (spendByPerson[r.person] || 0) + (Number(r.total) || 0);
+          qtyByPerson[r.person] = (qtyByPerson[r.person] || 0) + (Number(r.qty) || 0);
+        });
+      });
+      const topPlace = Object.entries(placeCounts).sort((a, b) => b[1] - a[1])[0] || ['—', 0];
+      const topSpender = Object.entries(spendByPerson).sort((a, b) => b[1] - a[1])[0] || ['—', 0];
+      const topEater = Object.entries(qtyByPerson).sort((a, b) => b[1] - a[1])[0] || ['—', 0];
+      const maxSpend = topSpender[1] || 1;
+
+      el.innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-box"><div class="muted">${t('stat_visits')}</div><div class="big">${list.length}</div></div>
+          <div class="stat-box"><div class="muted">${t('stat_unique')}</div><div class="big">${Object.keys(placeCounts).length}</div></div>
+          <div class="stat-box"><div class="muted">${t('stat_spent')}</div><div class="big">${totalSpent.toFixed(0)} ₾</div></div>
+          <div class="stat-box"><div class="muted">${t('stat_top_place')}</div><strong>${topPlace[0]}</strong><div class="muted">×${topPlace[1]}</div></div>
+          <div class="stat-box"><div class="muted">${t('stat_top_spender')}</div><strong>${topSpender[0]}</strong><div class="muted">${topSpender[1].toFixed(1)} ₾</div></div>
+          <div class="stat-box"><div class="muted">${t('stat_top_eater')}</div><strong>${topEater[0]}</strong><div class="muted">${topEater[1].toFixed(1)} шт</div></div>
         </div>
-      `).join('');
+        <div class="card">
+          <strong style="display:block; margin-bottom:8px;">${t('stat_spent')}</strong>
+          ${Object.entries(spendByPerson).sort((a, b) => b[1] - a[1]).map(([name, val]) => `
+            <div style="margin-bottom:10px;">
+              <div class="row-between"><span>${name}</span><strong>${val.toFixed(1)} ₾</strong></div>
+              <div class="mini-bar" style="width:${Math.max(4, (val / maxSpend) * 100)}%"></div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function renderBilliard() {
+      const b = state.billiard;
+      const n1 = p1Name(), n2 = p2Name();
+      document.getElementById('bName1').placeholder = t('p1_default');
+      document.getElementById('bName2').placeholder = t('p2_default');
+      document.getElementById('bName1').value = b.p1;
+      document.getElementById('bName2').value = b.p2;
+      document.getElementById('bDate').value = b.date || todayISO();
+      document.getElementById('bName1Label').textContent = n1;
+      document.getElementById('bName2Label').textContent = n2;
+      document.getElementById('bCurLabel1').textContent = n1;
+      document.getElementById('bCurLabel2').textContent = n2;
+      document.getElementById('bCurScore1').textContent = b.cur1;
+      document.getElementById('bCurScore2').textContent = b.cur2;
+
+      let d1 = 0, d2 = 0, f1 = 0, f2 = 0;
+      b.days.forEach(d => { f1 += d.s1; f2 += d.s2; if (d.s1 > d.s2) d1++; else if (d.s2 > d.s1) d2++; });
+      const tot = d1 + d2;
+      document.getElementById('bDays1').textContent = d1;
+      document.getElementById('bDays2').textContent = d2;
+      document.getElementById('totalDaysLabel').textContent = `${b.days.length} ${t('sessions')}`;
+      document.getElementById('vsBar1').style.width = `${tot > 0 ? Math.round((d1 / tot) * 100) : 50}%`;
+      document.getElementById('vsBar2').style.width = `${tot > 0 ? 100 - Math.round((d1 / tot) * 100) : 50}%`;
+      document.getElementById('bTotalFrames1').textContent = `${t('frames')}: ${f1}`;
+      document.getElementById('bTotalFrames2').textContent = `${t('frames')}: ${f2}`;
+
+      document.getElementById('billiardHistory').innerHTML = b.days.length
+        ? b.days.map((d, i) => {
+            const w = d.s1 > d.s2 ? n1 : (d.s2 > d.s1 ? n2 : t('draw'));
+            return `<div class="card row-between" style="margin-bottom:8px;"><div><strong>${d.date}</strong> · <span class="badge ${w === t('draw') ? 'warn' : 'ok'}">${w === t('draw') ? w : `${t('winner')}: ${w}`}</span><div class="muted" style="margin-top:4px;">${n1}: ${d.s1} — ${d.s2} :${n2}</div></div><button class="ghost" data-del-bday="${i}">🗑</button></div>`;
+          }).join('')
+        : `<div class="muted">${t('empty')}</div>`;
+    }
+
+    function render() {
+      document.getElementById('restaurantInput').value = state.restaurant || '';
+      document.getElementById('peopleCount').textContent = `${state.people.length}`;
+      document.getElementById('peopleChips').innerHTML = state.people.length
+        ? state.people.map(p => `<span class="chip active" data-rm-person="${p}">${p}<span class="rm">×</span></span>`).join('')
+        : `<span class="muted">${t('no_people')}</span>`;
+      document.getElementById('dishConsumers').innerHTML = state.people.map(p => `<span class="chip ${selectedConsumers.has(p) ? 'active' : ''}" data-consumer="${p}">${p}</span>`).join('');
+      renderItems();
+      renderSummary();
+      renderBilliard();
 
       document.getElementById('historyList').innerHTML = state.history.length
         ? state.history.map((h, i) => {
-            const unpaid = h.rows.filter(r => !r.paid);
-            return `<div class="card"><div class="row-between"><strong>${h.date}</strong><span class="badge ${unpaid.length ? 'warn' : 'ok'}">${unpaid.length ? `Должны: ${unpaid.length}` : 'Закрыт ✓'}</span></div><div class="muted" style="margin-top:6px;">Сервис ${h.servicePct}% · Чай ${h.tipTotal} ₾</div><div class="muted" style="margin-top:4px;">${unpaid.length ? unpaid.map(u => `${u.person} (${u.total.toFixed(1)} ₾)`).join(', ') : 'Все рассчитались'}</div><button class="ghost" style="margin-top:8px;" data-del-hist="${i}">Удалить</button></div>`;
+            const unpaid = (h.rows || []).filter(r => !r.paid);
+            const sum = (h.rows || []).reduce((s, r) => s + (Number(r.total) || 0), 0);
+            return `<div class="card"><div class="row-between"><strong>${h.restaurant || '—'}</strong><span class="badge ${unpaid.length ? 'warn' : 'ok'}">${sum.toFixed(1)} ₾</span></div><div class="muted" style="margin-top:4px;">${h.date} · ${t('service')} ${h.servicePct}% · ${t('tip')} ${h.tipTotal} ₾</div><button class="ghost" style="margin-top:8px;" data-del-hist="${i}">${t('del')}</button></div>`;
           }).join('')
-        : '<div class="card muted">История пуста</div>';
-
-      renderBilliard();
+        : `<div class="card muted">${t('empty')}</div>`;
     }
 
-    // Theme menu popup
+    // Popovers
     const themeMenu = document.getElementById('themeMenu');
-    document.getElementById('themeToggleBtn').addEventListener('click', e => {
-      e.stopPropagation();
-      themeMenu.classList.toggle('open');
-    });
-    document.addEventListener('click', () => themeMenu.classList.remove('open'));
-    themeMenu.addEventListener('click', e => {
-      const t = e.target.dataset.theme;
-      if (!t) return;
-      state.theme = t;
-      saveState(); applyTheme();
-      themeMenu.classList.remove('open');
-    });
+    const langMenu = document.getElementById('langMenu');
+    document.getElementById('themeToggleBtn').addEventListener('click', e => { e.stopPropagation(); langMenu.classList.remove('open'); themeMenu.classList.toggle('open'); });
+    document.getElementById('langToggleBtn').addEventListener('click', e => { e.stopPropagation(); themeMenu.classList.remove('open'); langMenu.classList.toggle('open'); });
+    document.addEventListener('click', () => { themeMenu.classList.remove('open'); langMenu.classList.remove('open'); });
+    themeMenu.addEventListener('click', e => { if (!e.target.dataset.theme) return; state.theme = e.target.dataset.theme; saveState(); applyTheme(); themeMenu.classList.remove('open'); });
+    langMenu.addEventListener('click', e => { if (!e.target.dataset.lang) return; state.lang = e.target.dataset.lang; saveState(); applyLang(); render(); langMenu.classList.remove('open'); });
 
-    // Tabs
+    // Tabs (3)
     document.querySelectorAll('.tabs button').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        ['order', 'summary', 'billiard', 'history'].forEach(id => {
-          document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== btn.dataset.tab);
-        });
+        ['order', 'billiard', 'history'].forEach(id => document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== btn.dataset.tab));
         render();
       });
     });
 
-    // Order actions
-    document.getElementById('qtyPresets').addEventListener('click', e => {
-      if (e.target.dataset.qty) document.getElementById('dishQty').value = e.target.dataset.qty;
-    });
+    // Order events
+    document.getElementById('restaurantInput').addEventListener('input', e => { state.restaurant = e.target.value; saveState(); });
+    document.getElementById('qtyPresets').addEventListener('click', e => { if (e.target.dataset.qty) document.getElementById('dishQty').value = e.target.dataset.qty; });
     document.getElementById('addPersonBtn').addEventListener('click', () => {
       const name = document.getElementById('newPersonInput').value.trim();
       if (!name || state.people.includes(name)) return;
-      state.people.push(name);
-      document.getElementById('newPersonInput').value = '';
-      saveState(); render(); toast(`Добавлен: ${name}`);
+      state.people.push(name); document.getElementById('newPersonInput').value = '';
+      saveState(); render();
+    });
+    document.getElementById('peopleChips').addEventListener('click', e => {
+      const chip = e.target.closest('[data-rm-person]');
+      if (!chip) return;
+      const name = chip.dataset.rmPerson;
+      state.people = state.people.filter(p => p !== name);
+      selectedConsumers.delete(name);
+      delete state.paidBy[name];
+      saveState(); render();
     });
     document.getElementById('dishConsumers').addEventListener('click', e => {
-      const p = e.target.dataset.consumer;
-      if (!p) return;
+      const p = e.target.dataset.consumer; if (!p) return;
       selectedConsumers.has(p) ? selectedConsumers.delete(p) : selectedConsumers.add(p);
       render();
     });
@@ -674,89 +953,116 @@
       const name = document.getElementById('dishName').value.trim();
       const price = parseFloat(document.getElementById('dishPrice').value) || 0;
       const qty = Math.max(1, parseInt(document.getElementById('dishQty').value, 10) || 1);
-      if (!name) return toast('Введи название');
+      if (!name) return;
       state.items.push({ name, price, qty, consumers: Array.from(selectedConsumers) });
-      document.getElementById('dishName').value = '';
-      document.getElementById('dishPrice').value = '';
-      document.getElementById('dishQty').value = '1';
-      selectedConsumers.clear();
-      saveState(); render(); toast('Добавлено');
+      document.getElementById('dishName').value = ''; document.getElementById('dishPrice').value = ''; document.getElementById('dishQty').value = '1';
+      selectedConsumers.clear(); saveState(); render();
     });
+
+    // Swipe Edit/Delete clicks
     document.getElementById('itemsList').addEventListener('click', e => {
-      if (e.target.dataset.del === undefined) return;
-      state.items.splice(Number(e.target.dataset.del), 1);
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) {
+        state.items.splice(Number(delBtn.dataset.del), 1);
+        saveState(); render(); return;
+      }
+      const editBtn = e.target.closest('[data-edit]');
+      if (editBtn) {
+        editingIndex = Number(editBtn.dataset.edit);
+        const it = state.items[editingIndex];
+        document.getElementById('editName').value = it.name;
+        document.getElementById('editPrice').value = it.price;
+        document.getElementById('editQty').value = it.qty;
+        editConsumers = new Set(it.consumers || []);
+        document.getElementById('editConsumers').innerHTML = state.people.map(p => `<span class="chip ${editConsumers.has(p) ? 'active' : ''}" data-econs="${p}">${p}</span>`).join('');
+        document.getElementById('editModal').classList.add('open');
+      }
+    });
+    document.getElementById('editQtyPresets').addEventListener('click', e => { if (e.target.dataset.eqty) document.getElementById('editQty').value = e.target.dataset.eqty; });
+    document.getElementById('editConsumers').addEventListener('click', e => {
+      const p = e.target.dataset.econs; if (!p) return;
+      editConsumers.has(p) ? editConsumers.delete(p) : editConsumers.add(p);
+      e.target.classList.toggle('active');
+    });
+    document.getElementById('cancelEditBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+    document.getElementById('saveEditBtn').addEventListener('click', () => {
+      if (editingIndex < 0) return;
+      state.items[editingIndex] = {
+        name: document.getElementById('editName').value.trim() || state.items[editingIndex].name,
+        price: parseFloat(document.getElementById('editPrice').value) || 0,
+        qty: Math.max(1, parseInt(document.getElementById('editQty').value, 10) || 1),
+        consumers: Array.from(editConsumers)
+      };
+      document.getElementById('editModal').classList.remove('open');
       saveState(); render();
     });
 
-    // Fullscreen List overlay
-    document.getElementById('openListBtn').addEventListener('click', () => {
-      renderListOverlay();
-      document.getElementById('listOverlay').classList.add('open');
-    });
-    document.getElementById('closeListBtn').addEventListener('click', () => {
-      document.getElementById('listOverlay').classList.remove('open');
-    });
+    // Overlays
+    document.getElementById('openListBtn').addEventListener('click', () => { renderListOverlay(); document.getElementById('listOverlay').classList.add('open'); });
+    document.getElementById('closeListBtn').addEventListener('click', () => document.getElementById('listOverlay').classList.remove('open'));
     document.querySelector('#listOverlay .seg').addEventListener('click', e => {
       if (!e.target.dataset.mode) return;
       listMode = e.target.dataset.mode;
       document.querySelectorAll('#listOverlay .seg button').forEach(b => b.classList.toggle('active', b.dataset.mode === listMode));
       renderListOverlay();
     });
+    document.getElementById('openSummaryBtn').addEventListener('click', () => { renderSummary(); document.getElementById('summaryOverlay').classList.add('open'); });
+    document.getElementById('closeSummaryBtn').addEventListener('click', () => document.getElementById('summaryOverlay').classList.remove('open'));
+    document.getElementById('openAnalyticsBtn').addEventListener('click', () => { renderAnalytics(); document.getElementById('analyticsOverlay').classList.add('open'); });
+    document.getElementById('closeAnalyticsBtn').addEventListener('click', () => document.getElementById('analyticsOverlay').classList.remove('open'));
+    document.getElementById('analyticsYearSelect').addEventListener('change', renderAnalytics);
 
-    // Summary actions
-    document.getElementById('serviceChips').addEventListener('click', e => {
-      if (e.target.dataset.srv !== undefined) { state.servicePct = Number(e.target.dataset.srv); saveState(); render(); }
-    });
-    document.getElementById('customService').addEventListener('input', e => {
-      state.servicePct = parseFloat(e.target.value) || 0; saveState(); render();
-    });
-    document.getElementById('tipChips').addEventListener('click', e => {
-      if (e.target.dataset.tip !== undefined) { state.extraTipGel = Number(e.target.dataset.tip); saveState(); render(); }
-    });
-    document.getElementById('customTip').addEventListener('input', e => {
-      state.extraTipGel = parseFloat(e.target.value) || 0; saveState(); render();
-    });
-    document.getElementById('roundHalfToggle').addEventListener('change', e => {
-      state.roundHalf = e.target.checked; saveState(); render();
-    });
-    document.getElementById('copyPhoneBtn').addEventListener('click', () => {
-      navigator.clipboard?.writeText(state.phone);
-      toast(`Скопировано: ${state.phone}`);
+    // Summary controls
+    document.getElementById('serviceChips').addEventListener('click', e => { if (e.target.dataset.srv !== undefined) { state.servicePct = Number(e.target.dataset.srv); saveState(); renderSummary(); } });
+    document.getElementById('customService').addEventListener('input', e => { state.servicePct = parseFloat(e.target.value) || 0; saveState(); renderSummary(); });
+    document.getElementById('tipChips').addEventListener('click', e => { if (e.target.dataset.tip !== undefined) { state.extraTipGel = Number(e.target.dataset.tip); saveState(); renderSummary(); } });
+    document.getElementById('customTip').addEventListener('input', e => { state.extraTipGel = parseFloat(e.target.value) || 0; saveState(); renderSummary(); });
+    document.getElementById('roundHalfToggle').addEventListener('change', e => { state.roundHalf = e.target.checked; saveState(); renderSummary(); });
+    document.getElementById('copyPhoneBtn').addEventListener('click', () => { navigator.clipboard?.writeText(state.phone); toast(state.phone); });
+    document.getElementById('editPhoneBtn').addEventListener('click', () => {
+      const next = prompt(t('personal_number'), state.phone);
+      if (next && next.trim()) { state.phone = next.trim(); saveState(); renderSummary(); }
     });
     document.getElementById('sharesList').addEventListener('click', e => {
-      const p = e.target.dataset.paid;
-      if (!p) return;
-      state.paidBy[p] = !state.paidBy[p];
-      saveState(); render();
+      const p = e.target.dataset.paid; if (!p) return;
+      state.paidBy[p] = !state.paidBy[p]; saveState(); renderSummary();
     });
     document.getElementById('shareBtn').addEventListener('click', () => {
       const calc = computeShares();
       const lines = [
-        `AntiKidala · Сервис ${state.servicePct}% · Чай ${calc.tipTotal} ₾`,
-        `Перевод на личный номер: ${state.phone}`,
+        `AntiKidala${state.restaurant ? ' · ' + state.restaurant : ''}`,
+        `${t('service')}: ${state.servicePct}% · ${t('tip')}: ${calc.tipTotal} ₾`,
+        `${t('personal_number')}: ${state.phone}`,
         ...calc.rows.map(r => `${r.paid ? '✅' : '⏳'} ${r.person}: ${r.total.toFixed(1)} ₾`)
       ];
       navigator.clipboard?.writeText(lines.join('\n'));
-      toast('Сводка скопирована');
+      toast('OK');
     });
     document.getElementById('saveHistoryBtn').addEventListener('click', () => {
       const calc = computeShares();
-      state.history.unshift({ date: new Date().toLocaleDateString('ru-RU'), servicePct: state.servicePct, tipTotal: calc.tipTotal, rows: calc.rows });
-      saveState(); toast('Сохранено в историю');
+      const iso = todayISO();
+      state.history.unshift({
+        date: new Date().toLocaleDateString('ru-RU'),
+        isoDate: iso,
+        restaurant: state.restaurant || '—',
+        servicePct: state.servicePct,
+        tipTotal: calc.tipTotal,
+        rows: calc.rows
+      });
+      saveState(); toast(t('save'));
     });
     document.getElementById('resetDinnerBtn').addEventListener('click', () => {
-      state.items = []; state.paidBy = {}; state.extraTipGel = 0;
-      saveState(); render(); toast('Новый ужин готов');
+      state.items = []; state.paidBy = {}; state.extraTipGel = 0; state.restaurant = '';
+      saveState(); render(); toast(t('new_dinner'));
     });
     document.getElementById('historyList').addEventListener('click', e => {
       if (e.target.dataset.delHist === undefined) return;
-      state.history.splice(Number(e.target.dataset.delHist), 1);
-      saveState(); render();
+      state.history.splice(Number(e.target.dataset.delHist), 1); saveState(); render();
     });
 
-    // Billiard actions
-    document.getElementById('bName1').addEventListener('input', e => { state.billiard.p1 = e.target.value || 'Я'; saveState(); renderBilliard(); });
-    document.getElementById('bName2').addEventListener('input', e => { state.billiard.p2 = e.target.value || 'Друг'; saveState(); renderBilliard(); });
+    // Billiard
+    document.getElementById('bName1').addEventListener('input', e => { state.billiard.p1 = e.target.value; saveState(); renderBilliard(); });
+    document.getElementById('bName2').addEventListener('input', e => { state.billiard.p2 = e.target.value; saveState(); renderBilliard(); });
     document.getElementById('bDate').addEventListener('change', e => { state.billiard.date = e.target.value; saveState(); });
     document.querySelectorAll('[data-bdelta]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -768,19 +1074,17 @@
     });
     document.getElementById('saveBilliardDayBtn').addEventListener('click', () => {
       const b = state.billiard;
-      if (b.cur1 === 0 && b.cur2 === 0) return toast('Счёт 0:0 — добавь партии');
+      if (b.cur1 === 0 && b.cur2 === 0) return;
       b.days.unshift({ date: b.date || todayISO(), s1: b.cur1, s2: b.cur2 });
       b.cur1 = 0; b.cur2 = 0; b.date = todayISO();
-      saveState(); renderBilliard(); toast('День сохранён');
+      saveState(); renderBilliard(); toast(t('save'));
     });
     document.getElementById('billiardHistory').addEventListener('click', e => {
       if (e.target.dataset.delBday === undefined) return;
-      state.billiard.days.splice(Number(e.target.dataset.delBday), 1);
-      saveState(); renderBilliard();
+      state.billiard.days.splice(Number(e.target.dataset.delBday), 1); saveState(); renderBilliard();
     });
 
-    applyTheme();
-    render();
+    applyTheme(); applyLang(); render();
   </script>
 </body>
 </html>
