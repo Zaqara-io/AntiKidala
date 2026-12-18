@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Supra Split — Разделение счёта</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Inter Font (fallback close to SF Pro) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-base: #07070b;
+      --glass-bg: rgba(255, 255, 255, 0.055);
+      --glass-bg-strong: rgba(22, 22, 30, 0.72);
+      --glass-bg-hover: rgba(255, 255, 255, 0.09);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-border-bright: rgba(255, 255, 255, 0.22);
+      --text-primary: #f5f5f7;
+      --text-secondary: rgba(235, 235, 245, 0.62);
+      --text-tertiary: rgba(235, 235, 245, 0.38);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Desktop presentation wrapper so it feels like an iPhone Mini App */
+    .viewport-wrapper {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(99, 102, 241, 0.18), transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.12), transparent 40%),
+        #050508;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: #09090e;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 500px) {
+      .viewport-wrapper {
+        padding: 24px 0;
+      }
+      .app-shell {
+        min-height: calc(100dvh - 48px);
+        max-height: 900px;
+        border-radius: 44px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+          0 40px 100px rgba(0, 0, 0, 0.78),
+          0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      }
+    }
+
+    /* Ambient floating glows behind glass */
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.42;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .glow-1 {
+      width: 260px;
+      height: 260px;
+      top: -60px;
+      left: -60px;
+      background: #4f46e5;
+    }
+
+    .glow-2 {
+      width: 240px;
+      height: 240px;
+      top: 140px;
+      right: -80px;
+      background: #7c3aed;
+      animation-delay: -5s;
+    }
+
+    .glow-3 {
+      width: 220px;
+      height: 220px;
+      bottom: 80px;
+      left: -50px;
+      background: #059669;
+      opacity: 0.28;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(22px, 18px) scale(1.08); }
+    }
+
+    /* Liquid Glass Surfaces */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border-bright);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 20px 44px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Scrollable content area */
+    .scroll-area {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 16px 132px;
+      scrollbar-width: none;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Segmented Pill Switcher */
+    .segmented-wrap {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .segmented-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 6px 16px rgba(0, 0, 0, 0.25);
+      transition: transform 0.42s var(--spring);
+      pointer-events: none;
+    }
+
+    .segmented-btn {
+      position: relative;
+      z-index: 1;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 999px;
+      transition: color 0.28s ease;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .segmented-btn.active {
+      color: #ffffff;
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+      animation: panelIn 0.38s var(--spring);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Accordion smooth height */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.4s var(--spring), opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .accordion-card.open .accordion-content {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-chevron {
+      transition: transform 0.35s var(--spring);
+    }
+
+    .accordion-card.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Swipe-to-delete item card */
+    .swipe-row {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      margin-bottom: 12px;
+    }
+
+    .swipe-delete-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding-right: 18px;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.92));
+      border-radius: var(--radius-lg);
+    }
+
+    .swipe-card {
+      position: relative;
+      z-index: 1;
+      transition: transform 0.32s var(--spring);
+      touch-action: pan-y;
+    }
+
+    .swipe-card.dragging {
+      transition: none;
+    }
+
+    /* Tactile press effect */
+    .tap-scale {
+      transition: transform 0.18s var(--spring), background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .tap-scale:active {
+      transform: scale(0.96);
+    }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: 30px 30px 0 0;
+      background: rgba(20, 20, 28, 0.88);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
+      transform: translateY(105%);
+      transition: transform 0.44s var(--spring);
+      padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 80;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(28, 28, 38, 0.9);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: transform 0.42s var(--spring-bounce), opacity 0.28s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* Popover menu */
+    .menu-popover {
+      position: absolute;
+      top: 56px;
+      right: 16px;
+      z-index: 40;
+      min-width: 190px;
+      border-radius: 18px;
+      padding: 6px;
+      transform-origin: top right;
+      transform: scale(0.88) translateY(-8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s var(--spring), opacity 0.2s ease;
+    }
+
+    .menu-popover.open {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Subtle tabular numerals */
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky bottom bar inside app-shell */
+    .bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(9, 9, 14, 0) 0%, rgba(9, 9, 14, 0.86) 28%, rgba(9, 9, 14, 0.96) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .glass-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .glass-input:focus {
+      border-color: rgba(129, 140, 248, 0.75);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .glass-input::placeholder {
+      color: rgba(235, 235, 245, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-wrapper">
+    <div class="app-shell" id="appShell">
+      <!-- Ambient glowing gradients -->
+      <div class="ambient-layer">
+        <div class="glow-orb glow-1"></div>
+        <div class="glow-orb glow-2"></div>
+        <div class="glow-orb glow-3"></div>
+      </div>
+
+      <!-- Telegram Mini App Top Bar -->
+      <header class="relative z-20 flex items-center justify-between px-4 pt-3 pb-2">
+        <button id="closeBtn" class="tap-scale w-9 h-9 rounded-full glass flex items-center justify-center text-white/80 hover:text-white" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="text-center">
+          <div class="text-[16px] font-bold tracking-tight text-white leading-tight">Supra Split</div>
+          <div class="text-[11px] font-medium text-white/50">Разделение счёта</div>
+        </div>
+
+        <button id="menuBtn" class="tap-scale w-9 h-9 rounded-full glass flex items-center justify-center text-white/80 hover:text-white" aria-label="Меню">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="12" r="1.8" />
+            <circle cx="12" cy="12" r="1.8" />
+            <circle cx="19" cy="12" r="1.8" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Top-right popover menu -->
+      <div id="menuPopover" class="menu-popover glass-strong">
+        <button id="openReceiptFromMenu" class="w-full text-left px-3 py-2.5 rounded-xl text-[14px] font-medium text-white/90 hover:bg-white/10 flex items-center gap-2.5 transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+          Показать чек
+        </button>
+        <button id="resetDemoBtn" class="w-full text-left px-3 py-2.5 rounded-xl text-[14px] font-medium text-rose-400 hover:bg-rose-500/15 flex items-center gap-2.5 transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Сбросить демо
+        </button>
+      </div>
+
+      <!-- Segmented Tab Navigation -->
+      <div class="relative z-10 px-4 pt-2 pb-3">
+        <div class="segmented-wrap" id="tabSwitcher">
+          <div class="segmented-indicator" id="tabIndicator"></div>
+          <button class="segmented-btn active" data-tab="summary">Итог</button>
+          <button class="segmented-btn" data-tab="items">Чек <span id="itemsCountBadge" class="opacity-60 font-normal">6</span></button>
+          <button class="segmented-btn" data-tab="friends">Участники <span id="friendsCountBadge" class="opacity-60 font-normal">4</span></button>
+        </div>
+      </div>
+
+      <!-- Scrollable Main Area -->
+      <main class="scroll-area" id="mainScroll">
+        <!-- TAB 1: SUMMARY -->
+        <section id="tab-summary" class="tab-panel active">
+          <!-- Hero Glass Card -->
+          <div class="glass rounded-[26px] p-4 mb-4">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <button id="editVenueBtn" class="tap-scale flex items-center gap-2 text-left group">
+                <span class="text-base">🇬🇪</span>
+                <span id="venueNameDisplay" class="text-[14px] font-semibold text-white/90 group-hover:text-white transition">Ресторан «Шуши»</span>
+                <svg class="w-3.5 h-3.5 text-white/40 group-hover:text-white/80 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/8 text-white/60 border border-white/10">Сегодня</span>
+            </div>
+
+            <div class="flex items-end justify-between mb-1">
+              <div>
+                <div class="text-[12px] font-medium text-white/50 mb-0.5">Общий счёт</div>
+                <div id="heroTotalAmount" class="text-[32px] font-extrabold tracking-tight text-white tabular leading-none">244.95 ₾</div>
+              </div>
+              <div class="text-right">
+                <div id="heroMenuAmount" class="text-[12px] font-medium text-white/65 tabular">Меню: 213.00 ₾</div>
+                <div id="heroServiceAmount" class="text-[12px] font-medium text-indigo-300 tabular">+15%: 31.95 ₾</div>
+              </div>
+            </div>
+
+            <!-- Service Charge Segmented Pills -->
+            <div class="mt-4 pt-3 border-t border-white/10">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-white/45">Обслуживание</span>
+                <div class="flex items-center gap-1.5" id="servicePills">
+                  <button class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="0">0%</button>
+                  <button class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="10">10%</button>
+                  <button class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="12">12%</button>
+                  <button class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="15">15%</button>
+                  <button id="customServiceBtn" class="service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition" data-rate="custom">Свой</button>
+                </div>
+              </div>
+              <div id="customServiceRow" class="hidden mt-2 flex items-center gap-2">
+                <input id="customServiceInput" type="number" min="0" max="100" step="0.5" placeholder="Например: 18" class="glass-input !py-2 !text-[13px] tabular" />
+                <button id="applyCustomServiceBtn" class="tap-scale px-4 py-2 rounded-[14px] bg-indigo-500 text-white text-[13px] font-semibold whitespace-nowrap">ОК</button>
+              </div>
+            </div>
+
+            <!-- Multi-colored proportional progress bar -->
+            <div class="mt-4">
+              <div id="shareStackedBar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-white/10"></div>
+              <div id="shareLegend" class="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-1.5 mt-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Collected status line -->
+          <div class="glass rounded-[18px] px-4 py-3 mb-4">
+            <div class="flex items-center justify-between text-[13px] font-semibold mb-2">
+              <span class="text-white/75">Собрано</span>
+              <span id="collectedText" class="tabular text-white">0.00 / 244.95 ₾</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div id="collectedProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Accordion Participant Cards -->
+          <div class="flex items-center justify-between px-1 mb-2.5">
+            <span class="text-[12px] font-semibold uppercase tracking-wider text-white/45">Кто сколько должен</span>
+            <span class="text-[11px] text-white/40">Нажми для деталей</span>
+          </div>
+          <div id="summaryCardsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- TAB 2: ITEMS (CHEK) -->
+        <section id="tab-items" class="tab-panel">
+          <div class="flex items-center justify-between px-1 mb-3">
+            <div>
+              <h2 class="text-[17px] font-bold text-white">Позиции в чеке</h2>
+              <p class="text-[12px] text-white/45">Свайп влево — удалить • Тап по имени — делить</p>
+            </div>
+            <button id="addItemBtnTop" class="tap-scale px-3.5 py-2 rounded-full bg-indigo-500/90 hover:bg-indigo-500 text-white text-[13px] font-semibold shadow-lg shadow-indigo-500/25 flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Добавить
+            </button>
+          </div>
+
+          <div id="itemsList"></div>
+
+          <button id="addItemBtnBottom" class="tap-scale w-full mt-2 py-3.5 rounded-[20px] glass text-white/90 font-semibold text-[15px] flex items-center justify-center gap-2 border-dashed border-white/20 hover:bg-white/10">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Добавить позицию
+          </button>
+        </section>
+
+        <!-- TAB 3: FRIENDS -->
+        <section id="tab-friends" class="tab-panel">
+          <div class="px-1 mb-3">
+            <h2 class="text-[17px] font-bold text-white">Участники</h2>
+            <p class="text-[12px] text-white/45">От 1 до 8 друзей за одним столом</p>
+          </div>
+
+          <!-- Inline add friend form -->
+          <form id="addFriendForm" class="glass rounded-[20px] p-3 mb-4 flex items-center gap-2">
+            <input id="newFriendInput" type="text" maxlength="20" placeholder="Имя друга (например, Давид)" class="glass-input !py-2.5 !text-[14px]" />
+            <button type="submit" class="tap-scale px-4 py-2.5 rounded-[14px] bg-white text-black font-semibold text-[14px] whitespace-nowrap shadow-md">
+              Добавить
+            </button>
+          </form>
+
+          <div id="friendsList" class="space-y-2.5"></div>
+        </section>
+      </main>
+
+      <!-- Bottom Sticky Glass Action Bar -->
+      <div class="bottom-bar" id="bottomBar">
+        <div class="flex items-center gap-2.5">
+          <button id="shareBtn" class="tap-scale flex-1 py-3.5 rounded-[18px] bg-white text-[#0b0b10] font-bold text-[15px] shadow-[0_10px_28px_rgba(255,255,255,0.16)] flex items-center justify-center gap-2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            Поделиться в чат
+          </button>
+          <button id="showReceiptBtn" class="tap-scale px-4 py-3.5 rounded-[18px] glass text-white font-semibold text-[14px] flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+            Чек
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[12px]">✓</span>
+    <span id="toastText">Скопировано для Telegram!</span>
+  </div>
+
+  <!-- Bottom Sheet: Add Item -->
+  <div id="addItemSheet" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-[19px] font-bold text-white">Новая позиция</h3>
+        <button data-close-sheet="addItemSheet" class="tap-scale w-8 h-8 rounded-full bg-white/10 text-white/70 flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="addItemForm" class="space-y-4">
+        <div>
+          <label class="block text-[12px] font-medium text-white/55 mb-1.5">Название блюда или напитка</label>
+          <input id="itemNameInput" type="text" required placeholder="Например: Хачапури по-имеретински" class="glass-input" />
+        </div>
+
+        <div>
+          <label class="block text-[12px] font-medium text-white/55 mb-1.5">Цена (₾)</label>
+          <input id="itemPriceInput" type="number" required min="0.01" step="0.01" placeholder="25.00" class="glass-input tabular" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-[12px] font-medium text-white/55">Кто заказывал?</label>
+            <button type="button" id="selectAllFriendsBtn" class="text-[12px] font-semibold text-indigo-300 hover:text-indigo-200">Выбрать всех</button>
+          </div>
+          <div id="addItemParticipantsChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <button type="submit" class="tap-scale w-full py-3.5 rounded-[18px] bg-indigo-500 text-white font-bold text-[15px] shadow-lg shadow-indigo-500/30 mt-2">
+          Добавить в счёт
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Itemized Receipt -->
+  <div id="receiptSheet" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-[19px] font-bold text-white">Детализация чека</h3>
+          <p id="receiptVenueSubtitle" class="text-[12px] text-white/50">Ресторан «Шуши»</p>
+        </div>
+        <button data-close-sheet="receiptSheet" class="tap-scale w-8 h-8 rounded-full bg-white/10 text-white/70 flex items-center justify-center">✕</button>
+      </div>
+      <div id="receiptBody" class="mt-3 space-y-2 border-t border-b border-dashed border-white/15 py-4 text-[14px]"></div>
+      <div id="receiptTotals" class="mt-4 space-y-1.5 text-[14px]"></div>
+      <button data-close-sheet="receiptSheet" class="tap-scale w-full mt-5 py-3 rounded-[16px] glass text-white font-semibold text-[15px]">
+        Готово
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Edit Venue Name -->
+  <div id="venueSheet" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
+      <h3 class="text-[18px] font-bold text-white mb-3">Название ресторана</h3>
+      <form id="venueForm" class="space-y-3">
+        <input id="venueInput" type="text" required maxlength="40" class="glass-input" />
+        <button type="submit" class="tap-scale w-full py-3.5 rounded-[16px] bg-white text-black font-bold text-[15px]">
+          Сохранить
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // Safe Telegram WebApp SDK integration
+      const tg = window.Telegram?.WebApp || null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          tg.setHeaderColor?.('#09090e');
+          tg.setBackgroundColor?.('#09090e');
+        } catch (e) {}
+      }
+
+      const haptic = (type = 'light') => {
+        try {
+          if (tg?.HapticFeedback) {
+            if (type === 'success' || type === 'warning' || type === 'error') {
+              tg.HapticFeedback.notificationOccurred(type);
+            } else {
+              tg.HapticFeedback.impactOccurred(type);
+            }
+          }
+        } catch (e) {}
+      };
+
+      const STORAGE_KEY = 'supra_split_state_v1';
+
+      const PALETTE = [
+        '#3b82f6', // blue
+        '#f59e0b', // amber
+        '#10b981', // emerald
+        '#a855f7', // purple
+        '#ec4899', // pink
+        '#06b6d4', // cyan
+        '#f97316', // orange
+        '#84cc16', // lime
+      ];
+
+      const getInitialDemoState = () => ({
+        venue: 'Ресторан «Шуши»',
+        serviceRate: 15,
+        participants: [
+          { id: 'p1', name: 'Георгий', color: '#3b82f6', paid: false },
+          { id: 'p2', name: 'Нино', color: '#f59e0b', paid: false },
+          { id: 'p3', name: 'Лука', color: '#10b981', paid: false },
+          { id: 'p4', name: 'Анна', color: '#a855f7', paid: true },
+        ],
+        items: [
+          { id: 'i1', name: 'Хачапури по-аджарски', price: 22.00, sharedBy: ['p1', 'p2', 'p3', 'p4'] },
+          { id: 'i2', name: 'Хинкали (20 шт)', price: 40.00, sharedBy: ['p1', 'p3', 'p4'] },
+          { id: 'i3', name: 'Салат Цезарь с курицей', price: 28.00, sharedBy: ['p4'] },
+          { id: 'i4', name: 'Вино Саперави (бутылка)', price: 65.00, sharedBy: ['p1', 'p2', 'p4'] },
+          { id: 'i5', name: 'Лимонад Тархун (3 шт)', price: 24.00, sharedBy: ['p2', 'p3', 'p4'] },
+          { id: 'i6', name: 'Шашлык свиной', price: 34.00, sharedBy: ['p1', 'p3'] },
+        ],
+      });
+
+      const loadState = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getInitialDemoState();
+          const parsed = JSON.parse(raw);
+          if (!parsed.participants?.length) return getInitialDemoState();
+          return parsed;
+        } catch {
+          return getInitialDemoState();
+        }
+      };
+
+      const saveState = () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      };
+
+      let state = loadState();
+      let activeTab = 'summary';
+      let openAccordions = new Set();
+      let selectedFriendsForNewItem = new Set(state.participants.map(p => p.id));
+
+      // Helpers
+      const fmt = (num) => Number(num || 0).toFixed(2);
+      const escapeHtml = (str) => String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+
+      // Toast
+      let toastTimer = null;
+      const showToast = (msg) => {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      };
+
+      // Exact calculation with 0.01 ₾ tetri distribution
+      const computeTotals = () => {
+        const menuCents = state.items.reduce((sum, item) => sum + Math.round(item.price * 100), 0);
+        const serviceCents = Math.round(menuCents * (state.serviceRate / 100));
+        const grandTotalCents = menuCents + serviceCents;
+
+        const map = {};
+        state.participants.forEach(p => {
+          map[p.id] = {
+            participant: p,
+            menuCents: 0,
+            serviceCents: 0,
+            totalCents: 0,
+            breakdown: [],
+          };
+        });
+
+        // Distribute each item's exact cents across its assigned participants
+        state.items.forEach(item => {
+          const validIds = item.sharedBy.filter(id => map[id]);
+          if (!validIds.length) return;
+          const itemCents = Math.round(item.price * 100);
+          const count = validIds.length;
+          const base = Math.floor(itemCents / count);
+          let rem = itemCents - base * count;
+
+          validIds.forEach(id => {
+            const share = base + (rem > 0 ? 1 : 0);
+            if (rem > 0) rem--;
+            map[id].menuCents += share;
+            map[id].breakdown.push({
+              name: item.name,
+              fraction: count === 1 ? '1/1' : `1/${count}`,
+              amount: share / 100,
+              fullPrice: item.price,
+            });
+          });
+        });
+
+        // Distribute service charge proportionally using Largest Remainder method
+        const activeEntries = state.participants
+          .map(p => map[p.id])
+          .filter(e => e.menuCents > 0);
+
+        const assignedMenuSum = activeEntries.reduce((s, e) => s + e.menuCents, 0);
+        const targetServiceCents = assignedMenuSum > 0
+          ? Math.round(assignedMenuSum * (state.serviceRate / 100))
+          : 0;
+
+        if (assignedMenuSum > 0 && targetServiceCents > 0) {
+          const exactShares = activeEntries.map(entry => {
+            const exact = (targetServiceCents * entry.menuCents) / assignedMenuSum;
+            const floored = Math.floor(exact);
+            return { entry, floored, rem: exact - floored };
+          });
+          let left = targetServiceCents - exactShares.reduce((s, x) => s + x.floored, 0);
+          exactShares.sort((a, b) => b.rem - a.rem);
+          for (let i = 0; i < exactShares.length; i++) {
+            const add = i < left ? 1 : 0;
+            exactShares[i].entry.serviceCents = exactShares[i].floored + add;
+          }
+        }
+
+        const results = state.participants.map(p => {
+          const entry = map[p.id];
+          entry.totalCents = entry.menuCents + entry.serviceCents;
+          return {
+            participant: p,
+            menu: entry.menuCents / 100,
+            service: entry.serviceCents / 100,
+            total: entry.totalCents / 100,
+            totalCents: entry.totalCents,
+            breakdown: entry.breakdown,
+          };
+        });
+
+        const collectedCents = results
+          .filter(r => r.participant.paid)
+          .reduce((s, r) => s + r.totalCents, 0);
+
+        return {
+          menuTotal: menuCents / 100,
+          serviceTotal: serviceCents / 100,
+          grandTotal: grandTotalCents / 100,
+          collected: collectedCents / 100,
+          results,
+        };
+      };
+
+      // Render Summary Tab
+      const renderSummary = () => {
+        const { menuTotal, serviceTotal, grandTotal, collected, results } = computeTotals();
+
+        document.getElementById('venueNameDisplay').textContent = state.venue;
+        document.getElementById('heroTotalAmount').textContent = `${fmt(grandTotal)} ₾`;
+        document.getElementById('heroMenuAmount').textContent = `Меню: ${fmt(menuTotal)} ₾`;
+        document.getElementById('heroServiceAmount').textContent = `+${state.serviceRate}%: ${fmt(serviceTotal)} ₾`;
+
+        // Service pills active state
+        const presetRates = [0, 10, 12, 15];
+        const isCustom = !presetRates.includes(Number(state.serviceRate));
+        document.querySelectorAll('.service-pill').forEach(btn => {
+          const rate = btn.dataset.rate;
+          const active = (rate === 'custom' && isCustom) || Number(rate) === Number(state.serviceRate);
+          btn.className = `service-pill tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold border transition ${
+            active
+              ? 'bg-white text-black border-white shadow-sm'
+              : 'bg-white/5 text-white/70 border-white/12 hover:bg-white/10'
+          }`;
+          if (rate === 'custom') {
+            btn.textContent = isCustom ? `${state.serviceRate}%` : 'Свой';
+          }
+        });
+
+        // Stacked proportional bar & legend
+        const barEl = document.getElementById('shareStackedBar');
+        const legendEl = document.getElementById('shareLegend');
+        const totalForBar = results.reduce((s, r) => s + r.total, 0) || 1;
+
+        barEl.innerHTML = results
+          .filter(r => r.total > 0)
+          .map(r => {
+            const pct = (r.total / totalForBar) * 100;
+            return `<div style="width:${pct}%; background:${r.participant.color};" class="h-full transition-all duration-500"></div>`;
+          }).join('');
+
+        legendEl.innerHTML = results.map(r => `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${r.participant.color};"></span>
+            <div class="min-w-0">
+              <div class="text-[11px] text-white/55 truncate">${escapeHtml(r.participant.name)}</div>
+              <div class="text-[12px] font-bold text-white tabular">${fmt(r.total)} ₾</div>
+            </div>
+          </div>
+        `).join('');
+
+        // Collected progress
+        document.getElementById('collectedText').textContent = `${fmt(collected)} / ${fmt(grandTotal)} ₾`;
+        const colPct = grandTotal > 0 ? Math.min(100, (collected / grandTotal) * 100) : 0;
+        document.getElementById('collectedProgressBar').style.width = `${colPct}%`;
+
+        // Accordion participant cards
+        const listEl = document.getElementById('summaryCardsList');
+        listEl.innerHTML = results.map(r => {
+          const p = r.participant;
+          const isOpen = openAccordions.has(p.id);
+          const initial = p.name.trim().charAt(0).toUpperCase() || '?';
+
+          const breakdownHtml = r.breakdown.length
+            ? r.breakdown.map(b => `
+                <div class="flex items-center justify-between py-1.5 text-[13px]">
+                  <div class="min-w-0 pr-2">
+                    <span class="text-white/85">${escapeHtml(b.name)}</span>
+                    <span class="text-[11px] text-white/40 ml-1">(${b.fraction})</span>
+                  </div>
+                  <span class="tabular text-white/85 font-medium shrink-0">${fmt(b.amount)} ₾</span>
+                </div>
+              `).join('') + `
+                <div class="flex items-center justify-between pt-2 mt-1 border-t border-white/10 text-[13px]">
+                  <span class="text-indigo-300/90">Обслуживание (${state.serviceRate}%)</span>
+                  <span class="tabular text-indigo-300 font-medium">+${fmt(r.service)} ₾</span>
+                </div>
+              `
+            : `<div class="py-2 text-[13px] text-white/45">Ничего не выбрано в чеке</div>`;
+
+          return `
+            <div class="accordion-card glass rounded-[22px] overflow-hidden ${isOpen ? 'open' : ''}" data-pid="${p.id}">
+              <div class="p-3.5 flex items-center gap-3 cursor-pointer" data-toggle-accordion="${p.id}">
+                <div class="w-11 h-11 rounded-full flex items-center justify-center text-[16px] font-bold text-white shrink-0 shadow-inner" style="background: linear-gradient(135deg, ${p.color}, ${p.color}99); box-shadow: 0 4px 14px ${p.color}44;">
+                  ${escapeHtml(initial)}
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[15px] font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                    <svg class="accordion-chevron w-3.5 h-3.5 text-white/40 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                  <div class="text-[12px] text-white/50 tabular">
+                    ${fmt(r.menu)} ₾ меню + ${fmt(r.service)} ₾ сервис
+                  </div>
+                </div>
+
+                <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
+                  <div class="text-[17px] font-extrabold tabular ${p.paid ? 'text-emerald-400' : 'text-white'}">${fmt(r.total)} ₾</div>
+                  <button
+                    class="tap-scale px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition ${
+                      p.paid
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35'
+                        : 'bg-amber-500/15 text-amber-300 border-amber-400/30'
+                    }"
+                    data-toggle-paid="${p.id}"
+                  >
+                    ${p.paid ? 'Оплачено ✓' : 'Ожидает'}
+                  </button>
+                </div>
+              </div>
+
+              <div class="accordion-content">
+                <div class="accordion-inner">
+                  <div class="px-4 pb-3.5 pt-2 border-t border-white/10 bg-black/15">
+                    ${breakdownHtml}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Bind accordion & paid events
+        listEl.querySelectorAll('[data-toggle-accordion]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('[data-toggle-paid]')) return;
+            const id = el.dataset.toggleAccordion;
+            haptic('light');
+            if (openAccordions.has(id)) openAccordions.delete(id);
+            else openAccordions.add(id);
+            el.closest('.accordion-card').classList.toggle('open');
+          });
+        });
+
+        listEl.querySelectorAll('[data-toggle-paid]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.togglePaid;
+            const p = state.participants.find(x => x.id === id);
+            if (!p) return;
+            p.paid = !p.paid;
+            haptic(p.paid ? 'success' : 'light');
+            saveState();
+            renderAll();
+          });
+        });
+      };
+
+      // Render Items Tab with Swipe-to-Delete
+      const renderItems = () => {
+        const listEl = document.getElementById('itemsList');
+        document.getElementById('itemsCountBadge').textContent = state.items.length;
+
+        if (!state.items.length) {
+          listEl.innerHTML = `
+            <div class="glass rounded-[22px] p-8 text-center">
+              <div class="text-3xl mb-2">🍽️</div>
+              <div class="text-[15px] font-semibold text-white/80">Чек пока пуст</div>
+              <div class="text-[13px] text-white/45 mt-1">Добавь первое блюдо или напиток</div>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = state.items.map(item => {
+          const count = item.sharedBy.filter(id => state.participants.some(p => p.id === id)).length;
+          const perPerson = count > 0 ? item.price / count : 0;
+
+          const chipsHtml = state.participants.map(p => {
+            const active = item.sharedBy.includes(p.id);
+            return `
+              <button
+                class="tap-scale px-2.5 py-1 rounded-full text-[12px] font-semibold flex items-center gap-1.5 border transition ${
+                  active
+                    ? 'text-white border-white/25'
+                    : 'bg-white/5 text-white/40 border-white/10 hover:text-white/70'
+                }"
+                style="${active ? `background:${p.color}33; border-color:${p.color}88;` : ''}"
+                data-toggle-item-friend="${item.id}:${p.id}"
+              >
+                <span class="w-2 h-2 rounded-full" style="background:${active ? p.color : 'rgba(255,255,255,0.25)'};"></span>
+                ${escapeHtml(p.name)}
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="swipe-row" data-item-id="${item.id}">
+              <div class="swipe-delete-bg">
+                <button class="text-white font-semibold text-[13px] flex items-center gap-1.5 px-3 py-2 rounded-xl" data-delete-item="${item.id}">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  Удалить
+                </button>
+              </div>
+              <div class="swipe-card glass rounded-[20px] p-3.5">
+                <div class="flex items-start justify-between gap-2 mb-2.5">
+                  <div class="min-w-0">
+                    <div class="text-[15px] font-bold text-white leading-snug">${escapeHtml(item.name)}</div>
+                    <div class="text-[12px] text-white/45 tabular mt-0.5">
+                      ${count > 0 ? `По ${fmt(perPerson)} ₾ × ${count}` : 'Никто не выбран'}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[16px] font-extrabold text-white tabular">${fmt(item.price)} ₾</span>
+                    <button class="tap-scale w-7 h-7 rounded-full bg-white/5 hover:bg-rose-500/20 text-white/40 hover:text-rose-400 flex items-center justify-center transition" data-delete-item="${item.id}" title="Удалить позицию">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Toggle participant on item
+        listEl.querySelectorAll('[data-toggle-item-friend]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [itemId, pid] = btn.dataset.toggleItemFriend.split(':');
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+            haptic('light');
+            if (item.sharedBy.includes(pid)) {
+              item.sharedBy = item.sharedBy.filter(id => id !== pid);
+            } else {
+              item.sharedBy.push(pid);
+            }
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Delete item button
+        listEl.querySelectorAll('[data-delete-item]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteItem;
+            haptic('warning');
+            state.items = state.items.filter(i => i.id !== id);
+            saveState();
+            renderAll();
+            showToast('Позиция удалена');
+          });
+        });
+
+        // Swipe-to-delete gesture
+        listEl.querySelectorAll('.swipe-card').forEach(card => {
+          let startX = 0;
+          let currentX = 0;
+          let dragging = false;
+
+          card.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button')) return;
+            startX = e.clientX;
+            dragging = true;
+            card.classList.add('dragging');
+          });
+
+          window.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const dx = e.clientX - startX;
+            if (dx < 0) {
+              currentX = Math.max(-110, dx);
+              card.style.transform = `translateX(${currentX}px)`;
+            } else {
+              currentX = 0;
+              card.style.transform = 'translateX(0px)';
+            }
+          });
+
+          const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            card.classList.remove('dragging');
+            if (currentX < -55) {
+              card.style.transform = 'translateX(-96px)';
+            } else {
+              card.style.transform = 'translateX(0px)';
+            }
+          };
+
+          window.addEventListener('pointerup', endDrag);
+          window.addEventListener('pointercancel', endDrag);
+        });
+      };
+
+      // Render Friends Tab
+      const renderFriends = () => {
+        const { results } = computeTotals();
+        document.getElementById('friendsCountBadge').textContent = state.participants.length;
+
+        const listEl = document.getElementById('friendsList');
+        listEl.innerHTML = results.map(r => {
+          const p = r.participant;
+          const initial = p.name.trim().charAt(0).toUpperCase() || '?';
+          const canDelete = state.participants.length > 1;
+
+          return `
+            <div class="glass rounded-[20px] p-3.5 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shrink-0" style="background: linear-gradient(135deg, ${p.color}, ${p.color}99);">
+                ${escapeHtml(initial)}
+              </div>
+              <div class="flex-1 min-w-0">
+                <input
+                  type="text"
+                  value="${escapeHtml(p.name)}"
+                  maxlength="20"
+                  data-rename-friend="${p.id}"
+                  class="bg-transparent text-[15px] font-bold text-white outline-none w-full border-b border-transparent focus:border-white/30 pb-0.5"
+                />
+                <div class="text-[12px] text-white/50 tabular">К оплате: ${fmt(r.total)} ₾</div>
+              </div>
+              ${canDelete ? `
+                <button class="tap-scale w-8 h-8 rounded-full bg-white/5 hover:bg-rose-500/20 text-white/45 hover:text-rose-400 flex items-center justify-center transition" data-delete-friend="${p.id}" title="Удалить">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-rename-friend]').forEach(input => {
+          input.addEventListener('change', () => {
+            const p = state.participants.find(x => x.id === input.dataset.renameFriend);
+            const val = input.value.trim();
+            if (p && val) {
+              p.name = val;
+              saveState();
+              renderAll();
+            } else if (p) {
+              input.value = p.name;
+            }
+          });
+        });
+
+        listEl.querySelectorAll('[data-delete-friend]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.participants.length <= 1) return;
+            const id = btn.dataset.deleteFriend;
+            haptic('warning');
+            state.participants = state.participants.filter(p => p.id !== id);
+            state.items.forEach(item => {
+              item.sharedBy = item.sharedBy.filter(pid => pid !== id);
+            });
+            saveState();
+            renderAll();
+            showToast('Участник удалён');
+          });
+        });
+      };
+
+      const renderAddItemChips = () => {
+        const container = document.getElementById('addItemParticipantsChips');
+        container.innerHTML = state.participants.map(p => {
+          const selected = selectedFriendsForNewItem.has(p.id);
+          return `
+            <button type="button" data-pick-friend="${p.id}" class="tap-scale px-3 py-1.5 rounded-full text-[13px] font-semibold flex items-center gap-1.5 border transition ${
+              selected ? 'text-white' : 'bg-white/5 text-white/45 border-white/12'
+            }" style="${selected ? `background:${p.color}33; border-color:${p.color};` : ''}">
+              <span class="w-2 h-2 rounded-full" style="background:${p.color};"></span>
+              ${escapeHtml(p.name)}
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-pick-friend]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.pickFriend;
+            haptic('light');
+            if (selectedFriendsForNewItem.has(id)) selectedFriendsForNewItem.delete(id);
+            else selectedFriendsForNewItem.add(id);
+            renderAddItemChips();
+          });
+        });
+      };
+
+      const renderReceiptSheet = () => {
+        const { menuTotal, serviceTotal, grandTotal } = computeTotals();
+        document.getElementById('receiptVenueSubtitle').textContent = state.venue;
+        document.getElementById('receiptBody').innerHTML = state.items.map(i => `
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-white/85">${escapeHtml(i.name)}</span>
+            <span class="tabular text-white font-semibold shrink-0">${fmt(i.price)} ₾</span>
+          </div>
+        `).join('') || `<div class="text-white/45 text-center py-2">Пусто</div>`;
+
+        document.getElementById('receiptTotals').innerHTML = `
+          <div class="flex justify-between text-white/65">
+            <span>По меню</span>
+            <span class="tabular">${fmt(menuTotal)} ₾</span>
+          </div>
+          <div class="flex justify-between text-indigo-300">
+            <span>Обслуживание (${state.serviceRate}%)</span>
+            <span class="tabular">${fmt(serviceTotal)} ₾</span>
+          </div>
+          <div class="flex justify-between text-white font-extrabold text-[17px] pt-2 border-t border-white/15">
+            <span>Итого</span>
+            <span class="tabular">${fmt(grandTotal)} ₾</span>
+          </div>
+        `;
+      };
+
+      const renderAll = () => {
+        renderSummary();
+        renderItems();
+        renderFriends();
+      };
+
+      // Tab Switching with sliding pill indicator
+      const tabBtns = document.querySelectorAll('.segmented-btn');
+      const indicator = document.getElementById('tabIndicator');
+      const switchTab = (tabName, index) => {
+        activeTab = tabName;
+        haptic('light');
+        tabBtns.forEach((b, i) => b.classList.toggle('active', i === index));
+        indicator.style.transform = `translateX(${index * 100}%)`;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        document.getElementById('mainScroll').scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      tabBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab, idx));
+      });
+
+      // Service Charge Pills
+      document.querySelectorAll('.service-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rate = btn.dataset.rate;
+          haptic('light');
+          const customRow = document.getElementById('customServiceRow');
+          if (rate === 'custom') {
+            customRow.classList.toggle('hidden');
+            document.getElementById('customServiceInput').focus();
+          } else {
+            customRow.classList.add('hidden');
+            state.serviceRate = Number(rate);
+            saveState();
+            renderAll();
+          }
+        });
+      });
+
+      document.getElementById('applyCustomServiceBtn').addEventListener('click', () => {
+        const val = parseFloat(document.getElementById('customServiceInput').value);
+        if (!isNaN(val) && val >= 0 && val <= 100) {
+          state.serviceRate = Math.round(val * 10) / 10;
+          document.getElementById('customServiceRow').classList.add('hidden');
+          saveState();
+          renderAll();
+          haptic('success');
+        }
+      });
+
+      // Sheet Controls
+      const openSheet = (id) => {
+        haptic('light');
+        document.getElementById(id).classList.add('open');
+      };
+      const closeSheet = (id) => {
+        document.getElementById(id).classList.remove('open');
+      };
+
+      document.querySelectorAll('[data-close-sheet]').forEach(btn => {
+        btn.addEventListener('click', () => closeSheet(btn.dataset.closeSheet));
+      });
+
+      document.querySelectorAll('.sheet-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+
+      // Open Add Item sheet
+      const handleOpenAddItem = () => {
+        selectedFriendsForNewItem = new Set(state.participants.map(p => p.id));
+        renderAddItemChips();
+        document.getElementById('itemNameInput').value = '';
+        document.getElementById('itemPriceInput').value = '';
+        openSheet('addItemSheet');
+      };
+      document.getElementById('addItemBtnTop').addEventListener('click', handleOpenAddItem);
+      document.getElementById('addItemBtnBottom').addEventListener('click', handleOpenAddItem);
+
+      document.getElementById('selectAllFriendsBtn').addEventListener('click', () => {
+        selectedFriendsForNewItem = new Set(state.participants.map(p => p.id));
+        renderAddItemChips();
+      });
+
+      document.getElementById('addItemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('itemNameInput').value.trim();
+        const price = parseFloat(document.getElementById('itemPriceInput').value);
+        if (!name || isNaN(price) || price <= 0) return;
+
+        const sharedBy = selectedFriendsForNewItem.size
+          ? Array.from(selectedFriendsForNewItem)
+          : state.participants.map(p => p.id);
+
+        state.items.unshift({
+          id: 'i_' + Date.now(),
+          name,
+          price: Math.round(price * 100) / 100,
+          sharedBy,
+        });
+        saveState();
+        renderAll();
+        closeSheet('addItemSheet');
+        haptic('success');
+        showToast('Позиция добавлена');
+      });
+
+      // Add Friend inline
+      document.getElementById('addFriendForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (state.participants.length >= 8) {
+          showToast('Максимум 8 участников');
+          return;
+        }
+        const input = document.getElementById('newFriendInput');
+        const name = input.value.trim();
+        if (!name) return;
+        const color = PALETTE[state.participants.length % PALETTE.length];
+        state.participants.push({
+          id: 'p_' + Date.now(),
+          name,
+          color,
+          paid: false,
+        });
+        input.value = '';
+        saveState();
+        renderAll();
+        haptic('success');
+        showToast(`${name} добавлен(а)`);
+      });
+
+      // Edit Venue Name
+      document.getElementById('editVenueBtn').addEventListener('click', () => {
+        document.getElementById('venueInput').value = state.venue;
+        openSheet('venueSheet');
+      });
+
+      document.getElementById('venueForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('venueInput').value.trim();
+        if (val) {
+          state.venue = val;
+          saveState();
+          renderSummary();
+          closeSheet('venueSheet');
+          haptic('success');
+        }
+      });
+
+      // Receipt Sheet
+      const openReceipt = () => {
+        renderReceiptSheet();
+        openSheet('receiptSheet');
+        document.getElementById('menuPopover').classList.remove('open');
+      };
+      document.getElementById('showReceiptBtn').addEventListener('click', openReceipt);
+      document.getElementById('openReceiptFromMenu').addEventListener('click', openReceipt);
+
+      // Copy Summary for Telegram Chat
+      document.getElementById('shareBtn').addEventListener('click', () => {
+        const { menuTotal, serviceTotal, grandTotal, collected, results } = computeTotals();
+        const lines = [
+          `🧾 ${state.venue}`,
+          `Общий счёт: ${fmt(grandTotal)} ₾ (меню ${fmt(menuTotal)} ₾ + ${state.serviceRate}% сервис ${fmt(serviceTotal)} ₾)`,
+          ``,
+          `Кто сколько должен:`,
+          ...results.map(r => `${r.participant.paid ? '✅' : '⏳'} ${r.participant.name}: ${fmt(r.total)} ₾ ${r.participant.paid ? '(оплачено)' : '(ожидает)'}`),
+          ``,
+          `Собрано: ${fmt(collected)} / ${fmt(grandTotal)} ₾`,
+        ];
+        const text = lines.join('\n');
+
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(textarea);
+
+        haptic('success');
+        showToast('Скопировано для Telegram!');
+      });
+
+      // Top bar buttons
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        haptic('light');
+        if (tg?.close) tg.close();
+        else showToast('В Telegram это закроет окно');
+      });
+
+      const menuPopover = document.getElementById('menuPopover');
+      document.getElementById('menuBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        haptic('light');
+        menuPopover.classList.toggle('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#menuPopover') && !e.target.closest('#menuBtn')) {
+          menuPopover.classList.remove('open');
+        }
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state = getInitialDemoState();
+        openAccordions.clear();
+        saveState();
+        renderAll();
+        menuPopover.classList.remove('open');
+        haptic('success');
+        showToast('Демо-данные восстановлены');
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
