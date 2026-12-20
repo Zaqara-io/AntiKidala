@@ -18,7 +18,7 @@ export default {
       if (q.get('ttv')) return await tiktokFile(q.get('ttv'), q.get('ck') || '', cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('AntiKidala proxy OK v4 rooms', { headers: cors });
+    if (!u) return new Response('AntiKidala proxy OK v5 rooms photos', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -103,7 +103,7 @@ export class Room {
   async save() { await this.ctx.storage.put('s', this.s); }
   view(excl) {
     const online = [...new Set(this.ctx.getWebSockets().filter(w => w !== excl && w.readyState === 1).map(w => (w.deserializeAttachment() || {}).name).filter(Boolean))];
-    return { code: this.s.code, host: this.s.host, items: this.s.items, members: this.s.members, online, closed: !!this.s.closed };
+    return { code: this.s.code, host: this.s.host, items: this.s.items, members: this.s.members, photos: this.s.photos || {}, online, closed: !!this.s.closed };
   }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
   broadcast(excl) { const v = { t: 'state', s: this.view(excl) }; this.ctx.getWebSockets().forEach(w => { if (w !== excl) this.send(w, v); }); }
@@ -158,6 +158,10 @@ export class Room {
     } else if (m.t === 'del') {
       const it = s.items.find(x => x.id === m.id); if (!own(it)) return;
       s.items = s.items.filter(x => x !== it);
+    } else if (m.t === 'photo') {
+      const p = String(m.p || '');
+      if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p) || p.length > 16000) return;
+      s.photos = s.photos || {}; s.photos[me.name] = p;
     } else if (m.t === 'close') {
       if (!me.isHost) return;
       s.closed = true; await this.save(); this.broadcast();
