@@ -18,7 +18,7 @@ export default {
       if (q.get('ttv')) return await tiktokFile(q.get('ttv'), q.get('ck') || '', cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('AntiKidala proxy OK v5 rooms photos', { headers: cors });
+    if (!u) return new Response('AntiKidala proxy OK v6 rooms photos edit opts', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -103,7 +103,7 @@ export class Room {
   async save() { await this.ctx.storage.put('s', this.s); }
   view(excl) {
     const online = [...new Set(this.ctx.getWebSockets().filter(w => w !== excl && w.readyState === 1).map(w => (w.deserializeAttachment() || {}).name).filter(Boolean))];
-    return { code: this.s.code, host: this.s.host, items: this.s.items, members: this.s.members, photos: this.s.photos || {}, online, closed: !!this.s.closed };
+    return { code: this.s.code, host: this.s.host, items: this.s.items, members: this.s.members, photos: this.s.photos || {}, opts: this.s.opts || null, online, closed: !!this.s.closed };
   }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
   broadcast(excl) { const v = { t: 'state', s: this.view(excl) }; this.ctx.getWebSockets().forEach(w => { if (w !== excl) this.send(w, v); }); }
@@ -142,6 +142,7 @@ export class Room {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     const me = ws.deserializeAttachment() || {};
     const s = this.s, own = it => it && (it.by === me.name || me.isHost);
+    const cons = c => Array.isArray(c) ? [...new Set(c.map(x => cut(x, 24)).filter(x => s.members.includes(x)))].slice(0, 40) : [];
     if (m.t === 'ping') { this.send(ws, { t: 'pong' }); return; }
     if (s.closed && m.t !== 'close') return;
     if (m.t === 'add') {
@@ -150,7 +151,17 @@ export class Room {
       const price = Math.max(0, Math.min(100000, Math.round(Number(m.price) * 100) / 100 || 0));
       const qty = Math.max(1, Math.min(99, Math.floor(Number(m.qty)) || 1));
       const by = me.isHost && m.by && s.members.includes(m.by) ? m.by : me.name;
-      s.items.push({ id: rid(), by, name, price, qty, ts: Date.now() });
+      s.items.push({ id: rid(), by, name, price, qty, c: cons(m.c), ts: Date.now() });
+    } else if (m.t === 'edit') {
+      const it = s.items.find(x => x.id === m.id); if (!own(it)) return;
+      const name = cut(m.name, 60); if (name) it.name = name;
+      if (m.price != null) it.price = Math.max(0, Math.min(100000, Math.round(Number(m.price) * 100) / 100 || 0));
+      if (m.qty != null) it.qty = Math.max(1, Math.min(9999, Math.floor(Number(m.qty)) || 1));
+      if (Array.isArray(m.c)) it.c = cons(m.c);
+    } else if (m.t === 'member') {
+      if (!me.isHost) return;
+      const name = cut(m.name, 24); if (!name || s.members.includes(name) || s.members.length >= 40) return;
+      s.members.push(name);
     } else if (m.t === 'qty') {
       const it = s.items.find(x => x.id === m.id); if (!own(it)) return;
       it.qty = Math.max(0, Math.min(99, it.qty + (m.d > 0 ? 1 : -1)));
@@ -158,6 +169,9 @@ export class Room {
     } else if (m.t === 'del') {
       const it = s.items.find(x => x.id === m.id); if (!own(it)) return;
       s.items = s.items.filter(x => x !== it);
+    } else if (m.t === 'opts') {
+      const n = v => Math.max(0, Math.min(1000, Math.round(Number(v) * 100) / 100 || 0));
+      s.opts = { svc: Math.min(100, n(m.svc)), tip: n(m.tip) };
     } else if (m.t === 'photo') {
       const p = String(m.p || '');
       if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p) || p.length > 16000) return;
