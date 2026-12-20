@@ -3886,8 +3886,12 @@ var qrcode = function() {
     .rc-ics { display: flex; gap: 14px; justify-content: center; padding: 4px 0; }
     .rc-ic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; padding: 0; background: var(--fill); color: var(--accent); }
     .rc-ic svg { width: 26px; height: 26px; }
+    /* 2.5: капля в ანგარიში/ვალუტა/მანქანა круглая, как в нижней панели */
+    #modeSeg, #modeSeg[data-glass] { border-radius: 999px; }
+    #modeSeg button { border-radius: 999px; }
 </style>
 <style>
+    .bg-base { position: absolute; inset: 0; background: var(--bg); }
     /* всплывающая карточка */
     .pop-ov { position: fixed; inset: 0; z-index: 210; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
     .pop-ov.show { opacity: 1; pointer-events: auto; }
@@ -3950,11 +3954,10 @@ var qrcode = function() {
     /* лёгкие окна: тень меньше, слой готов заранее */
     .sheet .sheet-panel { box-shadow: 0 12px 30px -10px rgba(0,0,0,.45), inset 0 0 0 .5px var(--hairline) !important; }
     .sheet.open .sheet-panel { will-change: transform; }
-    .sheet:not(.open) .sheet-body { content-visibility: auto; }
 </style>
 </head>
 <body data-glass-source="#lgSrc">
-  <div class="bg" id="lgSrc"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+  <div class="bg" id="lgSrc"><div class="bg-base" id="bgBase"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
   <div class="toast glass" id="toast"><span id="toastText"></span><button id="toastBtn" class="hidden"></button></div>
 
   <div class="app">
@@ -7394,7 +7397,7 @@ var qrcode = function() {
     const MV_KEY = 'antikidala_movies';
     const mv = (() => { try { const r = JSON.parse(localStorage.getItem(MV_KEY) || '{}') || {}; return { key: r.key || '', items: Array.isArray(r.items) ? r.items : [], tab: r.tab || 'todo', kind: r.kind || 'all', cols: [1, 2, 3, 4].includes(r.cols) ? r.cols : 4, sort: ['added', 'year', 'yearAsc'].includes(r.sort) ? r.sort : 'added' }; } catch (e) { return { key: '', items: [], tab: 'todo', kind: 'all', cols: 4, sort: 'added' }; } })();
     let mvSaveT = null;
-    const mvSave = (now) => { clearTimeout(mvSaveT); const f = () => { try { localStorage.setItem(MV_KEY, JSON.stringify(mv)); } catch (e) {} }; now ? f() : (mvSaveT = setTimeout(f, 400)); };
+    const mvSave = (now) => { clearTimeout(mvSaveT); const f = () => { try { localStorage.setItem(MV_KEY, JSON.stringify(mv)); } catch (e) {} }; now ? f() : (mvSaveT = setTimeout(f, mvRBusy ? 4000 : 400)); };
     const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
       ა: 'a', ბ: 'b', გ: 'g', დ: 'd', ე: 'e', ვ: 'v', ზ: 'z', თ: 't', ი: 'i', კ: 'k', ლ: 'l', მ: 'm', ნ: 'n', ო: 'o', პ: 'p', ჟ: 'zh', რ: 'r', ს: 's', ტ: 't', უ: 'u', ფ: 'p', ქ: 'k', ღ: 'gh', ყ: 'q', შ: 'sh', ჩ: 'ch', ც: 'ts', ძ: 'dz', წ: 'ts', ჭ: 'ch', ხ: 'kh', ჯ: 'j', ჰ: 'h' };
     const imdbKey = q => Array.from(String(q).toLowerCase()).map(c => TR[c] !== undefined ? TR[c] : c).join('').normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 40);
@@ -7547,7 +7550,7 @@ var qrcode = function() {
     let mvQBusy = 0, mvQFail = new Set();
     const mvNeeds = it => /^tt\d+$/.test(it.id) && !it.nf && !mvQFail.has(it.id) && !it.p;
     const mvQueueLeft = () => mv.items.filter(mvNeeds).length;
-    let mvRT = null; const mvRenderSoon = () => { clearTimeout(mvRT); mvRT = setTimeout(() => { if ($('mvSheet').classList.contains('open')) renderMovies(); }, 300); };
+    let mvRT = null; const mvRenderSoon = () => { clearTimeout(mvRT); mvRT = setTimeout(() => { if ($('mvSheet').classList.contains('open')) renderMovies(); }, 1500); };
     async function mvFill(it) {
       const d = (await imdbSuggest(it.id)).find(x => x.id === it.id);
       if (!d) { it.nf = 1; it.s = it.s || ''; return; }
@@ -7581,7 +7584,7 @@ var qrcode = function() {
     }
     async function mvMeta(it) {
       const m = await cinemeta(it);
-      if (!m) { it.cmF = (it.cmF || 0) + 1; if (it.cmF >= 3) { it.cm = 1; it.cm2 = 1; it.cm3 = 1; it.cm4 = 1; } return false; }
+      if (!m) { it.cmF = (it.cmF || 0) + 1; if (it.cmF >= 2) { it.cm = 1; it.cm2 = 1; it.cm3 = 1; it.cm4 = 1; } return false; }
       it.cm = 1; it.cm2 = 1; it.cm3 = 1; it.cm4 = 1; delete it.cmF;
       if (m.name && (!(it.t && it.t.en) || it.t.en === '?')) it.t = { ...(it.t || {}), en: m.name };
       it.ag = (m.genres || m.genre || []).includes('Animation') ? 1 : 0;
@@ -8818,7 +8821,7 @@ var qrcode = function() {
     { const _ea = actions['end-all']; actions['end-all'] = el => { const armed = Date.now() - endAllArm <= 3500; if (armed) { DL.game = null; DL.score = [0, 0]; } _ea(el); }; }
     renderGames();
 
-    const APP_VER = '2.2', APP_DATE = '20.12.2026';
+    const APP_VER = '2.5', APP_DATE = '20.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -9350,6 +9353,37 @@ var qrcode = function() {
       draw(); const _al2 = applyLang; applyLang = function () { _al2(); draw(); lg.classList.remove('open'); };
       actions['lang-toggle'] = () => { lg.classList.toggle('open'); haptic('light'); };
     })();
+    /* 2.3: Контент рисуется только когда открыт; при закрытии сетка очищается (меньше DOM → быстрее тема и окна) */
+    {
+      let mvDirty = true, mvForce = false;
+      const mvIsOpen = () => mvForce || $('mvSheet').classList.contains('open');
+      const _rm23 = renderMovies;
+      renderMovies = function () { if (!mvIsOpen()) { mvDirty = true; return; } mvDirty = false; _rm23(); };
+      const _os23 = openSheet;
+      openSheet = function (id) { if (id === 'mvSheet' && mvDirty) { mvForce = true; try { _rm23(); } finally { mvForce = false; } mvDirty = false; } return _os23.apply(this, arguments); };
+      const _cs23 = closeSheet;
+      closeSheet = function (id) { const r = _cs23.apply(this, arguments); if (id === 'mvSheet') setTimeout(() => { if (!mvIsOpen()) { $('mvGrid').innerHTML = ''; mvDirty = true; } }, 500); return r; };
+    }
+    /* 2.3: стекло пересобирает копию фона после смены темы/вкладки (иначе тёмное на светлом) */
+    {
+      let pk = null;
+      new MutationObserver(() => { clearTimeout(pk); pk = setTimeout(() => { const b = $('bgBase'); if (b) { b.style.opacity = '0.999'; requestAnimationFrame(() => { b.style.opacity = ''; }); } }, 450); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tab'] });
+    }
+    /* 2.4: волна смены темы без View Transition (в Safari со стеклом она подвисала на ~10 с) */
+    actions['theme'] = el => {
+      const before = isLight(); state.theme = el.dataset.v; persist(); haptic('select'); setTimeout(closePops, 180);
+      const after = isLight();
+      if (before === after || matchMedia('(prefers-reduced-motion: reduce)').matches) { applyTheme(); return; }
+      document.querySelectorAll('.theme-wave').forEach(w => w.remove());
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const rad = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 4;
+      const w = document.createElement('div'); w.className = 'theme-wave';
+      w.style.cssText = `position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:${after ? '#eef1f7' : '#05070d'};clip-path:circle(0px at ${x}px ${y}px);transition:clip-path .42s cubic-bezier(.4,0,.2,1), opacity .3s ease;will-change:clip-path,opacity;`;
+      document.body.appendChild(w);
+      requestAnimationFrame(() => requestAnimationFrame(() => { w.style.clipPath = `circle(${rad}px at ${x}px ${y}px)`; }));
+      setTimeout(() => { applyTheme(); requestAnimationFrame(() => requestAnimationFrame(() => { w.style.opacity = '0'; setTimeout(() => w.remove(), 340); })); }, 440);
+    };
 
     /* ---------- Старт ---------- */
     // Если день не начат, ставим сегодняшнюю дату
