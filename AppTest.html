@@ -1567,12 +1567,9 @@ void main(){
     :is(#billiardSheet, #jokerSheet, #impSheet, #crocSheet, #duelSheet, #speedSheet, #dlSheet)::before { display: block; }
     /* шапка: вместо пересчёта размеров — плавная смена на стеклянную таблетку */
     header { transition: opacity .28s ease, transform .35s cubic-bezier(.2,.8,.2,1) !important; max-width: 100% !important; padding: 0 !important; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
-    header.compact { opacity: 0; transform: translateY(-8px) scale(.97); pointer-events: none; }
-    header.compact h1 { font-size: inherit !important; gap: inherit !important; }
-    header.compact h1 .app-logo { width: revert-layer !important; height: revert-layer !important; }
-    header.compact .me-btn { width: 40px; height: 40px; font-size: 17px; }
-    .hdr-pill { position: fixed; z-index: 55; top: calc(var(--safe-t) + 6px); left: 50%; transform: translate(-50%, -14px) scale(.92); opacity: 0; visibility: hidden; display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 8px; border-radius: 999px; background: color-mix(in srgb, var(--card-solid) 55%, transparent); transition: opacity .28s ease, transform .45s cubic-bezier(.2,.9,.3,1.15), visibility 0s linear .45s; --glass-blur: 3; --glass-depth: 18; --glass-bezel: 16; }
-    .hdr-pill.on { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); transition: opacity .25s ease, transform .45s cubic-bezier(.2,.9,.3,1.15), visibility 0s; }
+    header.hd-away { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+    .hdr-pill { position: fixed; z-index: 55; top: calc(var(--safe-t) + 6px); left: 50%; transform: translate(-50%, -8px); opacity: 0; visibility: hidden; display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 8px; border-radius: 999px; background: color-mix(in srgb, var(--card-solid) 55%, transparent); transition: opacity .22s ease, transform .3s ease, visibility 0s linear .3s; --glass-blur: 3; --glass-depth: 18; --glass-bezel: 16; }
+    .hdr-pill.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .22s ease, transform .3s ease, visibility 0s; }
     .hp-main { display: flex; align-items: center; gap: 7px; background: none; padding: 0 6px 0 0; color: var(--text); font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
     .hp-main .app-logo { width: 26px; height: 26px; border-radius: 8px; }
     .hp-main b { font-weight: inherit; } .hp-main b span { color: var(--accent); }
@@ -5128,7 +5125,7 @@ void main(){
     (() => {
       const hd = document.querySelector('header'); if (!hd) return;
       let on = false, tick = false;
-      const upd = () => { tick = false; const c = window.scrollY > 56; if (c !== on) { on = c; hd.classList.toggle('compact', c); } };
+      const upd = () => { tick = false; const c = window.scrollY > 56; if (c !== on) { on = c; hd.classList.toggle('hd-away', c); } };
       window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
       hd.addEventListener('click', e => { if (on && !e.target.closest('.me-btn')) { window.scrollTo({ top: 0, behavior: 'smooth' }); haptic('light'); } });
       upd();
@@ -6451,7 +6448,7 @@ void main(){
     { const _ea = actions['end-all']; actions['end-all'] = el => { const armed = Date.now() - endAllArm <= 3500; if (armed) { DL.game = null; DL.score = [0, 0]; } _ea(el); }; }
     renderGames();
 
-    const APP_VER = '2.0', APP_DATE = '20.12.2026';
+    const APP_VER = '2.1', APP_DATE = '20.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -6825,9 +6822,30 @@ void main(){
       const lg = $('appLogo'); if (lg) $('hpLogo').src = lg.src;
       const copyMe = () => { hpMe.innerHTML = me.innerHTML; hpMe.style.cssText = me.style.cssText; };
       copyMe(); new MutationObserver(copyMe).observe(me, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-      const set = () => pill.classList.toggle('on', hd.classList.contains('compact'));
+      const set = () => pill.classList.toggle('on', hd.classList.contains('hd-away'));
       new MutationObserver(set).observe(hd, { attributes: true, attributeFilter: ['class'] }); set();
       actions['hp-top'] = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); haptic('light'); };
+    })();
+
+    /* 2.1: на iPhone после касания стекла click может не прийти — переключаем сами по отпусканию пальца */
+    (() => {
+      const tapSwitch = (host, act) => {
+        if (!host) return; let d = null;
+        host.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, id: e.pointerId }; }, true);
+        window.addEventListener('pointerup', e => {
+          if (!d || e.pointerId !== d.id) return; const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10; d = null;
+          if (moved) return;
+          const btns = [...host.querySelectorAll(':scope > button')], r = host.getBoundingClientRect();
+          if (e.clientY < r.top - 6 || e.clientY > r.bottom + 6) return;
+          const b = btns.find(x => { const q = x.getBoundingClientRect(); return e.clientX >= q.left && e.clientX <= q.right; });
+          if (b && !b.hasAttribute('aria-current')) act(b);
+        }, true);
+      };
+      tapSwitch($('tabbar'), b => showTab(b.dataset.tab));
+      tapSwitch($('modeSeg'), b => actions['order-mode'](b));
+      // перетаскивание: библиотека сообщает выбор событием
+      $('tabbar').addEventListener('glass:change', e => { const b = e.detail && e.detail.item; if (b && b.dataset.tab && !b.hasAttribute('aria-current')) showTab(b.dataset.tab); });
+      $('modeSeg').addEventListener('glass:change', e => { const b = e.detail && e.detail.item; if (b && b.dataset.v && !b.hasAttribute('aria-current')) actions['order-mode'](b); });
     })();
 
     /* ---------- Старт ---------- */
