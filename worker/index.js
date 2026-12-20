@@ -18,7 +18,7 @@ export default {
       if (q.get('ttv')) return await tiktokFile(q.get('ttv'), q.get('ck') || '', cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('AntiKidala proxy OK v6 rooms photos edit opts', { headers: cors });
+    if (!u) return new Response('AntiKidala proxy OK v7 rooms photos edit opts games', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -145,6 +145,13 @@ export class Room {
     const cons = c => Array.isArray(c) ? [...new Set(c.map(x => cut(x, 24)).filter(x => s.members.includes(x)))].slice(0, 40) : [];
     if (m.t === 'ping') { this.send(ws, { t: 'pong' }); return; }
     if (s.closed && m.t !== 'close') return;
+    if (m.t === 'g') { // ходы онлайн-игр: пересылаем остальным, не сохраняя
+      let d; try { d = JSON.stringify(m.d == null ? null : m.d); } catch (e) { return; }
+      if (d.length > 4000) return;
+      const out = JSON.stringify({ t: 'g', from: me.name, d: m.d });
+      this.ctx.getWebSockets().forEach(w => { if (w !== ws) { try { w.send(out); } catch (e) {} } });
+      return;
+    }
     if (m.t === 'add') {
       if (s.items.length >= 300) return;
       const name = cut(m.name, 60); if (!name) return;
