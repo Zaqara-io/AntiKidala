@@ -24,7 +24,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('AntiKidala proxy OK v10 rooms photos edit opts games barcode push', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v10 rooms photos edit opts games barcode push', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -273,7 +273,7 @@ async function vapidKeys(st) {
 async function vapidAuth(endpoint, k) {
   const aud = new URL(endpoint).origin;
   const h = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
-  const p = b64u(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://zaqara-io.github.io/AntiKidala/' })));
+  const p = b64u(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://zaqara-io.github.io/Kvela/' })));
   const key = await crypto.subtle.importKey('jwk', k.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(h + '.' + p));
   return 'vapid t=' + h + '.' + p + '.' + b64u(sig) + ', k=' + k.pub;
@@ -327,7 +327,7 @@ async function pushHandle(st, path, req) {
   if (path === '/push/test') {
     const d = await st.get('w:' + id);
     if (!d) return J({ ok: false, err: 'nf' }, 404);
-    const r = await sendPush(d.sub, { title: 'AntiKidala', body: TEST_TXT[d.lang] || TEST_TXT.ru, tag: 'test' }, k);
+    const r = await sendPush(d.sub, { title: 'Kvela', body: TEST_TXT[d.lang] || TEST_TXT.ru, tag: 'test' }, k);
     return J({ ok: r.status >= 200 && r.status < 300, status: r.status, text: r.text });
   }
   if (path === '/push/check') return J(await pushCron(st, k, id));
@@ -355,7 +355,7 @@ async function pushCron(st, k, only) {
       if (best.price <= w.target) {
         if (sent == null || best.price < sent - 0.001) {
           const [title, body] = PUSH_TXT[d.lang](w.name || p.name, best.price.toFixed(2), best.store, w.target.toFixed(2));
-          const r = await sendPush(d.sub, { title, body, tag: 'w-' + w.bc, url: './AppTest.html#sale=' + w.bc }, k);
+          const r = await sendPush(d.sub, { title, body, tag: 'w-' + w.bc, url: './Kvela.html#sale=' + w.bc }, k);
           if (r.status === 404 || r.status === 410) { await st.delete(key); log.gone++; changed = false; break; }
           if (r.status >= 200 && r.status < 300) { d.sent[w.bc] = best.price; changed = true; log.sent++; } else log.errors++;
         }
