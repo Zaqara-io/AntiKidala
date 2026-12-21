@@ -1259,20 +1259,6 @@ window.kvIdbOpen=function(){return mig.then(function(){return op(N)})};
     #salesSheet .sheet-panel { height: calc(100dvh - var(--safe-t) - 28px - max(8px, calc(var(--safe-b, env(safe-area-inset-bottom)) - 20px))) !important; }
     #salesSheet .sales-wrap { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 0 0 28px 28px; }
     #salesSheet iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
-    .sales-mini { position: fixed; left: 50%; z-index: 30; width: min(calc(100% - 32px), 520px); display: flex; align-items: center; gap: 12px; padding: 14px 12px 10px 14px; border-radius: 22px;
-      bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 74px); transform: translate(-50%, 140%); opacity: 0; pointer-events: none; transition: transform .45s var(--spring), opacity .25s ease, bottom .3s var(--spring);
-      background: var(--panel); border: 1px solid var(--hairline); box-shadow: 0 10px 30px rgba(0,0,0,.35); cursor: pointer; touch-action: none; }
-    html[data-theme="light"] .sales-mini { box-shadow: 0 10px 30px rgba(0,0,0,.12); }
-    html[data-tab="order"] .sales-mini { bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 140px); }
-    .sales-mini.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-    body.locked .sales-mini.on { opacity: 0; pointer-events: none; }
-    .sales-mini .sm-grab { position: absolute; top: 5px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--faint); }
-    .sales-mini .h-ic { width: 36px; height: 36px; flex: none; }
-    .sales-mini .sm-txt { flex: 1; min-width: 0; line-height: 1.2; }
-    .sales-mini .sm-txt b { display: block; font-size: 16px; }
-    .sales-mini .sm-txt small { color: var(--muted); font-size: 12px; }
-    .sales-mini .sm-x { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; margin: 0; background: var(--fill); color: var(--text); cursor: pointer; display: grid; place-items: center; line-height: 0; }
-    .sales-mini .sm-x svg { width: 14px; height: 14px; display: block; }
 </style>
 <script>/* 3.0: стекло не пересчитывает позицию на каждой чужой анимации (окна, плитки, панель) */
 (function(){var o=window.addEventListener,T={transitionrun:1,transitionstart:1,animationstart:1};window.addEventListener=function(t,f,p){if(T[t]&&typeof f==='function'&&p&&p.capture){var g=f;f=function(e){var x=e.target;if(x&&x.closest&&!x.hasAttribute('data-glass')&&x.closest('[data-glass]'))g.call(this,e);};}return o.call(this,t,f,p);};})();
@@ -4134,6 +4120,33 @@ var qrcode = function() {
     #appGrid.editing:not(.list) .rz { opacity: 1; transform: none; pointer-events: auto; }
     #appGrid.editing .rz.on { transform: scale(1.14); }
     .view-btn.done { background: var(--accent); color: #fff; }
+
+    /* ===== 4.3 ===== */
+    /* стекло берёт сразу конечный цвет темы: библиотека запоминала промежуточный, и таблетка оставалась серой */
+    [data-glass] { --glass: rgba(28, 32, 44, .55); --fill: rgba(255, 255, 255, .08); }
+    html[data-theme="light"] [data-glass] { --glass: rgba(255, 255, 255, .62); --fill: rgba(15, 23, 42, .06); }
+    /* плитка идёт за пальцем без CSS-перехода поверх, на своём слое видеокарты */
+    #appGrid.editing .game-tile { transition: none; will-change: transform; }
+    /* свёрнутые окна */
+    .dock { position: fixed; left: 50%; bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 72px); width: min(calc(100% - 32px), 520px); height: 44px; margin-left: calc(min(100% - 32px, 520px) / -2); z-index: 30; pointer-events: none; transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .25s ease; }
+    body.with-bar:not(.bar-empty) .dock { transform: translateY(-66px); }
+    body.tb-hide:not(.with-bar) .dock { transform: translateY(62px); }
+    body.locked .dock { opacity: 0; }
+    body.locked .dock * { pointer-events: none !important; }
+    .dk { position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 0 7px 0 9px; border-radius: 16px; background: var(--panel); box-shadow: 0 6px 20px -6px rgba(0,0,0,.38), inset 0 0 0 .5px var(--hairline); color: var(--text); cursor: pointer; pointer-events: auto; touch-action: none; transform-origin: 50% 0; will-change: transform; transition: transform .46s cubic-bezier(.3,1.2,.4,1), opacity .24s ease; }
+    .dk.in { transform: translateY(70px) scale(.94) !important; opacity: 0 !important; }
+    .dk.out { transform: translateX(60px) scale(.94) !important; opacity: 0 !important; pointer-events: none; }
+    .dk .h-ic { width: 28px; height: 28px; border-radius: 8px; }
+    .dk .h-ic svg { width: 17px; height: 17px; }
+    .dk b { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dk small { font-size: 12px; font-weight: 600; color: var(--muted); flex: none; }
+    .dk .dk-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--fill-strong); font-size: 12px; font-weight: 800; display: none; place-items: center; flex: none; }
+    .dock.many:not(.open) .dk.front .dk-n { display: grid; }
+    .dk .dk-x { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; flex: none; }
+    .dk .dk-x svg { width: 13px; height: 13px; }
+    body.has-dock .app { padding-bottom: 58px; }
+    body.has-dock .end-all { bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 138px); }
+    body.dock-open .end-all { opacity: 0; pointer-events: none; }
 </style>
 <style id="themeFx" media="not all">
     /* включается только на время смены темы */
@@ -4498,12 +4511,6 @@ var qrcode = function() {
       <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic" style="--g1:#30d158; --g2:#0a84ff;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.6" cy="7.6" r="1.4" fill="currentColor"/><path d="m10 15 5-5"/></svg></span><span data-i18n="sl_title"></span></h2><button class="close-btn" data-action="sales-close">✕</button></div></div>
       <div class="sales-wrap" id="salesWrap"></div>
     </div>
-  </div>
-  <div class="sales-mini" id="salesMini" data-action="sales-restore" role="button">
-    <div class="sm-grab"></div>
-    <span class="h-ic" style="--g1:#30d158; --g2:#0a84ff;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.6" cy="7.6" r="1.4" fill="currentColor"/><path d="m10 15 5-5"/></svg></span>
-    <div class="sm-txt"><b data-i18n="sl_title"></b><small data-i18n="sl_mini"></small></div>
-    <button class="sm-x" data-action="sales-close" aria-label="✕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="sheet" id="mvSheet">
     <div class="sheet-panel">
@@ -5811,9 +5818,9 @@ var qrcode = function() {
       updateBack();
       if (id === 'editSheet') editIdx = -1;
     }
-    function closeTopSheet() { if (sheetStack.length) closeSheet(sheetStack[sheetStack.length - 1]); }
+    function closeTopSheet() { if (sheetStack.length) (window.userClose || closeSheet)(sheetStack[sheetStack.length - 1]); }
     document.querySelectorAll('.sheet').forEach(s => {
-      s.addEventListener('click', e => { if (e.target === s) closeSheet(s.id); });
+      s.addEventListener('click', e => { if (e.target === s) (window.userClose || closeSheet)(s.id); });
       // Смахивание вниз за шапку
       const head = s.querySelector('.sheet-head'), panel = s.querySelector('.sheet-panel');
       let sy = null, dy = 0, pid = null;
@@ -5830,7 +5837,7 @@ var qrcode = function() {
       const up = () => {
         if (sy === null) return;
         sy = null; s.classList.remove('dragging');
-        if (dy > 90) { if (window.sheetDown && window.sheetDown(s)) panel.style.transform = ''; else closeSheet(s.id); } else panel.style.transform = '';
+        if (dy > 90) { if (window.sheetDown && window.sheetDown(s)) panel.style.transform = ''; else { panel.style.transform = ''; (window.userClose || closeSheet)(s.id); } } else panel.style.transform = '';
       };
       head.addEventListener('pointerup', up);
       head.addEventListener('pointercancel', up);
@@ -9138,7 +9145,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '4.2', APP_DATE = '21.12.2026';
+    const APP_VER = '4.3', APP_DATE = '22.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -9153,23 +9160,14 @@ var qrcode = function() {
       setTimeout(() => { if (!s.classList.contains('open')) { s.classList.remove('full'); if (s.id === 'billiardSheet') bhSet(false, true); } }, 450);
     };
     // «Акции»: смахивание вниз / тап мимо / Назад = свернуть в плашку; ✕ = закрыть совсем
-    let salesKill = false;
-    const salesMiniShow = on => { const m = $('salesMini'); if (m) m.classList.toggle('on', on); };
     { const _down = window.sheetDown; window.sheetDown = s => s.id === 'salesSheet' ? false : _down(s); }
     { const _closed = window.sheetClosed; window.sheetClosed = s => {
-        if (s.id === 'salesSheet') { if (salesKill) { salesKill = false; salesMiniShow(false); setTimeout(() => { if (!s.classList.contains('open')) $('salesWrap').innerHTML = ''; }, 450); } else { salesMiniShow(true); haptic('light'); } return; }
+        if (s.id === 'salesSheet') { if (!window.salesKeep) setTimeout(() => { if (!s.classList.contains('open')) $('salesWrap').innerHTML = ''; }, 450); return; }
         _closed(s);
       }; }
     Object.assign(actions, {
-      'sales-close': (el, e) => { if (e && e.stopPropagation) e.stopPropagation(); salesKill = true; if ($('salesSheet').classList.contains('open')) closeSheet('salesSheet'); else { salesKill = false; salesMiniShow(false); $('salesWrap').innerHTML = ''; } haptic('light'); },
-      'sales-restore': () => { salesMiniShow(false); salesOpen(); openSheet('salesSheet'); }
+      'sales-close': () => { closeSheet('salesSheet'); haptic('light'); }
     });
-    { // потянуть плашку вверх = развернуть
-      const m = $('salesMini'); let y0 = null;
-      m.addEventListener('pointerdown', e => { if (e.target.closest('.sm-x')) return; y0 = e.clientY; });
-      m.addEventListener('pointermove', e => { if (y0 !== null && y0 - e.clientY > 30) { y0 = null; actions['sales-restore'](); } });
-      m.addEventListener('pointerup', () => { y0 = null; });
-    }
     // v3.6: уведомления о цене (Web Push). sw.js + manifest.webmanifest лежат рядом с Kvela.html.
     {
       const PW = 'https://kvela.g-zakariadze.workers.dev';
@@ -9199,7 +9197,7 @@ var qrcode = function() {
       if (supported() && Notification.permission === 'granted') prepSync();
       // нажали на уведомление: открыть «Акции» на этом товаре
       window.salesOpenBc = bc => {
-        const sh = $('salesSheet'); salesMiniShow(false); salesOpen();
+        const sh = $('salesSheet'); salesOpen();
         if (!sh.classList.contains('open')) openSheet('salesSheet');
         const f = document.querySelector('#salesWrap iframe'), w = f && f.contentWindow;
         if (w && w.akOpenBc) w.akOpenBc(bc); else window.__akPendingBc = bc;
@@ -9912,7 +9910,7 @@ var qrcode = function() {
         const now = document.documentElement.dataset.theme, next = isLight() ? 'light' : 'dark';
         if (ready && now !== next && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           clearTimeout(off); fx.media = 'all'; void getComputedStyle(document.documentElement).color;
-          off = setTimeout(() => { fx.media = 'not all'; }, 520);
+          off = setTimeout(() => { fx.media = 'not all'; const de = document.documentElement; de.style.setProperty('--gl', Date.now()); const b = $('bgBase'); b.style.opacity = '0.999'; requestAnimationFrame(() => { b.style.opacity = ''; }); }, 520);
         }
         _at();
       };
@@ -9977,28 +9975,45 @@ var qrcode = function() {
           x.style.width = m(S.w, W.w) + 'px'; x.style.setProperty('--p', Math.max(0, Math.min(1, g.p)));
           x.style.transform = `translate(${m(S.l, W.l) - n.l}px, ${m(S.t, W.t) - n.t}px)`;
         } else {
-          const n = box(x), tx = g.up ? n.l : g.b.l + g.dx, ty = g.up ? n.t : g.b.t + g.dy;
-          g.x += (tx - g.x) * k; g.y += (ty - g.y) * k; g.s += ((g.up ? 1 : 1.05) - g.s) * k;
+          if (!g.up) reorder(x, now); // сначала место, потом сдвиг: иначе один кадр плитка прыгает
+          const n = g.n, tx = g.up ? n.l : g.b.l + g.dx, ty = g.up ? n.t : g.b.t + g.dy;
+          if (g.up) { g.x += (tx - g.x) * k; g.y += (ty - g.y) * k; } else { g.x = tx; g.y = ty; }
+          g.s += ((g.up ? 1 : 1.05) - g.s) * k;
           if (g.up && Math.hypot(tx - g.x, ty - g.y) < .5 && Math.abs(g.s - 1) < .003) { clear(x); g = null; save(); return; }
-          x.style.transform = `translate(${g.x - n.l}px, ${g.y - n.t}px) scale(${g.s})`;
-          if (!g.up) reorder(x, now);
+          x.style.transform = `translate3d(${g.x - n.l}px, ${g.y - n.t}px, 0) scale(${g.s})`;
         }
         requestAnimationFrame(loop);
       };
+      // раскладка считается в уме, без чтения размеров со страницы на каждом кадре
+      const geo = () => { const list = grid.classList.contains('list'), cs = getComputedStyle(grid), gap = parseFloat(cs.rowGap) || 0; return { list, gap, w: grid.clientWidth, h: list ? tiles[0].offsetHeight : 106 }; };
+      const pack = (ord, q) => {
+        const pos = {}, rows = [], cw = (q.w - q.gap) / 2;
+        ord.forEach(id => {
+          let r = 0; const two = q.list || wide[id];
+          while (rows[r] && (two || rows[r] > 1)) r++;
+          const col = two ? 0 : rows[r] || 0; rows[r] = two ? 2 : col + 1;
+          pos[id] = { l: q.list ? 0 : col * (cw + q.gap), t: r * (q.h + q.gap), w: two ? q.w : cw, h: q.h };
+        });
+        return pos;
+      };
       const reorder = (x, now) => {
-        if (now - (g.moved || 0) < 160) return;
-        const n = box(x), cx = g.b.l + g.dx + n.w / 2, cy = g.b.t + g.dy + n.h / 2, id = x.dataset.v;
-        const inside = r => cx > r.l - 7 && cx < r.l + r.w + 7 && cy > r.t - 7 && cy < r.t + r.h + 7;
-        if (inside(n)) return;
-        const o = tiles.find(y => y !== x && inside(box(y)));
-        let to = o ? order.indexOf(o.dataset.v) : -1;
-        // широкая плитка занимает весь ряд: встаёт до или после всех, кто в нём стоит
-        if (o && wide[id]) { const row = tiles.filter(y => y !== x && y.offsetTop === o.offsetTop).map(y => order.indexOf(y.dataset.v)); to = o.offsetTop < n.t ? Math.min(...row) : Math.max(...row); }
-        if (!o && cy > Math.max(...tiles.map(y => y.offsetTop))) to = order.length - 1;
-        if (to < 0 || to === order.indexOf(id)) return;
+        if (now - (g.moved || 0) < 120) return;
+        const id = x.dataset.v, q = g.geo, fx = g.b.l + g.dx, fy = g.b.t + g.dy, cur = pack(order, q);
+        const far = p => Math.hypot(p.l + p.w / 2 - fx - g.b.w / 2, p.t - fy);
+        const d0 = far(cur[id]); if (d0 < q.h * .5) return;
+        // место, ближайшее к пальцу; при равенстве то, где сдвинется меньше соседей
+        const rest = order.filter(v => v !== id), bases = [rest];
+        if (!q.list && !wide[id]) rest.filter(v => wide[v]).forEach(v => { const o = rest.filter(y => y !== v); for (let i = 0; i <= o.length; i++) bases.push([...o.slice(0, i), v, ...o.slice(i)]); });
+        let best = null;
+        bases.forEach(o => { for (let i = 0; i <= o.length; i++) {
+          const ord = [...o.slice(0, i), id, ...o.slice(i)], p = pack(ord, q), d = far(p[id]);
+          const c = d + 4 * rest.filter(v => p[v].l !== cur[v].l || p[v].t !== cur[v].t).length;
+          if (!best || c < best.c) best = { c, d, ord, p };
+        } });
+        if (!best || best.d > d0 - 24) return;
         g.moved = now;
-        flip(() => { order = order.filter(v => v !== id); order.splice(to, 0, id); lay(); }, x);
-        haptic('select');
+        flip(() => { order = best.ord; lay(); }, x);
+        g.n = box(x); haptic('select');
       };
       const startSize = (x, e) => {
         const id = x.dataset.v, was = wide[id], keep = order.slice();
@@ -10015,7 +10030,7 @@ var qrcode = function() {
       };
       const setWide = v => { const x = g.el, id = x.dataset.v; if (wide[id] === v) return; flip(() => { wide[id] = v; order = (v ? g.wo : g.so).slice(); lay(); }, x); haptic('medium'); };
       const startMove = () => {
-        const b = box(g.el); g.kind = 'move'; g.b = b; g.x = b.l; g.y = b.t; g.s = 1; g.dx = g.dy = 0; g.run = true; g.last = 0;
+        const b = box(g.el); g.kind = 'move'; g.b = b; g.n = b; g.geo = geo(); g.x = b.l; g.y = b.t; g.s = 1; g.dx = g.dy = 0; g.run = true; g.last = 0;
         if (g.el._fl) { g.el._fl.cancel(); g.el._fl = null; }
         g.el.classList.add('lift'); requestAnimationFrame(loop);
       };
@@ -10054,6 +10069,72 @@ var qrcode = function() {
       const _vt = actions['view-toggle']; actions['view-toggle'] = el => { if (editing && el === btn) { edit(false); haptic('light'); return; } _vt(el); };
       const _st42 = showTab; showTab = function () { clearTimeout(hold); finish(); edit(false); return _st42.apply(this, arguments); };
       const _al42 = applyLang; applyLang = function () { _al42.apply(this, arguments); tiles.forEach(x => x.querySelector('.rz').setAttribute('aria-label', t('ap_size'))); };
+    }
+
+    /* ===== 4.3: сворачивание окон приложений и игр ===== */
+    {
+      const DOCKED = ['speedSheet', 'dlSheet', 'mvSheet', 'salesSheet', 'billiardSheet', 'jokerSheet', 'impSheet', 'crocSheet', 'duelSheet'];
+      const GAMES = DOCKED.slice(4), GAME_OF = { billiard: 'billiardSheet', impostor: 'impSheet', croc: 'crocSheet', joker: 'jokerSheet', ttt: 'duelSheet', chk: 'duelSheet', sea: 'duelSheet' };
+      const box = document.createElement('div'); box.className = 'dock'; box.id = 'dock'; $('tabbar').before(box);
+      const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      let items = [], open = false; // последний элемент лежит сверху
+      const status = id => { if (id === 'crocSheet' && croc.running && croc.paused) return t('g_paused'); const live = id === 'jokerSheet' ? jkIsLive() : !!(END_ASK[id] && END_ASK[id].live()); return live ? t('g_live') : ''; };
+      const lay = () => {
+        const n = items.length; if (n < 2) open = false;
+        box.classList.toggle('many', n > 1); box.classList.toggle('open', open);
+        document.body.classList.toggle('has-dock', n > 0); document.body.classList.toggle('dock-open', open);
+        items.forEach((it, i) => {
+          const d = n - 1 - i, e = it.el; e.classList.toggle('front', !d);
+          e.style.zIndex = 20 - d;
+          e.style.transform = open ? `translateY(${-d * 50}px)` : `translateY(${-Math.min(d, 2) * 6}px) scale(${1 - Math.min(d, 2) * .05})`;
+          e.style.opacity = open || d < 3 ? 1 : 0; e.style.pointerEvents = open || !d ? '' : 'none';
+          e.querySelector('.dk-n').textContent = n;
+        });
+      };
+      const fill = it => {
+        const h = $(it.id).querySelector('.sheet-head h2'), ic = h.querySelector('.h-ic').cloneNode(true); ic.removeAttribute('id');
+        it.el.querySelector('.h-ic').replaceWith(ic); it.el.querySelector('b').textContent = h.textContent.trim(); it.el.querySelector('small').textContent = status(it.id);
+      };
+      const drop = (id, side) => {
+        const it = items.find(x => x.id === id); if (!it) return null;
+        items = items.filter(x => x !== it); it.el.classList.add(side ? 'out' : 'in'); setTimeout(() => it.el.remove(), 300); lay(); return it;
+      };
+      const kill = id => { drop(id, true); if (id === 'salesSheet') $('salesWrap').innerHTML = ''; haptic('light'); };
+      const restore = id => {
+        const it = items.find(x => x.id === id); if (!it) return;
+        if (id === 'salesSheet') salesOpen(); else if (id === 'crocSheet') renderCroc(); else if (id === 'jokerSheet' && jkIsLive()) jkLandOn();
+        openSheet(id);
+        const sb = $(id).querySelector('.sheet-body'); if (sb && it.top) sb.scrollTop = it.top;
+      };
+      // смахнули вниз, коснулись мимо окна или «Назад» → свернуть; ✕ закрывает
+      window.userClose = id => {
+        if (!DOCKED.includes(id) || !$(id).classList.contains('open')) { closeSheet(id); return; }
+        const sb = $(id).querySelector('.sheet-body'), top = sb ? sb.scrollTop : 0;
+        window.salesKeep = id === 'salesSheet'; closeSheet(id); window.salesKeep = false;
+        const el = document.createElement('div'); el.className = 'dk in'; el.setAttribute('role', 'button');
+        el.innerHTML = `<span class="h-ic"></span><b></b><small></small><span class="dk-n"></span><button class="dk-x no-press" aria-label="✕">${X}</button>`;
+        const it = { id, el, top }; fill(it); box.appendChild(el); items.push(it); void el.offsetWidth; el.classList.remove('in'); lay();
+      };
+      const _os43 = openSheet; openSheet = function (id) { drop(id); if (open) { open = false; lay(); } return _os43.apply(this, arguments); };
+      const has = id => items.some(x => x.id === id);
+      const _oa43 = actions['open-app']; actions['open-app'] = el => { if (has(el.dataset.v)) restore(el.dataset.v); else _oa43(el); };
+      const _og43 = actions['open-game']; actions['open-game'] = el => { const v = el.dataset.v, id = GAME_OF[v]; if (id && has(id) && (id !== 'duelSheet' || DL.id === v)) restore(id); else _og43(el); };
+      const _ea43 = actions['end-all']; actions['end-all'] = el => { _ea43(el); GAMES.forEach(id => drop(id, true)); };
+      const _al43 = applyLang; applyLang = function () { _al43.apply(this, arguments); items.forEach(fill); };
+      const _rg43 = renderGames; renderGames = function () { _rg43.apply(this, arguments); items.forEach(it => { it.el.querySelector('small').textContent = status(it.id); }); };
+      const tap = id => { if (items.length > 1 && !open) { open = true; lay(); haptic('light'); } else restore(id); };
+      let g = null, done = 0;
+      box.addEventListener('pointerdown', e => { const el = e.target.closest('.dk'); if (el && !e.target.closest('.dk-x')) g = { id: (items.find(x => x.el === el) || {}).id, y: e.clientY }; });
+      document.addEventListener('pointermove', e => {
+        if (!g) return; const dy = e.clientY - g.y;
+        if (dy < -26) { const id = g.id; g = null; done = Date.now(); tap(id); } else if (dy > 26 && open) { g = null; done = Date.now(); open = false; lay(); }
+      });
+      ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { g = null; }));
+      box.addEventListener('click', e => {
+        const el = e.target.closest('.dk'), it = el && items.find(x => x.el === el); if (!it || Date.now() - done < 400) return;
+        if (e.target.closest('.dk-x')) kill(it.id); else tap(it.id);
+      });
+      document.addEventListener('pointerdown', e => { if (open && !e.target.closest('#dock')) { open = false; lay(); } }, true);
     }
 
     /* ---------- Старт ---------- */
