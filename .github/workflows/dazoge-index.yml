@@ -1,7 +1,9 @@
+# Weekly: rebuild data/dz-index.txt (barcode/id + product name) from dazoge.info's public sitemap.
+# The Sales page (sales.html) searches this file on the phone; prices are fetched live per product.
 name: Dazoge index
 on:
   schedule:
-    - cron: '17 3 * * 1'
+    - cron: '17 3 * * 1'   # every Monday 07:17 Tbilisi
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -14,7 +16,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import re, urllib.request, urllib.parse, concurrent.futures, os
-          UA = {'User-Agent': 'AntiKidala-index/1.0 (weekly, sitemap only)'}
+          UA = {'User-Agent': 'Kvela-index/1.0 (weekly, sitemap only)'}
           def get(u):
               return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read().decode('utf-8')
           idx = get('https://dazoge.info/sitemap.xml')
