@@ -98,6 +98,56 @@ main{padding:4px 16px 0}
   background:var(--sheet);border:1px solid var(--hairline);padding:10px 16px;border-radius:999px;font-size:13px;
   -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:all .3s var(--spring);z-index:60}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* scanner */
+.hbtns{display:flex;gap:8px}
+.sheet{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg);
+  transform:translateY(100%);transition:transform .45s var(--spring);will-change:transform}
+.sheet.open{transform:none}
+.sh-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 16px 10px}
+.sh-top b{flex:1;font-size:20px;font-weight:800}
+.cam{position:relative;margin:4px 16px 0;border-radius:var(--r-lg);overflow:hidden;background:#000;aspect-ratio:4/3;flex:none}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.38);border:2px solid rgba(255,255,255,.85)}
+.cam .laser{position:absolute;left:14%;right:14%;top:50%;height:2px;background:#ff453a;box-shadow:0 0 12px #ff453a;animation:las 1.6s ease-in-out infinite alternate}
+@keyframes las{from{transform:translateY(-34px)}to{transform:translateY(34px)}}
+.cam .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 4px #000}
+.cam.off .laser{display:none}
+.manual{display:flex;gap:8px;margin:12px 16px 0}
+.manual input{flex:1;min-width:0;border:1px solid var(--hairline);background:var(--card);color:var(--text);font:inherit;font-size:17px;
+  padding:11px 14px;border-radius:14px;outline:none;letter-spacing:1px}
+.manual input:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:11px 16px;font:inherit;font-size:15px;font-weight:700;background:var(--accent);color:#fff;cursor:pointer}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:var(--fill);color:var(--text)}
+.sh-body{flex:1;overflow-y:auto;padding:0 16px calc(20px + var(--safe-b));-webkit-overflow-scrolling:touch}
+.sec{margin:20px 0 8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.recent{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--hairline);margin-bottom:8px;cursor:pointer}
+.recent img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff;flex:none}
+.recent .nm{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.recent .pr{font-weight:800;font-size:15px;color:var(--ok);white-space:nowrap}
+/* result */
+.res-hero{display:flex;gap:14px;align-items:center;margin-top:6px}
+.res-hero img{width:96px;height:96px;border-radius:18px;object-fit:contain;background:#fff;flex:none}
+.res-hero .nm{font-size:17px;font-weight:700;line-height:1.25}
+.res-hero .u{color:var(--muted);font-size:13px;margin-top:4px}
+.best{margin-top:16px;padding:16px;border-radius:var(--r-lg);background:linear-gradient(135deg,rgba(48,209,88,.22),rgba(48,209,88,.08));border:1px solid rgba(48,209,88,.35)}
+.best .l{font-size:13px;color:var(--muted);font-weight:600}
+.best .p{font-size:36px;font-weight:800;letter-spacing:-1px;margin-top:2px}
+.best .p small{font-size:20px}
+.best .w{font-size:15px;font-weight:600;margin-top:2px}
+.best .sv{margin-top:8px;font-size:13px;color:var(--ok);font-weight:700}
+.row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:var(--card);border:1px solid var(--hairline);margin-bottom:8px;text-decoration:none;color:var(--text)}
+.row:active{transform:scale(.98)}
+.row img{width:34px;height:34px;border-radius:10px;object-fit:cover;background:#fff;flex:none}
+.row .st{flex:1;min-width:0}.row .st b{display:block;font-size:15px}.row .st span{font-size:12px;color:var(--muted)}
+.row .pp{text-align:right;white-space:nowrap}.row .pp b{font-size:17px}.row .pp s{display:block;font-size:12px;color:var(--faint)}
+.row .ds{font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--danger);color:#fff}
+.row.first{border-color:rgba(48,209,88,.55)}
+.row .mine{font-size:10px;font-weight:700;color:var(--accent);margin-left:4px}
+.src{color:var(--faint);font-size:12px;text-align:center;margin-top:16px}
+.src a{color:inherit}
+.spinner{width:28px;height:28px;border:3px solid var(--fill-strong);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:40px auto}
 </style>
 </head>
 <body>
@@ -105,7 +155,8 @@ main{padding:4px 16px 0}
 <header>
   <div class="top">
     <div><h1>Акции</h1><div class="sub" id="sub">Загружаю…</div></div>
-    <button class="icon-btn" id="reload" aria-label="Обновить">↻</button>
+    <div class="hbtns"><button class="icon-btn" id="scanBtn" aria-label="Сканировать штрихкод"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button>
+    <button class="icon-btn" id="reload" aria-label="Обновить">↻</button></div>
   </div>
   <div class="seg" id="seg">
     <button data-v="now" class="on">Сейчас</button>
@@ -125,6 +176,15 @@ main{padding:4px 16px 0}
   <div class="track" id="track"></div>
   <div class="v-count" id="vCount"></div>
   <div class="dots" id="dots"></div>
+</div>
+
+<div class="sheet" id="scanSheet">
+  <div class="sh-top"><b id="shTitle">Штрихкод</b><button class="icon-btn" id="scClose" aria-label="Закрыть">✕</button></div>
+  <div id="scanPane">
+    <div class="cam off" id="cam"><video id="video" playsinline muted></video><div class="frame"></div><div class="laser"></div><div class="msg" id="camMsg">Включаю камеру…</div></div>
+    <form class="manual" id="manual"><input id="bcIn" inputmode="numeric" pattern="[0-9]*" placeholder="или введи цифры" autocomplete="off"><button class="btn">Найти</button></form>
+  </div>
+  <div class="sh-body" id="shBody"></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -278,6 +338,104 @@ $('main').addEventListener('click',function(e){var c=e.target.closest('.card');i
 $('chips').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;st.store=+c.dataset.s;render();scrollTo({top:0,behavior:'smooth'})});
 $('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;
   [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});render()});
+
+// ===== barcode: prices in all stores (via own Worker -> dazoge.info) =====
+var WORKER='https://antikidala.g-zakariadze.workers.dev/';
+var RECENT='antikidala_sales_scans';
+var MYNAMES=['მაგნიტი','კალათა','სპარი','დეილი','ნიკორა','ლიბრე','ჯიბე','კარფური','ზღაპარი','ნიკორა სუპერმარკეტი'];
+var scan={reader:null,stream:null,busy:false,last:''};
+function recent(){try{return JSON.parse(localStorage.getItem(RECENT)||'[]')}catch(e){return[]}}
+function saveRecent(r){var l=recent().filter(function(x){return x.bc!==r.bc});l.unshift(r);l=l.slice(0,30);try{localStorage.setItem(RECENT,JSON.stringify(l))}catch(e){}}
+function money(n){return (Math.round(n*100)/100).toFixed(2)}
+function showRecent(){
+  var l=recent();
+  $('shBody').innerHTML=l.length?'<div class="sec">Недавние</div>'+l.map(function(r){var b=r.offers&&r.offers[0];
+    return '<div class="recent" data-bc="'+r.bc+'"><img src="'+esc(r.img||'')+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div class="nm">'+esc(r.name)+'</div>'+(b?'<div class="pr">'+money(b.price)+' ₾</div>':'')+'</div>'}).join('')
+    :'<p class="src" style="margin-top:28px">Наведи камеру на штрихкод товара в магазине. Покажу, где он сейчас дешевле всего.</p>';
+}
+function loadLib(){
+  if(window.ZXing)return Promise.resolve();
+  return new Promise(function(ok,no){var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+}
+function startCam(){
+  var cam=$('cam'),v=$('video');cam.classList.add('off');$('camMsg').textContent='Включаю камеру…';scan.busy=false;
+  if('BarcodeDetector' in window){
+    var det;try{det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']})}catch(e){det=null}
+    if(det){
+      navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}}).then(function(st){
+        scan.stream=st;v.srcObject=st;return v.play()}).then(function(){cam.classList.remove('off');$('camMsg').textContent='Наведи на штрихкод';
+        (function tick(){if(!scan.stream)return;det.detect(v).then(function(c){if(c.length)found(c[0].rawValue);else setTimeout(tick,120)}).catch(function(){setTimeout(tick,300)})})();
+      }).catch(camErr);
+      return;
+    }
+  }
+  loadLib().then(function(){
+    var H=new Map(),F=ZXing.BarcodeFormat;H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128]);
+    scan.reader=new ZXing.BrowserMultiFormatReader(H,150);
+    return scan.reader.decodeFromConstraints({video:{facingMode:'environment',width:{ideal:1280}}},v,function(r){if(r)found(r.getText())});
+  }).then(function(){cam.classList.remove('off');$('camMsg').textContent='Наведи на штрихкод'}).catch(camErr);
+}
+function camErr(e){$('camMsg').textContent=location.protocol==='https:'?'Нет доступа к камере. Разреши в настройках или введи цифры':'Камера работает только на https';}
+function stopCam(){
+  if(scan.reader){try{scan.reader.reset()}catch(e){}scan.reader=null}
+  if(scan.stream){scan.stream.getTracks().forEach(function(t){t.stop()});scan.stream=null}
+  var v=$('video');v.srcObject=null;$('cam').classList.add('off');
+}
+function openScan(){
+  $('scanPane').style.display='';$('shTitle').textContent='Штрихкод';$('bcIn').value='';
+  showRecent();$('scanSheet').classList.add('open');history.pushState({sc:1},'');startCam();
+}
+function closeScan(back){stopCam();$('scanSheet').classList.remove('open');if(!back&&history.state&&history.state.sc)history.back()}
+function found(code){
+  if(scan.busy)return;
+  if(code===scan.last&&Date.now()-scan.lastAt<4000)return; // same pack still in front of the camera
+  scan.busy=true;scan.last=code;scan.lastAt=Date.now();
+  if(navigator.vibrate)navigator.vibrate(30);
+  stopCam();lookup(code);
+}
+function lookup(code){
+  code=String(code).replace(/\D/g,'');if(code.length<6){toast('Слишком короткий код');scan.busy=false;return}
+  $('scanPane').style.display='none';$('shTitle').textContent=code;
+  var cached=recent().filter(function(x){return x.bc===code})[0];
+  if(cached)showResult(cached);else $('shBody').innerHTML='<div class="spinner"></div>';
+  fetch(WORKER+'?bc='+code).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok){
+      $('shBody').innerHTML='<p class="src" style="font-size:15px;margin-top:40px">'+(d.err==='notfound'?'Этого товара пока нет в базе.<br>Код: '+code:'Не получилось загрузить ('+esc(d.err||'')+')')+'</p><div style="text-align:center;margin-top:16px"><button class="btn" id="again">Сканировать ещё</button></div>';
+      return}
+    saveRecent({bc:d.bc,name:d.name,img:d.img,unit:d.unit,offers:d.offers,at:Date.now()});
+    showResult(d);
+  }).catch(function(){
+    if(cached)toast('Нет связи. Показываю сохранённое')
+    else $('shBody').innerHTML='<p class="src" style="font-size:15px;margin-top:40px">Нет связи с сервером</p><div style="text-align:center;margin-top:16px"><button class="btn" id="again">Сканировать ещё</button></div>';
+  });
+}
+function freshRu(t){t=String(t||'');var m;
+  if(/დღეს/.test(t))return 'обновлено сегодня';if(/გუშინ/.test(t))return 'обновлено вчера';
+  if((m=t.match(/(\d+)\s*დღის/)))return 'обновлено '+m[1]+' дн. назад';
+  if((m=t.match(/(\d+)\s*საათის/)))return 'обновлено '+m[1]+' ч назад';return t}
+function showResult(d){
+  $('shTitle').textContent='Где дешевле';
+  var o=d.offers||[],b=o[0],w=o[o.length-1];
+  var h='<div class="res-hero"><img src="'+esc(d.img||'')+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="nm">'+esc(d.name)+'</div><div class="u">'+esc(d.unit||'')+(d.unit?' · ':'')+d.bc+'</div></div></div>';
+  if(b){
+    h+='<div class="best"><div class="l">Дешевле всего</div><div class="p">'+money(b.price)+' <small>₾</small></div><div class="w">'+esc(b.store)+'</div>'+
+      (o.length>1&&w.price>b.price?'<div class="sv">Экономия до '+money(w.price-b.price)+' ₾ ('+Math.round((1-b.price/w.price)*100)+'%) против самого дорогого</div>':'')+'</div>';
+    h+='<div class="sec">Все магазины · '+o.length+'</div>'+o.map(function(x,i){
+      var mine=MYNAMES.indexOf(x.store)>=0;
+      return '<a class="row'+(i===0?' first':'')+'" href="'+esc(x.url||'#')+'" target="_blank" rel="noopener"><img src="'+esc(x.logo||'')+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="st"><b>'+esc(x.store)+(mine?'<span class="mine">★</span>':'')+'</b><span>'+esc(freshRu(x.fresh))+'</span></div>'+
+        (x.disc?'<span class="ds">'+esc(x.disc)+'</span>':'')+'<div class="pp"><b>'+money(x.price)+' ₾</b>'+(x.old?'<s>'+money(x.old)+' ₾</s>':'')+'</div></a>'}).join('');
+  }else h+='<p class="src">Сейчас ни в одном магазине нет цены</p>';
+  h+='<div style="text-align:center;margin-top:16px"><button class="btn" id="again">Сканировать ещё</button></div><p class="src">Цены: <a href="'+esc(d.url||'https://dazoge.info')+'" target="_blank" rel="noopener">dazoge.info</a></p>';
+  $('shBody').innerHTML=h;$('shBody').scrollTop=0;
+}
+$('scanBtn').onclick=openScan;
+$('scClose').onclick=function(){closeScan(false)};
+$('manual').onsubmit=function(e){e.preventDefault();var c=$('bcIn').value;$('bcIn').blur();stopCam();scan.busy=true;lookup(c)};
+$('shBody').addEventListener('click',function(e){
+  if(e.target.id==='again'){scan.lastAt=Date.now();$('bcIn').value='';$('scanPane').style.display='';$('shTitle').textContent='Штрихкод';showRecent();startCam();return}
+  var r=e.target.closest('.recent');if(r){stopCam();scan.busy=true;lookup(r.dataset.bc)}
+});
+addEventListener('popstate',function(){if($('scanSheet').classList.contains('open'))closeScan(true)});
 $('reload').onclick=function(){refresh(true)};
 load();
 })();
