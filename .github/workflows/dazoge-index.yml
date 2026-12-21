@@ -1,0 +1,41 @@
+name: Dazoge index
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build index
+        run: |
+          python3 - <<'PY'
+          import re, urllib.request, urllib.parse, concurrent.futures, os
+          UA = {'User-Agent': 'AntiKidala-index/1.0 (weekly, sitemap only)'}
+          def get(u):
+              return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read().decode('utf-8')
+          idx = get('https://dazoge.info/sitemap.xml')
+          maps = [u for u in re.findall(r'<loc>([^<]+)</loc>', idx) if '/sitemaps/products/' in u]
+          rows = {}
+          with concurrent.futures.ThreadPoolExecutor(4) as ex:
+              for xml in ex.map(get, maps):
+                  for u in re.findall(r'<loc>https://dazoge\.info/product/([^<]+)</loc>', xml):
+                      bc, _, slug = urllib.parse.unquote(u).partition('/')
+                      if bc and slug and '\t' not in slug and '\n' not in slug:
+                          rows[bc] = slug
+          if len(rows) < 10000:
+              raise SystemExit('too few products: %d' % len(rows))
+          os.makedirs('data', exist_ok=True)
+          with open('data/dz-index.txt', 'w', encoding='utf-8') as f:
+              f.write('\n'.join(k + '\t' + v for k, v in sorted(rows.items())))
+          print('products', len(rows))
+          PY
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dz-index.txt
+          git diff --cached --quiet || (git commit -m "Update Dazoge index" && git push)
