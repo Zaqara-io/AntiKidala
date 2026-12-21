@@ -13,13 +13,18 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url), q = url.searchParams;
     if (url.pathname.startsWith('/room')) return roomRoute(req, env, url, cors, json, origin);
+    if (url.pathname.startsWith('/push/')) {
+      if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
+      const r = await pushStub(env).fetch('https://push' + url.pathname, { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'POST' ? await req.text() : undefined });
+      return new Response(r.body, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
+    }
     try {
       if (q.get('tt')) return json(await tiktokInfo(q.get('tt'), new URL(req.url).origin));
       if (q.get('ttv')) return await tiktokFile(q.get('ttv'), q.get('ck') || '', cors);
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('AntiKidala proxy OK v8 rooms photos edit opts games barcode', { headers: cors });
+    if (!u) return new Response('AntiKidala proxy OK v10 rooms photos edit opts games barcode push', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -31,7 +36,9 @@ export default {
     const h = new Headers(cors);
     ['Content-Type', 'Content-Length', 'Cache-Control'].forEach(k => { const v = r.headers.get(k); if (v) h.set(k, v); });
     return new Response(r.body, { status: r.status, headers: h });
-  }
+  },
+  // v10: twice a day check watched prices and send Web Push (cron in wrangler.jsonc)
+  async scheduled(event, env, ctx) { ctx.waitUntil(pushStub(env).fetch('https://push/push/cron', { method: 'POST' })); }
 };
 
 async function tiktokInfo(link, self) {
@@ -110,6 +117,7 @@ export class Room {
   broadcast(excl) { const v = { t: 'state', s: this.view(excl) }; this.ctx.getWebSockets().forEach(w => { if (w !== excl) this.send(w, v); }); }
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/push/')) return pushHandle(this.ctx.storage, url.pathname, req);
     if (url.pathname === '/create') {
       if (await this.load()) return new Response('taken', { status: 409 });
       const key = rid() + rid();
@@ -201,14 +209,20 @@ export class Room {
 async function dzProduct(bc, cors) {
   const head = { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=1800' };
   const out = o => new Response(JSON.stringify(o), { status: 200, headers: head });
-  bc = String(bc).replace(/\D/g, '');
-  if (bc.length < 6 || bc.length > 14) return out({ ok: false, err: 'bad' });
+  bc = String(bc).replace(/[^A-Za-z0-9_]/g, '');
+  if (bc.length < 3 || bc.length > 40) return out({ ok: false, err: 'bad' });
   const cache = caches.default, key = new Request('https://dz.cache/' + bc);
   const hit = await cache.match(key);
   if (hit) { const h = new Headers(hit.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); return new Response(hit.body, { status: 200, headers: h }); }
-  const r = await fetch('https://www.dazoge.info/product/' + bc + '/p', { headers: { 'User-Agent': UA, 'Accept': 'text/html', 'Accept-Language': 'ka,en;q=0.8' }, redirect: 'follow' });
-  if (r.status === 404) return out({ ok: false, err: 'notfound', bc });
-  if (!r.ok) return out({ ok: false, err: 'http' + r.status });
+  const d = await dzData(bc);
+  const res = out(d);
+  if (d.ok) await cache.put(key, res.clone());
+  return res;
+}
+async function dzData(bc) {
+  const r = await fetch('https://www.dazoge.info/product/' + encodeURIComponent(bc) + '/p', { headers: { 'User-Agent': UA, 'Accept': 'text/html', 'Accept-Language': 'ka,en;q=0.8' }, redirect: 'follow' });
+  if (r.status === 404) return { ok: false, err: 'notfound', bc };
+  if (!r.ok) return { ok: false, err: 'http' + r.status };
   const html = await r.text();
   const dec = t => String(t || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
   const num = t => { const m = String(t || '').replace(',', '.').match(/\d+(?:\.\d+)?/); return m ? +m[0] : null; };
@@ -228,9 +242,126 @@ async function dzProduct(bc, cors) {
   if (!offers.length && prod && prod.offers && prod.offers.offers) prod.offers.offers.forEach(o => offers.push({ store: o.seller && o.seller.name, price: +o.price, url: o.url }));
   offers.sort((a, b) => a.price - b.price);
   const name = prod ? dec(prod.name) : dec((html.match(/<h1[^>]*>([^<]*)</) || [])[1]);
-  if (!name && !offers.length) return out({ ok: false, err: 'notfound', bc });
-  const res = new Response(JSON.stringify({ ok: true, bc, name, unit: unit ? dec(unit) : '', img: prod && prod.image || '',
-    url: 'https://dazoge.info/product/' + bc + '/p', date: prod && prod.dateModified || '', offers }), { status: 200, headers: head });
-  await cache.put(key, res.clone());
-  return res;
+  if (!name && !offers.length) return { ok: false, err: 'notfound', bc };
+  return { ok: true, bc, name, unit: unit ? dec(unit) : '', img: prod && prod.image || '',
+    url: 'https://dazoge.info/product/' + bc + '/p', date: prod && prod.dateModified || '', offers };
+}
+
+// ---------- v10: price watches + Web Push ----------
+// Keys (VAPID) are created once and kept in Durable Object storage, so no secrets in the repo.
+const pushStub = env => env.ROOMS.get(env.ROOMS.idFromName('__push__'));
+const enc = new TextEncoder();
+const b64u = buf => { let s = ''; new Uint8Array(buf).forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const ub64 = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach(x => { o.set(x, i); i += x.length; }); return o; };
+const PUSH_TXT = {
+  ru: (n, p, s, t) => ['Цена упала: ' + n, p + ' ₾ в ' + s + ' (твоя цель ' + t + ' ₾)'],
+  ka: (n, p, s, t) => ['ფასი დაეცა: ' + n, p + ' ₾ — ' + s + ' (შენი მიზანი ' + t + ' ₾)'],
+  en: (n, p, s, t) => ['Price drop: ' + n, p + ' ₾ at ' + s + ' (your target ' + t + ' ₾)'],
+  de: (n, p, s, t) => ['Preis gesunken: ' + n, p + ' ₾ bei ' + s + ' (dein Ziel ' + t + ' ₾)']
+};
+const TEST_TXT = { ru: 'Уведомления работают ✅', ka: 'შეტყობინებები მუშაობს ✅', en: 'Notifications work ✅', de: 'Mitteilungen funktionieren ✅' };
+
+async function vapidKeys(st) {
+  let k = await st.get('vapid');
+  if (k) return k;
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  k = { pub: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)), jwk: await crypto.subtle.exportKey('jwk', kp.privateKey) };
+  await st.put('vapid', k);
+  return k;
+}
+async function vapidAuth(endpoint, k) {
+  const aud = new URL(endpoint).origin;
+  const h = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const p = b64u(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://zaqara-io.github.io/AntiKidala/' })));
+  const key = await crypto.subtle.importKey('jwk', k.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(h + '.' + p));
+  return 'vapid t=' + h + '.' + p + '.' + b64u(sig) + ', k=' + k.pub;
+}
+async function hkdf(salt, ikm, info, len) {
+  const key = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, key, len * 8));
+}
+// RFC 8291 (aes128gcm) payload encryption
+async function pushEncrypt(sub, text) {
+  const uaPub = ub64(sub.keys.p256dh), auth = ub64(sub.keys.auth);
+  const as = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', as.publicKey));
+  const ua = await crypto.subtle.importKey('raw', uaPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: ua }, as.privateKey, 256));
+  const ikm = await hkdf(auth, shared, cat(enc.encode('WebPush: info\0'), uaPub, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+  const k = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, k, cat(enc.encode(text), new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0, 65]), asPub, ct);
+}
+async function sendPush(sub, msg, k) {
+  try {
+    const body = await pushEncrypt(sub, JSON.stringify(msg));
+    const r = await fetch(sub.endpoint, { method: 'POST', body, headers: { 'Authorization': await vapidAuth(sub.endpoint, k), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': '86400', 'Urgency': 'normal' } });
+    return { status: r.status, text: r.ok ? '' : (await r.text()).slice(0, 200) };
+  } catch (e) { return { status: 0, text: String(e && e.message || e) }; }
+}
+const okSub = s => s && typeof s.endpoint === 'string' && /^https:\/\//.test(s.endpoint) && s.keys && s.keys.p256dh && s.keys.auth;
+async function pushHandle(st, path, req) {
+  const J = (o, s = 200) => Response.json(o, { status: s });
+  const k = await vapidKeys(st);
+  if (path === '/push/key') return J({ ok: true, key: k.pub });
+  if (path === '/push/cron') return J(await pushCron(st, k, null));
+  const b = await req.json().catch(() => ({}));
+  const id = String(b.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
+  if (id.length < 8) return J({ ok: false, err: 'id' }, 400);
+  const lang = PUSH_TXT[b.lang] ? b.lang : 'ru';
+  if (path === '/push/save') {
+    if (!okSub(b.sub)) return J({ ok: false, err: 'sub' }, 400);
+    const old = (await st.get('w:' + id)) || {};
+    const watches = (Array.isArray(b.watches) ? b.watches : []).slice(0, 60).map(w => ({
+      bc: String(w.bc || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 40), name: String(w.name || '').slice(0, 80), target: Math.round(+w.target * 100) / 100
+    })).filter(w => w.bc.length >= 3 && w.target > 0);
+    await st.put('w:' + id, { sub: b.sub, lang, watches, sent: old.sent || {}, t: Date.now() });
+    return J({ ok: true, n: watches.length });
+  }
+  if (path === '/push/del') { await st.delete('w:' + id); return J({ ok: true }); }
+  if (path === '/push/test') {
+    const d = await st.get('w:' + id);
+    if (!d) return J({ ok: false, err: 'nf' }, 404);
+    const r = await sendPush(d.sub, { title: 'AntiKidala', body: TEST_TXT[d.lang] || TEST_TXT.ru, tag: 'test' }, k);
+    return J({ ok: r.status >= 200 && r.status < 300, status: r.status, text: r.text });
+  }
+  if (path === '/push/check') return J(await pushCron(st, k, id));
+  return J({ ok: false, err: 'path' }, 404);
+}
+// For every watched product: best price now; notify once when it reaches the target, again only if it drops lower.
+async function pushCron(st, k, only) {
+  const all = await st.list({ prefix: 'w:' });
+  const prices = {}, log = { users: 0, checked: 0, sent: 0, gone: 0, errors: 0 };
+  for (const [key, d] of all) {
+    if (only && key !== 'w:' + only) continue;
+    if (!d.watches || !d.watches.length) continue;
+    log.users++;
+    let changed = false;
+    for (const w of d.watches) {
+      if (!(w.bc in prices)) {
+        if (Object.keys(prices).length >= 35) break; // stay under subrequest limits
+        try { const p = await dzData(w.bc); prices[w.bc] = p.ok && p.offers.length ? p : null; } catch (e) { prices[w.bc] = null; log.errors++; }
+        log.checked++;
+      }
+      const p = prices[w.bc];
+      if (!p) continue;
+      const best = p.offers[0];
+      const sent = d.sent[w.bc];
+      if (best.price <= w.target) {
+        if (sent == null || best.price < sent - 0.001) {
+          const [title, body] = PUSH_TXT[d.lang](w.name || p.name, best.price.toFixed(2), best.store, w.target.toFixed(2));
+          const r = await sendPush(d.sub, { title, body, tag: 'w-' + w.bc, url: './AppTest.html#sale=' + w.bc }, k);
+          if (r.status === 404 || r.status === 410) { await st.delete(key); log.gone++; changed = false; break; }
+          if (r.status >= 200 && r.status < 300) { d.sent[w.bc] = best.price; changed = true; log.sent++; } else log.errors++;
+        }
+      } else if (sent != null) { delete d.sent[w.bc]; changed = true; }
+    }
+    if (changed) await st.put(key, d);
+  }
+  return { ok: true, ...log };
 }
