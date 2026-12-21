@@ -4097,19 +4097,19 @@ var qrcode = function() {
     /* стеклу хватает одной смены цвета: покадрово Safari пересчитывал бы фильтр на процессоре */
     :is([data-glass], .lg-bent, .lg-host) .bg-base { background: color-mix(in srgb, var(--gbg) 86%, var(--gtint)) !important; }
 
-    #appGrid { position: relative; -webkit-touch-callout: none; }
-    #appGrid:not(.list) { grid-auto-rows: 106px; grid-auto-flow: row dense; }
-    #appGrid .game-tile { overflow: visible; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-    #appGrid:not(.list) .game-tile { --p: 0; display: block; min-width: 0; }
-    #appGrid:not(.list) .game-tile.wide { --p: 1; }
-    #appGrid:not(.list) .game-tile .gi { position: absolute; left: 14px; top: 14px; transform: translateY(calc(var(--p) * 16px)); }
-    #appGrid:not(.list) .game-tile .gi + div { position: absolute; left: 14px; right: calc(14px + var(--p) * 58px); top: 72px; transform: translate(calc(var(--p) * 58px), calc(var(--p) * -29px)); }
-    #appGrid .game-tile .gt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #appGrid .tile-q { transition: opacity .2s ease; }
-    #appGrid.editing .tile-q { opacity: 0; pointer-events: none; }
-    #appGrid.editing .game-tile { touch-action: none; }
-    #appGrid.editing .game-tile:active { transform: none; }
-    #appGrid .game-tile.lift { z-index: 5; box-shadow: inset 0 .5px 0 var(--highlight), inset 0 0 0 .5px var(--hairline), 0 18px 40px -10px rgba(0,0,0,.5); background: color-mix(in srgb, var(--text) 9%, var(--bg)); }
+    :is(#appGrid, #gameGrid) { position: relative; -webkit-touch-callout: none; }
+    :is(#appGrid, #gameGrid) { grid-auto-rows: 106px; grid-auto-flow: row dense; }
+    :is(#appGrid, #gameGrid) .game-tile { overflow: visible; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    :is(#appGrid, #gameGrid) .game-tile { --p: 0; display: block; min-width: 0; }
+    :is(#appGrid, #gameGrid) .game-tile.wide { --p: 1; }
+    :is(#appGrid, #gameGrid) .game-tile .gi { position: absolute; left: 14px; top: 14px; transform: translateY(calc(var(--p) * 16px)); }
+    :is(#appGrid, #gameGrid) .game-tile .gi + div { position: absolute; left: 14px; right: calc(14px + var(--p) * 58px); top: 72px; transform: translate(calc(var(--p) * 58px), calc(var(--p) * -29px)); }
+    :is(#appGrid, #gameGrid) .game-tile .gt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :is(#appGrid, #gameGrid) .tile-q { transition: opacity .2s ease; }
+    :is(#appGrid, #gameGrid).editing .tile-q { opacity: 0; pointer-events: none; }
+    :is(#appGrid, #gameGrid).editing .game-tile { touch-action: none; }
+    :is(#appGrid, #gameGrid).editing .game-tile:active { transform: none; }
+    :is(#appGrid, #gameGrid) .game-tile.lift { z-index: 5; box-shadow: inset 0 .5px 0 var(--highlight), inset 0 0 0 .5px var(--hairline), 0 18px 40px -10px rgba(0,0,0,.5); background: color-mix(in srgb, var(--text) 9%, var(--bg)); }
     .rz { position: absolute; right: -10px; bottom: -10px; width: 48px; height: 48px; z-index: 3; display: grid; opacity: 0; transform: scale(.4); transform-origin: 60% 60%; pointer-events: none; touch-action: none; transition: opacity .2s ease, transform .4s var(--bounce); }
     .rz svg { width: 48px; height: 48px; overflow: visible; }
     .rz path { fill: none; stroke-linecap: round; }
@@ -4117,8 +4117,8 @@ var qrcode = function() {
     .rz .m { stroke: #a9a8b2; stroke-width: 9; }
     html[data-theme="light"] .rz .o { stroke: rgba(15,23,42,.2); }
     html[data-theme="light"] .rz .m { stroke: #fff; }
-    #appGrid.editing:not(.list) .rz { opacity: 1; transform: none; pointer-events: auto; }
-    #appGrid.editing .rz.on { transform: scale(1.14); }
+    :is(#appGrid, #gameGrid).editing .rz { opacity: 1; transform: none; pointer-events: auto; }
+    :is(#appGrid, #gameGrid).editing .rz.on { transform: scale(1.14); }
     .view-btn.done { background: var(--accent); color: #fff; }
 
     /* ===== 4.3 ===== */
@@ -4126,7 +4126,7 @@ var qrcode = function() {
     [data-glass] { --glass: rgba(28, 32, 44, .55); --fill: rgba(255, 255, 255, .08); }
     html[data-theme="light"] [data-glass] { --glass: rgba(255, 255, 255, .62); --fill: rgba(15, 23, 42, .06); }
     /* плитка идёт за пальцем без CSS-перехода поверх, на своём слое видеокарты */
-    #appGrid.editing .game-tile { transition: none; will-change: transform; }
+    :is(#appGrid, #gameGrid).editing .game-tile { transition: none; will-change: transform; }
     /* свёрнутые окна */
     .dock { position: fixed; left: 50%; bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 72px); width: min(calc(100% - 32px), 520px); height: 44px; margin-left: calc(min(100% - 32px, 520px) / -2); z-index: 30; pointer-events: none; transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .25s ease; }
     body.with-bar:not(.bar-empty) .dock { transform: translateY(-66px); }
@@ -4142,11 +4142,22 @@ var qrcode = function() {
     .dk small { font-size: 12px; font-weight: 600; color: var(--muted); flex: none; }
     .dk .dk-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--fill-strong); font-size: 12px; font-weight: 800; display: none; place-items: center; flex: none; }
     .dock.many:not(.open) .dk.front .dk-n { display: grid; }
-    .dk .dk-x { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; flex: none; }
-    .dk .dk-x svg { width: 13px; height: 13px; }
     body.has-dock .app { padding-bottom: 58px; }
     body.has-dock .end-all { bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 138px); }
     body.dock-open .end-all { opacity: 0; pointer-events: none; }
+
+    /* ===== 4.4 ===== */
+    :is(#appGrid, #gameGrid) .game-tile:has(.g-live) .gi + div { top: 64px; }
+    #gameGrid .g-live { margin-top: 3px; line-height: 15px; display: flex; }
+    #gameGrid { position: relative; }
+    .dk { padding: 0 14px 0 9px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .dk.off { opacity: 0 !important; pointer-events: none !important; transform: translateY(30px) scale(.94) !important; }
+    .dk.out { transform: translateX(-110%) !important; }
+    .dk.hot { background: color-mix(in srgb, var(--accent) 18%, var(--panel)); box-shadow: 0 8px 24px -6px rgba(0,0,0,.4), inset 0 0 0 1.5px var(--accent); }
+    .tiles-done { position: fixed; left: 50%; bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 76px); z-index: 46; height: 40px; padding: 0 24px; border-radius: 20px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 8px 22px -6px rgba(0,0,0,.45); transform: translate(-50%, 24px) scale(.9); opacity: 0; pointer-events: none; transition: transform .42s cubic-bezier(.3,1.3,.4,1), opacity .2s ease; }
+    body.tiles-edit .tiles-done { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+    body.tiles-edit .dock, body.tiles-edit .end-all { opacity: 0; pointer-events: none; }
+    body.tiles-edit .dock * { pointer-events: none !important; }
 </style>
 <style id="themeFx" media="not all">
     /* включается только на время смены темы */
@@ -4328,13 +4339,11 @@ var qrcode = function() {
 
     <!-- ИГРЫ -->
     <section id="view-games" class="view hidden">
-      <div class="view-head"><h2 data-i18n="games_title"></h2><button class="view-btn" data-action="view-toggle" data-v="gameGrid" aria-label="View"></button></div>
       <div class="game-grid" id="gameGrid"></div>
     </section>
 
     <!-- ПРИЛОЖЕНИЯ -->
     <section id="view-apps" class="view hidden">
-      <div class="view-head"><h2 data-i18n="apps_title"></h2><button class="view-btn" data-action="view-toggle" data-v="appGrid" aria-label="View"></button></div>
       <div class="game-grid" id="appGrid">
         <button class="game-tile" data-action="open-app" data-v="speedSheet" style="--g1:#0a84ff; --g2:#5e5ce6;">
           <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4.2-4.2"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg></div>
@@ -9145,7 +9154,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '4.3', APP_DATE = '22.12.2026';
+    const APP_VER = '4.4', APP_DATE = '22.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -9918,7 +9927,8 @@ var qrcode = function() {
       const _cs42 = closeSheet; closeSheet = function () { fx.media = 'not all'; return _cs42.apply(this, arguments); };
       actions['theme'] = el => { state.theme = el.dataset.v; persist(); haptic('select'); setTimeout(closePops, 180); applyTheme(); };
     }
-    /* Плитки App: зажать → менять местами и размер за уголок, как в Пункте управления */
+    /* Плитки App и Игр: зажать → менять местами и размер за уголок, как в Пункте управления */
+    const tileEds = [];
     {
       const L = {
         ru: { ap_hint: 'Перетащи плитку или потяни за уголок', ap_done: 'Готово', ap_size: 'Изменить размер' },
@@ -9927,167 +9937,189 @@ var qrcode = function() {
         de: { ap_hint: 'Kachel ziehen oder an der Ecke aufziehen', ap_done: 'Fertig', ap_size: 'Größe ändern' },
       };
       Object.keys(L).forEach(k => { if (I18N[k]) Object.assign(I18N[k], L[k]); });
-      const TK = 'kvela_tiles', grid = $('appGrid'), tiles = [...grid.querySelectorAll('.game-tile')], btn = document.querySelector('.view-btn[data-v="appGrid"]');
-      const byId = id => tiles.find(x => x.dataset.v === id);
-      let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(TK) || '{}') || {}; } catch (e) {}
-      let order = (Array.isArray(cfg.o) ? cfg.o : []).filter((id, i, a) => byId(id) && a.indexOf(id) === i);
-      tiles.forEach(x => { if (!order.includes(x.dataset.v)) order.push(x.dataset.v); });
-      const wide = {}; tiles.forEach(x => { const s = cfg.w && cfg.w[x.dataset.v]; wide[x.dataset.v] = s == null ? x.classList.contains('wide') : !!s; });
-      const save = () => { cfg.o = order; cfg.w = Object.fromEntries(Object.entries(wide).map(([k, v]) => [k, v ? 1 : 0])); try { localStorage.setItem(TK, JSON.stringify(cfg)); } catch (e) {} };
-      const lay = () => tiles.forEach(x => { x.style.order = order.indexOf(x.dataset.v); x.classList.toggle('wide', wide[x.dataset.v]); });
-      const box = x => ({ l: x.offsetLeft, t: x.offsetTop, w: x.offsetWidth, h: x.offsetHeight });
-      tiles.forEach(x => {
-        const h = document.createElement('span'); h.className = 'rz'; h.setAttribute('role', 'button'); h.setAttribute('aria-label', t('ap_size'));
-        const d = 'M37.6 18.2A23.5 23.5 0 0 1 18.2 37.6';
-        h.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="o" d="${d}"/><path class="m" d="${d}"/></svg>`;
-        x.appendChild(h);
-      });
-      lay();
-      // соседи переезжают на новые места пружинкой
-      const flip = (mut, skip) => {
-        const a = tiles.map(x => x.getBoundingClientRect()); mut();
-        tiles.forEach((x, i) => {
-          if (x === skip) return;
-          if (x._fl) { x._fl.cancel(); x._fl = null; }
-          const b = x.getBoundingClientRect(), dx = a[i].left - b.left, dy = a[i].top - b.top;
-          if (Math.abs(dx) + Math.abs(dy) < 1) return;
-          x._fl = x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.2, .4, 1)' });
+      const doneBtn = document.createElement('button'); doneBtn.className = 'tiles-done'; doneBtn.id = 'tilesDone'; doneBtn.textContent = t('ap_done'); $('tabbar').before(doneBtn);
+      const hinted = () => { try { return !!(JSON.parse(localStorage.getItem('kvela_tiles') || '{}') || {}).h; } catch (e) { return true; } };
+      const make = (grid, TK, onEnd) => {
+        let tiles = [], order = [], wide = {}, cfg = {}, editing = false, g = null, hold = 0;
+        try { cfg = JSON.parse(localStorage.getItem(TK) || '{}') || {}; } catch (e) {}
+        const byId = id => tiles.find(x => x.dataset.v === id);
+        const store = () => { try { localStorage.setItem(TK, JSON.stringify(cfg)); } catch (e) {} };
+        const save = () => { cfg.o = order; cfg.w = Object.fromEntries(Object.entries(wide).map(([k, v]) => [k, v ? 1 : 0])); store(); };
+        const lay = () => tiles.forEach(x => { x.style.order = order.indexOf(x.dataset.v); x.classList.toggle('wide', wide[x.dataset.v]); });
+        const box = x => ({ l: x.offsetLeft, t: x.offsetTop, w: x.offsetWidth, h: x.offsetHeight });
+        // после каждой перерисовки сетки: вернуть уголки, порядок и размеры
+        const mount = () => {
+          tiles = [...grid.querySelectorAll('.game-tile')];
+          order = (Array.isArray(cfg.o) ? cfg.o : []).filter((id, i, a) => byId(id) && a.indexOf(id) === i);
+          tiles.forEach(x => { if (!order.includes(x.dataset.v)) order.push(x.dataset.v); });
+          wide = {}; tiles.forEach(x => { const s = cfg.w && cfg.w[x.dataset.v]; wide[x.dataset.v] = s == null ? x.classList.contains('wide') : !!s; });
+          tiles.forEach(x => {
+            if (x.querySelector('.rz')) return;
+            const h = document.createElement('span'); h.className = 'rz'; h.setAttribute('role', 'button'); h.setAttribute('aria-label', t('ap_size'));
+            const d = 'M37.6 18.2A23.5 23.5 0 0 1 18.2 37.6';
+            h.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="o" d="${d}"/><path class="m" d="${d}"/></svg>`;
+            x.appendChild(h);
+          });
+          lay();
+        };
+        // соседи переезжают на новые места пружинкой
+        const flip = (mut, skip) => {
+          const a = tiles.map(x => x.getBoundingClientRect()); mut();
+          tiles.forEach((x, i) => {
+            if (x === skip) return;
+            if (x._fl) { x._fl.cancel(); x._fl = null; }
+            const b = x.getBoundingClientRect(), dx = a[i].left - b.left, dy = a[i].top - b.top;
+            if (Math.abs(dx) + Math.abs(dy) < 1) return;
+            x._fl = x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.2, .4, 1)' });
+          });
+        };
+        const edit = on => {
+          if (on === editing) return; editing = on;
+          grid.classList.toggle('editing', on); grid.classList.toggle('no-press', on); document.body.classList.toggle('tiles-edit', on);
+          if (on) { grid.classList.add('no-anim'); tiles.forEach(x => x.classList.remove('pressing', 'press-release')); if (!hinted()) { const a = tileEds[0].cfg; a.h = 1; tileEds[0].store(); toast(t('ap_hint')); } }
+          else if (onEnd) onEnd();
+        };
+        const clear = x => { x.classList.remove('lift'); ['width', 'transform', 'justifySelf', 'zIndex'].forEach(k => { x.style[k] = ''; }); x.style.removeProperty('--p'); };
+        // один цикл на жест: размер догоняет палец, перенос идёт точно за ним
+        const loop = now => {
+          if (!g || !g.run) return;
+          const dt = Math.min(48, now - g.last || 16), k = 1 - Math.exp(-dt / (g.up ? 75 : 24)); g.last = now;
+          const x = g.el;
+          if (g.kind === 'size') {
+            g.p += (g.to - g.p) * k;
+            if (g.up && Math.abs(g.to - g.p) < .003) { clear(x); g = null; return; }
+            const S = g.S, W = g.W, m = (a, b) => a + (b - a) * g.p, n = box(x);
+            x.style.width = m(S.w, W.w) + 'px'; x.style.setProperty('--p', Math.max(0, Math.min(1, g.p)));
+            x.style.transform = `translate(${m(S.l, W.l) - n.l}px, ${m(S.t, W.t) - n.t}px)`;
+          } else {
+            if (!g.up) reorder(x, now); // сначала место, потом сдвиг: иначе один кадр плитка прыгает
+            const n = g.n, tx = g.up ? n.l : g.b.l + g.dx, ty = g.up ? n.t : g.b.t + g.dy;
+            if (g.up) { g.x += (tx - g.x) * k; g.y += (ty - g.y) * k; } else { g.x = tx; g.y = ty; }
+            g.s += ((g.up ? 1 : 1.05) - g.s) * k;
+            if (g.up && Math.hypot(tx - g.x, ty - g.y) < .5 && Math.abs(g.s - 1) < .003) { clear(x); g = null; return; }
+            x.style.transform = `translate3d(${g.x - n.l}px, ${g.y - n.t}px, 0) scale(${g.s})`;
+          }
+          requestAnimationFrame(loop);
+        };
+        // раскладка считается в уме, без чтения размеров со страницы на каждом кадре
+        const geo = () => ({ gap: parseFloat(getComputedStyle(grid).rowGap) || 0, w: grid.clientWidth, h: 106, off: new Set(tiles.filter(x => !x.offsetWidth).map(x => x.dataset.v)) });
+        const pack = (ord, q) => {
+          const pos = {}, rows = [], cw = (q.w - q.gap) / 2;
+          ord.forEach(id => {
+            if (q.off.has(id)) return;
+            let r = 0; const two = wide[id];
+            while (rows[r] && (two || rows[r] > 1)) r++;
+            const col = two ? 0 : rows[r] || 0; rows[r] = two ? 2 : col + 1;
+            pos[id] = { l: col * (cw + q.gap), t: r * (q.h + q.gap), w: two ? q.w : cw, h: q.h };
+          });
+          return pos;
+        };
+        const reorder = (x, now) => {
+          if (now - (g.moved || 0) < 120) return;
+          const id = x.dataset.v, q = g.geo, fx = g.b.l + g.dx, fy = g.b.t + g.dy, cur = pack(order, q);
+          const far = p => Math.hypot(p.l + p.w / 2 - fx - g.b.w / 2, p.t - fy);
+          const d0 = far(cur[id]); if (d0 < q.h * .5) return;
+          // место, ближайшее к пальцу; при равенстве то, где сдвинется меньше соседей
+          const rest = order.filter(v => v !== id), bases = [rest];
+          if (!wide[id]) rest.filter(v => wide[v]).forEach(v => { const o = rest.filter(y => y !== v); for (let i = 0; i <= o.length; i++) bases.push([...o.slice(0, i), v, ...o.slice(i)]); });
+          let best = null;
+          bases.forEach(o => { for (let i = 0; i <= o.length; i++) {
+            const ord = [...o.slice(0, i), id, ...o.slice(i)], p = pack(ord, q), d = far(p[id]);
+            const c = d + 4 * rest.filter(v => p[v] && (p[v].l !== cur[v].l || p[v].t !== cur[v].t)).length;
+            if (!best || c < best.c) best = { c, d, ord };
+          } });
+          if (!best || best.d > d0 - 24) return;
+          g.moved = now;
+          flip(() => { order = best.ord; lay(); }, x);
+          g.n = box(x); save(); haptic('select');
+        };
+        const startSize = (x, e) => {
+          const id = x.dataset.v, was = wide[id], keep = order.slice();
+          // куда плитка встанет в каждом размере; из правой колонки она растёт влево и остаётся в своём ряду
+          const S0 = box(x); let wo = keep;
+          if (!was && S0.l > 4) { const nb = tiles.find(y => y !== x && y.offsetWidth && y.offsetTop === S0.t && y.offsetLeft < S0.l); if (nb) { wo = keep.filter(v => v !== id); wo.splice(wo.indexOf(nb.dataset.v), 0, id); } }
+          const at = (w, o) => { wide[id] = w; order = o; lay(); return box(x); };
+          const S = at(false, keep), W = at(true, wo); at(was, keep);
+          const gap = Math.abs((W.l + W.w) - (S.l + S.w)), room = innerWidth - e.clientX - 2;
+          const travel = was ? Math.max(60, gap) : gap > 40 ? gap : Math.max(18, Math.min(80, room));
+          g = { kind: 'size', el: x, pid: e.pointerId, x0: e.clientX, y0: e.clientY, S, W, so: keep, wo, travel, p0: was ? 1 : 0, p: was ? 1 : 0, to: was ? 1 : 0, run: true, last: 0 };
+          x.style.zIndex = 5; x.style.justifySelf = 'start'; x.querySelector('.rz').classList.add('on');
+          haptic('light'); requestAnimationFrame(loop);
+        };
+        const setWide = v => { const x = g.el, id = x.dataset.v; if (wide[id] === v) return; flip(() => { wide[id] = v; order = (v ? g.wo : g.so).slice(); lay(); }, x); save(); haptic('medium'); };
+        const startMove = () => {
+          const b = box(g.el); g.kind = 'move'; g.b = b; g.n = b; g.geo = geo(); g.x = b.l; g.y = b.t; g.s = 1; g.dx = g.dy = 0; g.run = true; g.last = 0;
+          if (g.el._fl) { g.el._fl.cancel(); g.el._fl = null; }
+          g.el.classList.add('lift'); requestAnimationFrame(loop);
+        };
+        const finish = () => { clearTimeout(hold); if (!g) return; if (g.run) { clear(g.el); g.el.querySelector('.rz').classList.remove('on'); } g = null; };
+        grid.addEventListener('pointerdown', e => {
+          const x = e.target.closest('.game-tile'); if (!x || (g && g.pid !== e.pointerId && !g.up) || (e.button || 0) > 0) return;
+          if (g) finish();
+          if (editing && e.target.closest('.rz')) { startSize(x, e); return; }
+          g = { kind: 'wait', el: x, pid: e.pointerId, x0: e.clientX, y0: e.clientY };
+          clearTimeout(hold);
+          if (!editing) hold = setTimeout(() => { if (!g || g.kind !== 'wait' || !g.el.isConnected) return; edit(true); haptic('medium'); startMove(); }, 420);
         });
-      };
-      let editing = false, g = null, hold = 0;
-      const edit = on => {
-        if (on === editing) return; editing = on;
-        grid.classList.toggle('editing', on); grid.classList.toggle('no-press', on);
-        if (on) { grid.classList.add('no-anim'); tiles.forEach(x => x.classList.remove('pressing', 'press-release')); btn.innerHTML = VSV + '<path d="m5 12.5 4.6 4.6L19 7.5"/></svg>'; btn.setAttribute('aria-label', t('ap_done')); if (!cfg.h) { cfg.h = 1; save(); toast(t('ap_hint')); } }
-        else { btn.setAttribute('aria-label', 'View'); applyViews(); save(); }
-        btn.classList.toggle('done', on);
-      };
-      const clear = x => { x.classList.remove('lift'); ['width', 'transform', 'justifySelf', 'zIndex'].forEach(k => { x.style[k] = ''; }); x.style.removeProperty('--p'); };
-      // один цикл на жест: видимое значение догоняет палец, после отпускания доезжает до места
-      const loop = now => {
-        if (!g || !g.run) return;
-        const dt = Math.min(48, now - g.last || 16), k = 1 - Math.exp(-dt / (g.up ? 75 : 24)); g.last = now;
-        const x = g.el;
-        if (g.kind === 'size') {
-          g.p += (g.to - g.p) * k;
-          if (g.up && Math.abs(g.to - g.p) < .003) { clear(x); g = null; save(); return; }
-          const S = g.S, W = g.W, m = (a, b) => a + (b - a) * g.p, n = box(x);
-          x.style.width = m(S.w, W.w) + 'px'; x.style.setProperty('--p', Math.max(0, Math.min(1, g.p)));
-          x.style.transform = `translate(${m(S.l, W.l) - n.l}px, ${m(S.t, W.t) - n.t}px)`;
-        } else {
-          if (!g.up) reorder(x, now); // сначала место, потом сдвиг: иначе один кадр плитка прыгает
-          const n = g.n, tx = g.up ? n.l : g.b.l + g.dx, ty = g.up ? n.t : g.b.t + g.dy;
-          if (g.up) { g.x += (tx - g.x) * k; g.y += (ty - g.y) * k; } else { g.x = tx; g.y = ty; }
-          g.s += ((g.up ? 1 : 1.05) - g.s) * k;
-          if (g.up && Math.hypot(tx - g.x, ty - g.y) < .5 && Math.abs(g.s - 1) < .003) { clear(x); g = null; save(); return; }
-          x.style.transform = `translate3d(${g.x - n.l}px, ${g.y - n.t}px, 0) scale(${g.s})`;
-        }
-        requestAnimationFrame(loop);
-      };
-      // раскладка считается в уме, без чтения размеров со страницы на каждом кадре
-      const geo = () => { const list = grid.classList.contains('list'), cs = getComputedStyle(grid), gap = parseFloat(cs.rowGap) || 0; return { list, gap, w: grid.clientWidth, h: list ? tiles[0].offsetHeight : 106 }; };
-      const pack = (ord, q) => {
-        const pos = {}, rows = [], cw = (q.w - q.gap) / 2;
-        ord.forEach(id => {
-          let r = 0; const two = q.list || wide[id];
-          while (rows[r] && (two || rows[r] > 1)) r++;
-          const col = two ? 0 : rows[r] || 0; rows[r] = two ? 2 : col + 1;
-          pos[id] = { l: q.list ? 0 : col * (cw + q.gap), t: r * (q.h + q.gap), w: two ? q.w : cw, h: q.h };
+        document.addEventListener('pointermove', e => {
+          if (!g || g.pid !== e.pointerId || g.up) return;
+          const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+          if (g.kind === 'wait') { if (Math.hypot(dx, dy) < 8) return; if (!editing) { clearTimeout(hold); g = null; return; } startMove(); }
+          if (g.kind === 'move') { g.dx = dx; g.dy = dy; return; }
+          if (Math.abs(dx) > 5) g.drag = true;
+          const p = g.p0 + dx / g.travel; // за пределами размеров плитка чуть пружинит
+          g.to = p < 0 ? -.05 * Math.tanh(-p * 2) : p > 1 ? 1 + .012 * Math.tanh((p - 1) * 2) : p;
+          const id = g.el.dataset.v; if (!wide[id] && p > .55) setWide(true); else if (wide[id] && p < .45) setWide(false);
         });
-        return pos;
+        const up = e => {
+          clearTimeout(hold);
+          if (!g || g.pid !== e.pointerId || g.up) return;
+          if (g.kind === 'wait') { g = null; return; }
+          if (g.kind === 'size') { if (!g.drag && e.type === 'pointerup') setWide(!g.p0); g.to = wide[g.el.dataset.v] ? 1 : 0; g.el.querySelector('.rz').classList.remove('on'); }
+          else { g.moved = 0; reorder(g.el, performance.now()); }
+          g.up = true;
+        };
+        document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+        grid.addEventListener('contextmenu', e => e.preventDefault());
+        grid.addEventListener('click', e => { if (editing) { e.preventDefault(); e.stopPropagation(); } }, true);
+        document.addEventListener('pointerdown', e => { if (editing && !e.target.closest('.game-tile, .tiles-done')) edit(false); }, true);
+        const ed = { mount, cfg, store, drag: () => !!(g && g.run), busy: () => editing || !!(g && g.run), stop: () => { finish(); edit(false); } };
+        tileEds.push(ed); mount(); return ed;
       };
-      const reorder = (x, now) => {
-        if (now - (g.moved || 0) < 120) return;
-        const id = x.dataset.v, q = g.geo, fx = g.b.l + g.dx, fy = g.b.t + g.dy, cur = pack(order, q);
-        const far = p => Math.hypot(p.l + p.w / 2 - fx - g.b.w / 2, p.t - fy);
-        const d0 = far(cur[id]); if (d0 < q.h * .5) return;
-        // место, ближайшее к пальцу; при равенстве то, где сдвинется меньше соседей
-        const rest = order.filter(v => v !== id), bases = [rest];
-        if (!q.list && !wide[id]) rest.filter(v => wide[v]).forEach(v => { const o = rest.filter(y => y !== v); for (let i = 0; i <= o.length; i++) bases.push([...o.slice(0, i), v, ...o.slice(i)]); });
-        let best = null;
-        bases.forEach(o => { for (let i = 0; i <= o.length; i++) {
-          const ord = [...o.slice(0, i), id, ...o.slice(i)], p = pack(ord, q), d = far(p[id]);
-          const c = d + 4 * rest.filter(v => p[v].l !== cur[v].l || p[v].t !== cur[v].t).length;
-          if (!best || c < best.c) best = { c, d, ord, p };
-        } });
-        if (!best || best.d > d0 - 24) return;
-        g.moved = now;
-        flip(() => { order = best.ord; lay(); }, x);
-        g.n = box(x); haptic('select');
-      };
-      const startSize = (x, e) => {
-        const id = x.dataset.v, was = wide[id], keep = order.slice();
-        // куда плитка встанет в каждом размере; из правой колонки она растёт влево и остаётся в своём ряду
-        const S0 = box(x); let wo = keep;
-        if (!was && S0.l > 4) { const nb = tiles.find(y => y !== x && y.offsetTop === S0.t && y.offsetLeft < S0.l); if (nb) { wo = keep.filter(v => v !== id); wo.splice(wo.indexOf(nb.dataset.v), 0, id); } }
-        const at = (w, o) => { wide[id] = w; order = o; lay(); return box(x); };
-        const S = at(false, keep), W = at(true, wo); at(was, keep);
-        const gap = Math.abs((W.l + W.w) - (S.l + S.w)), room = innerWidth - e.clientX - 2;
-        const travel = was ? Math.max(60, gap) : gap > 40 ? gap : Math.max(18, Math.min(80, room));
-        g = { kind: 'size', el: x, pid: e.pointerId, x0: e.clientX, y0: e.clientY, S, W, so: keep, wo, travel, p0: was ? 1 : 0, p: was ? 1 : 0, to: was ? 1 : 0, run: true, last: 0 };
-        x.style.zIndex = 5; x.style.justifySelf = 'start'; x.querySelector('.rz').classList.add('on');
-        haptic('light'); requestAnimationFrame(loop);
-      };
-      const setWide = v => { const x = g.el, id = x.dataset.v; if (wide[id] === v) return; flip(() => { wide[id] = v; order = (v ? g.wo : g.so).slice(); lay(); }, x); haptic('medium'); };
-      const startMove = () => {
-        const b = box(g.el); g.kind = 'move'; g.b = b; g.n = b; g.geo = geo(); g.x = b.l; g.y = b.t; g.s = 1; g.dx = g.dy = 0; g.run = true; g.last = 0;
-        if (g.el._fl) { g.el._fl.cancel(); g.el._fl = null; }
-        g.el.classList.add('lift'); requestAnimationFrame(loop);
-      };
-      const finish = () => { if (!g) return; if (!g.run) { g = null; return; } clear(g.el); const h = g.el.querySelector('.rz'); h.classList.remove('on'); g = null; save(); };
-      grid.addEventListener('pointerdown', e => {
-        const x = e.target.closest('.game-tile'); if (!x || (g && g.pid !== e.pointerId && !g.up) || (e.button || 0) > 0) return;
-        if (g) finish();
-        if (editing && e.target.closest('.rz')) { startSize(x, e); return; }
-        g = { kind: 'wait', el: x, pid: e.pointerId, x0: e.clientX, y0: e.clientY };
-        clearTimeout(hold);
-        if (!editing) hold = setTimeout(() => { if (!g || g.kind !== 'wait') return; edit(true); haptic('medium'); startMove(); }, 420);
-      });
-      document.addEventListener('pointermove', e => {
-        if (!g || g.pid !== e.pointerId || g.up) return;
-        const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
-        if (g.kind === 'wait') { if (Math.hypot(dx, dy) < 8) return; if (!editing) { clearTimeout(hold); g = null; return; } startMove(); }
-        if (g.kind === 'move') { g.dx = dx; g.dy = dy; return; }
-        if (Math.abs(dx) > 5) g.drag = true;
-        const p = g.p0 + dx / g.travel; // за пределами размеров плитка чуть пружинит
-        g.to = p < 0 ? -.05 * Math.tanh(-p * 2) : p > 1 ? 1 + .012 * Math.tanh((p - 1) * 2) : p;
-        const id = g.el.dataset.v; if (!wide[id] && p > .55) setWide(true); else if (wide[id] && p < .45) setWide(false);
-      });
-      const up = e => {
-        clearTimeout(hold);
-        if (!g || g.pid !== e.pointerId || g.up) return;
-        if (g.kind === 'wait') { g = null; return; }
-        if (g.kind === 'size') { if (!g.drag && e.type === 'pointerup') setWide(!g.p0); g.to = wide[g.el.dataset.v] ? 1 : 0; g.el.querySelector('.rz').classList.remove('on'); }
-        else { g.moved = 0; reorder(g.el, performance.now()); }
-        g.up = true;
-      };
-      document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
-      grid.addEventListener('touchmove', e => { if (g && g.run && e.cancelable) e.preventDefault(); }, { passive: false });
-      grid.addEventListener('contextmenu', e => e.preventDefault());
-      grid.addEventListener('click', e => { if (editing) { e.preventDefault(); e.stopPropagation(); } }, true);
-      document.addEventListener('pointerdown', e => { if (editing && !e.target.closest('#appGrid .game-tile, .view-btn[data-v="appGrid"]')) edit(false); }, true);
-      const _vt = actions['view-toggle']; actions['view-toggle'] = el => { if (editing && el === btn) { edit(false); haptic('light'); return; } _vt(el); };
-      const _st42 = showTab; showTab = function () { clearTimeout(hold); finish(); edit(false); return _st42.apply(this, arguments); };
-      const _al42 = applyLang; applyLang = function () { _al42.apply(this, arguments); tiles.forEach(x => x.querySelector('.rz').setAttribute('aria-label', t('ap_size'))); };
+      make($('appGrid'), 'kvela_tiles');
+      // игры перерисовываются сами; пока плитки двигают, перерисовка ждёт
+      let late = false;
+      const games = make($('gameGrid'), 'kvela_tiles_g', () => { if (late) setTimeout(() => renderGames(), 450); });
+      const _rg44 = renderGames; renderGames = function () { if (games.busy()) { late = true; return; } late = false; _rg44.apply(this, arguments); games.mount(); };
+      doneBtn.addEventListener('click', () => { tileEds.forEach(x => x.stop()); haptic('light'); });
+      // пока плитку тащат, страница не прокручивается. Слушатель на body и только в разделах с плитками:
+      // на самой сетке браузер замечал его не для всех плиток
+      const noPan = e => { if (e.type === 'touchmove' && e.cancelable && tileEds.some(x => x.drag())) e.preventDefault(); };
+      const panGuard = () => ['touchstart', 'touchmove'].forEach(n => document.body[currentTab === 'order' ? 'removeEventListener' : 'addEventListener'](n, noPan, { passive: false }));
+      const _st44 = showTab; showTab = function () { tileEds.forEach(x => x.stop()); const r = _st44.apply(this, arguments); panGuard(); return r; };
+      const _al44 = applyLang; applyLang = function () { _al44.apply(this, arguments); doneBtn.textContent = t('ap_done'); document.querySelectorAll('.rz').forEach(x => x.setAttribute('aria-label', t('ap_size'))); };
     }
 
-    /* ===== 4.3: сворачивание окон приложений и игр ===== */
+    /* ===== 4.4: свёрнутые окна ===== */
     {
-      const DOCKED = ['speedSheet', 'dlSheet', 'mvSheet', 'salesSheet', 'billiardSheet', 'jokerSheet', 'impSheet', 'crocSheet', 'duelSheet'];
-      const GAMES = DOCKED.slice(4), GAME_OF = { billiard: 'billiardSheet', impostor: 'impSheet', croc: 'crocSheet', joker: 'jokerSheet', ttt: 'duelSheet', chk: 'duelSheet', sea: 'duelSheet' };
+      const DOCKED = ['speedSheet', 'dlSheet', 'mvSheet', 'salesSheet', 'billiardSheet', 'jokerSheet', 'impSheet', 'crocSheet', 'duelSheet'], DOCK_MAX = 3;
+      const GAME_IDS = DOCKED.slice(4), GAME_OF = { billiard: 'billiardSheet', impostor: 'impSheet', croc: 'crocSheet', joker: 'jokerSheet', ttt: 'duelSheet', chk: 'duelSheet', sea: 'duelSheet' };
+      const tabOf = id => GAME_IDS.includes(id) ? 'games' : 'apps';
       const box = document.createElement('div'); box.className = 'dock'; box.id = 'dock'; $('tabbar').before(box);
-      const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
       let items = [], open = false; // последний элемент лежит сверху
+      const here = () => items.filter(x => tabOf(x.id) === currentTab);
       const status = id => { if (id === 'crocSheet' && croc.running && croc.paused) return t('g_paused'); const live = id === 'jokerSheet' ? jkIsLive() : !!(END_ASK[id] && END_ASK[id].live()); return live ? t('g_live') : ''; };
-      const lay = () => {
-        const n = items.length; if (n < 2) open = false;
+      const lay = hot => {
+        const vis = here(), n = vis.length; if (!n) open = false;
         box.classList.toggle('many', n > 1); box.classList.toggle('open', open);
         document.body.classList.toggle('has-dock', n > 0); document.body.classList.toggle('dock-open', open);
-        items.forEach((it, i) => {
-          const d = n - 1 - i, e = it.el; e.classList.toggle('front', !d);
+        items.forEach(it => {
+          const e = it.el, i = vis.indexOf(it), d = n - 1 - i;
+          e.classList.toggle('off', i < 0); if (i < 0) return;
+          e.classList.toggle('front', !d); e.classList.toggle('hot', it === hot);
           e.style.zIndex = 20 - d;
-          e.style.transform = open ? `translateY(${-d * 50}px)` : `translateY(${-Math.min(d, 2) * 6}px) scale(${1 - Math.min(d, 2) * .05})`;
-          e.style.opacity = open || d < 3 ? 1 : 0; e.style.pointerEvents = open || !d ? '' : 'none';
+          e.style.transform = open ? `translateY(${-d * 50}px)${it === hot ? ' scale(1.03)' : ''}` : `translateY(${-d * 6}px) scale(${1 - d * .05})`;
+          e.style.opacity = ''; e.style.pointerEvents = open || !d ? '' : 'none';
           e.querySelector('.dk-n').textContent = n;
         });
       };
@@ -10096,45 +10128,106 @@ var qrcode = function() {
         it.el.querySelector('.h-ic').replaceWith(ic); it.el.querySelector('b').textContent = h.textContent.trim(); it.el.querySelector('small').textContent = status(it.id);
       };
       const drop = (id, side) => {
-        const it = items.find(x => x.id === id); if (!it) return null;
-        items = items.filter(x => x !== it); it.el.classList.add(side ? 'out' : 'in'); setTimeout(() => it.el.remove(), 300); lay(); return it;
+        const it = items.find(x => x.id === id); if (!it) return;
+        items = items.filter(x => x !== it); it.el.style.transition = ''; it.el.classList.add(side ? 'out' : 'in'); setTimeout(() => it.el.remove(), 300); lay();
       };
-      const kill = id => { drop(id, true); if (id === 'salesSheet') $('salesWrap').innerHTML = ''; haptic('light'); };
+      const kill = id => { drop(id, true); if (id === 'salesSheet') $('salesWrap').innerHTML = ''; };
       const restore = id => {
         const it = items.find(x => x.id === id); if (!it) return;
         if (id === 'salesSheet') salesOpen(); else if (id === 'crocSheet') renderCroc(); else if (id === 'jokerSheet' && jkIsLive()) jkLandOn();
         openSheet(id);
         const sb = $(id).querySelector('.sheet-body'); if (sb && it.top) sb.scrollTop = it.top;
       };
-      // смахнули вниз, коснулись мимо окна или «Назад» → свернуть; ✕ закрывает
+      // смахнули вниз, коснулись мимо окна или «Назад» → свернуть; ✕ и «Закрыть?» закрывают совсем
       window.userClose = id => {
         if (!DOCKED.includes(id) || !$(id).classList.contains('open')) { closeSheet(id); return; }
         const sb = $(id).querySelector('.sheet-body'), top = sb ? sb.scrollTop : 0;
         window.salesKeep = id === 'salesSheet'; closeSheet(id); window.salesKeep = false;
+        if (items.length >= DOCK_MAX) kill(items[0].id); // самое старое окно уступает место
         const el = document.createElement('div'); el.className = 'dk in'; el.setAttribute('role', 'button');
-        el.innerHTML = `<span class="h-ic"></span><b></b><small></small><span class="dk-n"></span><button class="dk-x no-press" aria-label="✕">${X}</button>`;
+        el.innerHTML = '<span class="h-ic"></span><b></b><small></small><span class="dk-n"></span>';
         const it = { id, el, top }; fill(it); box.appendChild(el); items.push(it); void el.offsetWidth; el.classList.remove('in'); lay();
       };
       const _os43 = openSheet; openSheet = function (id) { drop(id); if (open) { open = false; lay(); } return _os43.apply(this, arguments); };
       const has = id => items.some(x => x.id === id);
       const _oa43 = actions['open-app']; actions['open-app'] = el => { if (has(el.dataset.v)) restore(el.dataset.v); else _oa43(el); };
       const _og43 = actions['open-game']; actions['open-game'] = el => { const v = el.dataset.v, id = GAME_OF[v]; if (id && has(id) && (id !== 'duelSheet' || DL.id === v)) restore(id); else _og43(el); };
-      const _ea43 = actions['end-all']; actions['end-all'] = el => { _ea43(el); GAMES.forEach(id => drop(id, true)); };
+      const _ea43 = actions['end-all']; actions['end-all'] = el => { _ea43(el); GAME_IDS.forEach(id => drop(id, true)); };
       const _al43 = applyLang; applyLang = function () { _al43.apply(this, arguments); items.forEach(fill); };
       const _rg43 = renderGames; renderGames = function () { _rg43.apply(this, arguments); items.forEach(it => { it.el.querySelector('small').textContent = status(it.id); }); };
-      const tap = id => { if (items.length > 1 && !open) { open = true; lay(); haptic('light'); } else restore(id); };
+      const _st43 = showTab; showTab = function () { open = false; const r = _st43.apply(this, arguments); lay(); return r; };
+      // касание открывает (стопку сначала раскрывает), влево удаляет, долгое нажатие раскрывает и ждёт выбора пальцем
       let g = null, done = 0;
-      box.addEventListener('pointerdown', e => { const el = e.target.closest('.dk'); if (el && !e.target.closest('.dk-x')) g = { id: (items.find(x => x.el === el) || {}).id, y: e.clientY }; });
-      document.addEventListener('pointermove', e => {
-        if (!g) return; const dy = e.clientY - g.y;
-        if (dy < -26) { const id = g.id; g = null; done = Date.now(); tap(id); } else if (dy > 26 && open) { g = null; done = Date.now(); open = false; lay(); }
+      const under = (x, y) => { const r = box.getBoundingClientRect(), v = here(); if (x < r.left - 12 || x > r.right + 12 || y > r.bottom + 14) return null; const d = Math.max(0, Math.floor((r.bottom + 3 - y) / 50)); return v[v.length - 1 - d] || null; };
+      const tap = it => { if (here().length > 1 && !open) { open = true; lay(); haptic('light'); } else restore(it.id); };
+      box.addEventListener('pointerdown', e => {
+        const el = e.target.closest('.dk'), it = el && items.find(x => x.el === el); if (!it || g) return;
+        g = { it, pid: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, t: performance.now() };
+        try { box.setPointerCapture(e.pointerId); } catch (er) {}
+        g.tm = setTimeout(() => { if (!g || g.mode) return; g.mode = 'pick'; open = here().length > 1; g.hot = under(g.x, g.y) || it; lay(g.hot); haptic('medium'); }, 330);
       });
-      ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { g = null; }));
+      box.addEventListener('pointermove', e => {
+        if (!g || g.pid !== e.pointerId) return;
+        const dx = e.clientX - g.x, dy = e.clientY - g.y;
+        if (g.mode === 'pick') { const h = under(e.clientX, e.clientY); if (h !== g.hot) { g.hot = h; lay(h); if (h) haptic('select'); } return; }
+        if (!g.mode) {
+          if (Math.hypot(dx, dy) < 9) return;
+          clearTimeout(g.tm); g.mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'vert';
+          if (g.mode === 'swipe') { g.base = g.it.el.style.transform; g.it.el.style.transition = 'none'; }
+        }
+        if (g.mode === 'swipe') { g.dx = dx < 0 ? dx : 10 * Math.tanh(dx / 60); g.it.el.style.transform = `translateX(${g.dx}px) ${g.base}`; g.it.el.style.opacity = Math.max(.25, 1 + Math.min(0, g.dx) / 320); }
+        else if (g.mode === 'vert' && dy < -26) { g.mode = 'used'; tap(g.it); }
+        else if (g.mode === 'vert' && dy > 26 && open) { g.mode = 'used'; open = false; lay(); }
+      });
+      const fin = e => {
+        if (!g || g.pid !== e.pointerId) return;
+        const q = g; g = null; clearTimeout(q.tm); if (!q.mode) return;
+        done = Date.now(); const ok = e.type === 'pointerup';
+        if (q.mode === 'swipe') {
+          const fast = -q.dx > 34 && -q.dx / (performance.now() - q.t) > .45;
+          q.it.el.style.transition = '';
+          if (ok && (q.dx < -96 || fast)) { kill(q.it.id); haptic('light'); } else lay();
+        } else if (q.mode === 'pick') { if (ok && q.hot && items.includes(q.hot)) restore(q.hot.id); else { open = false; lay(); } }
+      };
+      box.addEventListener('pointerup', fin); box.addEventListener('pointercancel', fin);
+      box.addEventListener('contextmenu', e => e.preventDefault());
+      document.addEventListener('click', e => { if (Date.now() - done < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
       box.addEventListener('click', e => {
-        const el = e.target.closest('.dk'), it = el && items.find(x => x.el === el); if (!it || Date.now() - done < 400) return;
-        if (e.target.closest('.dk-x')) kill(it.id); else tap(it.id);
+        // после захвата пальца click приходит на саму стопку, поэтому плашку ищем по месту касания
+        const el = e.target.closest('.dk'), it = el ? items.find(x => x.el === el) : open ? under(e.clientX, e.clientY) : here().slice(-1)[0]; if (it) tap(it);
       });
       document.addEventListener('pointerdown', e => { if (open && !e.target.closest('#dock')) { open = false; lay(); } }, true);
+    }
+    /* Долгое нажатие на чёрточку в любом окне: «Закрыть?» (в идущей игре остаётся «Закончить игру?») */
+    {
+      const L = { ru: 'Закрыть?', ka: 'დავხუროთ?', en: 'Close?', de: 'Schließen?' };
+      Object.keys(L).forEach(k => { if (I18N[k]) I18N[k].sh_close_q = L[k]; });
+      // отпускание пальца после долгого нажатия не должно сразу закрывать сам вопрос
+      let rel = 0;
+      document.addEventListener('pointerup', () => { if (document.querySelector('.end-ask.show')) rel = Date.now(); }, true);
+      document.addEventListener('click', e => { if (Date.now() - rel < 350 && e.target.classList && e.target.classList.contains('end-ask')) { e.preventDefault(); e.stopPropagation(); } }, true);
+      document.querySelectorAll('.sheet').forEach(sh => {
+        const head = sh.querySelector('.sheet-head'), panel = sh.querySelector('.sheet-panel'); if (!head || !head.querySelector('.grabber')) return;
+        const live = () => sh.id === 'jokerSheet' ? !!(state.joker.current && !state.joker.current.ended && sh.classList.contains('jk-on')) : !!(END_ASK[sh.id] && END_ASK[sh.id].live());
+        const ask = document.createElement('div'); ask.className = 'end-ask'; panel.appendChild(ask);
+        ask.addEventListener('click', e => {
+          const b = e.target.closest('[data-jea]'); if (!b && e.target !== ask) return;
+          ask.classList.remove('show'); if (b && b.dataset.jea === 'yes') { closeSheet(sh.id); haptic('light'); }
+        });
+        let tm = null, x = 0, y = 0, fired = false;
+        head.addEventListener('pointerdown', e => {
+          fired = false; clearTimeout(tm); if (e.target.closest('button, input, select, textarea')) return;
+          x = e.clientX; y = e.clientY; if (live()) return;
+          tm = setTimeout(() => {
+            fired = true; panel.style.transform = ''; sh.classList.remove('dragging'); haptic('warning');
+            ask.innerHTML = `<div class="jea-card"><div class="jea-q">${t('sh_close_q')}</div><div class="jea-btns"><button data-jea="no">${t('jk_no')}</button><button data-jea="yes" class="danger">${t('jk_yes')}</button></div></div>`;
+            ask.classList.add('show');
+          }, 550);
+        });
+        head.addEventListener('pointermove', e => { if (Math.abs(e.clientY - y) > 8 || Math.abs(e.clientX - x) > 8) clearTimeout(tm); if (fired) { e.stopImmediatePropagation(); panel.style.transform = ''; } }, true);
+        head.addEventListener('pointercancel', () => clearTimeout(tm), true);
+        head.addEventListener('pointerup', () => { clearTimeout(tm); if (fired) panel.style.transform = ''; }, true);
+      });
     }
 
     /* ---------- Старт ---------- */
