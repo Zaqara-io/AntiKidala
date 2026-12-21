@@ -218,7 +218,7 @@ window.kvIdbOpen=function(){return mig.then(function(){return op(N)})};
       background: var(--card-solid); box-shadow: 0 3px 8px rgba(0,0,0,0.18), 0 0 0 0.5px var(--hairline);
       transition: transform 0.4s var(--spring), width 0.4s var(--spring);
     }
-    html[data-theme="dark"] .seg .seg-thumb { background: #3a3d48; }
+    .seg .seg-thumb { background: var(--seg-on); }
 
     /* Степпер */
     .stepper { display: inline-flex; align-items: center; background: var(--fill); border-radius: var(--r-sm); flex: none; }
@@ -791,9 +791,7 @@ window.kvIdbOpen=function(){return mig.then(function(){return op(N)})};
     #toast button { flex: none; white-space: nowrap; }
     /* ===== 2026-12-20: правки после теста ===== */
     /* окна открываются плавно: без размытия под панелью (тяжело для iPhone), лёгкое размытие фона только у App и Игр */
-    .sheet .sheet-panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(22, 25, 35); }
-    html[data-theme="light"] .sheet .sheet-panel { background: rgb(246, 247, 251); }
-    @media (prefers-color-scheme: light) { html[data-theme="system"] .sheet .sheet-panel { background: rgb(246, 247, 251); } }
+    .sheet .sheet-panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel); }
     .sheet::before { display: none; }
     :is(#billiardSheet, #impSheet, #crocSheet, #jokerSheet, #duelSheet, #speedSheet, #dlSheet, #mvSheet)::before { display: block; }
     #meSheet .sheet-panel, #roomSheet .sheet-panel { will-change: transform; contain: layout paint; }
@@ -943,7 +941,7 @@ window.kvIdbOpen=function(){return mig.then(function(){return op(N)})};
       display: flex; align-items: center; gap: 12px; padding: 12px 14px;
       transition: transform 0.4s var(--spring); touch-action: pan-y; cursor: pointer;
     }
-    html[data-theme="dark"] .swipe-row { background: #161a25; }
+    .swipe-row { background: var(--row); }
     .qty-badge { min-width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; flex: none; padding: 0 6px; }
     .item-name { font-size: 16px; font-weight: 600; }
     .item-sum { font-size: 16px; font-weight: 700; flex: none; }
@@ -1263,8 +1261,8 @@ window.kvIdbOpen=function(){return mig.then(function(){return op(N)})};
     #salesSheet iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
     .sales-mini { position: fixed; left: 50%; z-index: 30; width: min(calc(100% - 32px), 520px); display: flex; align-items: center; gap: 12px; padding: 14px 12px 10px 14px; border-radius: 22px;
       bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 74px); transform: translate(-50%, 140%); opacity: 0; pointer-events: none; transition: transform .45s var(--spring), opacity .25s ease, bottom .3s var(--spring);
-      background: rgb(22, 25, 35); border: 1px solid var(--hairline); box-shadow: 0 10px 30px rgba(0,0,0,.35); cursor: pointer; touch-action: none; }
-    html[data-theme="light"] .sales-mini { background: rgb(246, 247, 251); box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+      background: var(--panel); border: 1px solid var(--hairline); box-shadow: 0 10px 30px rgba(0,0,0,.35); cursor: pointer; touch-action: none; }
+    html[data-theme="light"] .sales-mini { box-shadow: 0 10px 30px rgba(0,0,0,.12); }
     html[data-tab="order"] .sales-mini { bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 140px); }
     .sales-mini.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
     body.locked .sales-mini.on { opacity: 0; pointer-events: none; }
@@ -4090,6 +4088,59 @@ var qrcode = function() {
     .mv-kind-btn { height: 34px; padding: 0 12px 0 14px; border-radius: 17px; background: var(--fill); color: var(--text); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
     .mv-kind-btn .chev { font-size: 11px; color: var(--muted); transition: transform .3s ease; }
     .mv-kind-btn.on .chev { transform: rotate(180deg); }
+
+    /* ===== 4.2: тема перетекает цветами, плитки App как в Пункте управления ===== */
+    @property --bg { syntax: '<color>'; inherits: true; initial-value: #05070d; }
+    @property --gbg { syntax: '<color>'; inherits: true; initial-value: #05070d; }
+    @property --panel { syntax: '<color>'; inherits: true; initial-value: #161923; }
+    @property --seg-on { syntax: '<color>'; inherits: true; initial-value: #3a3d48; }
+    @property --row { syntax: '<color>'; inherits: true; initial-value: #161a25; }
+    @property --card { syntax: '<color>'; inherits: true; initial-value: transparent; }
+    @property --card-solid { syntax: '<color>'; inherits: true; initial-value: #12151f; }
+    @property --fill { syntax: '<color>'; inherits: true; initial-value: transparent; }
+    @property --fill-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+    @property --hairline { syntax: '<color>'; inherits: true; initial-value: transparent; }
+    @property --highlight { syntax: '<color>'; inherits: true; initial-value: transparent; }
+    @property --glass { syntax: '<color>'; inherits: true; initial-value: transparent; }
+    @property --sheet { syntax: '<color>'; inherits: true; initial-value: #141721; }
+    @property --text { syntax: '<color>'; inherits: true; initial-value: #f5f7fb; }
+    @property --muted { syntax: '<color>'; inherits: true; initial-value: #999; }
+    @property --faint { syntax: '<color>'; inherits: true; initial-value: #666; }
+    :root { --gbg: #05070d; --panel: rgb(22, 25, 35); --seg-on: #3a3d48; --row: #161a25; }
+    html[data-theme="light"] { --gbg: #eef1f7; --panel: rgb(246, 247, 251); --seg-on: #ffffff; --row: #ffffff; }
+    /* стеклу хватает одной смены цвета: покадрово Safari пересчитывал бы фильтр на процессоре */
+    :is([data-glass], .lg-bent, .lg-host) .bg-base { background: color-mix(in srgb, var(--gbg) 86%, var(--gtint)) !important; }
+
+    #appGrid { position: relative; -webkit-touch-callout: none; }
+    #appGrid:not(.list) { grid-auto-rows: 106px; grid-auto-flow: row dense; }
+    #appGrid .game-tile { overflow: visible; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    #appGrid:not(.list) .game-tile { --p: 0; display: block; min-width: 0; }
+    #appGrid:not(.list) .game-tile.wide { --p: 1; }
+    #appGrid:not(.list) .game-tile .gi { position: absolute; left: 14px; top: 14px; transform: translateY(calc(var(--p) * 16px)); }
+    #appGrid:not(.list) .game-tile .gi + div { position: absolute; left: 14px; right: calc(14px + var(--p) * 58px); top: 72px; transform: translate(calc(var(--p) * 58px), calc(var(--p) * -29px)); }
+    #appGrid .game-tile .gt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #appGrid .tile-q { transition: opacity .2s ease; }
+    #appGrid.editing .tile-q { opacity: 0; pointer-events: none; }
+    #appGrid.editing .game-tile { touch-action: none; }
+    #appGrid.editing .game-tile:active { transform: none; }
+    #appGrid .game-tile.lift { z-index: 5; box-shadow: inset 0 .5px 0 var(--highlight), inset 0 0 0 .5px var(--hairline), 0 18px 40px -10px rgba(0,0,0,.5); background: color-mix(in srgb, var(--text) 9%, var(--bg)); }
+    .rz { position: absolute; right: -10px; bottom: -10px; width: 48px; height: 48px; z-index: 3; display: grid; opacity: 0; transform: scale(.4); transform-origin: 60% 60%; pointer-events: none; touch-action: none; transition: opacity .2s ease, transform .4s var(--bounce); }
+    .rz svg { width: 48px; height: 48px; overflow: visible; }
+    .rz path { fill: none; stroke-linecap: round; }
+    .rz .o { stroke: rgba(0,0,0,.42); stroke-width: 10.5; }
+    .rz .m { stroke: #a9a8b2; stroke-width: 9; }
+    html[data-theme="light"] .rz .o { stroke: rgba(15,23,42,.2); }
+    html[data-theme="light"] .rz .m { stroke: #fff; }
+    #appGrid.editing:not(.list) .rz { opacity: 1; transform: none; pointer-events: auto; }
+    #appGrid.editing .rz.on { transform: scale(1.14); }
+    .view-btn.done { background: var(--accent); color: #fff; }
+</style>
+<style id="themeFx" media="not all">
+    /* включается только на время смены темы */
+    html { transition: --bg .42s cubic-bezier(.4,0,.2,1), --panel .42s cubic-bezier(.4,0,.2,1), --seg-on .42s cubic-bezier(.4,0,.2,1), --row .42s cubic-bezier(.4,0,.2,1), --card .42s ease, --card-solid .42s ease, --fill .42s ease, --fill-strong .42s ease, --hairline .42s ease, --highlight .42s ease, --glass .42s ease, --sheet .42s ease, --gbg 1ms linear .16s, --text .14s linear .09s, --muted .14s linear .09s, --faint .14s linear .09s !important; }
+    body *:not(.seg-thumb):not(.tab-thumb):not(.blob):not(.pop):not(.sheet):not(.sheet-panel), body *::before, body *::after { transition: none !important; }
+    /* закрытые окна в это время не пересчитываются: кадр дешевле */
+    .sheet:not(.open) { display: none !important; }
 </style>
 </head>
 <body data-glass-source="#lgSrc">
@@ -5259,7 +5310,7 @@ var qrcode = function() {
       document.documentElement.dataset.theme = light ? 'light' : 'dark';
       { const sf = document.querySelector('#salesWrap iframe'); if (sf) try { sf.contentWindow.postMessage({ akTheme: light ? 'light' : 'dark' }, location.origin); } catch (e) {} }
       const ico = light ? ICON_LIGHT : ICON_DARK;
-      ['appleIcon', 'favIcon'].forEach(id => { const l = document.getElementById(id); if (l) l.href = ico; });
+      { const l = document.getElementById('favIcon'); if (l) l.href = ico; } /* 4.1: иконка «Домой» всегда тёмная */
       const lg = document.getElementById('appLogo'); if (lg) lg.src = ico;
       const c = light ? '#eef1f7' : '#05070d';
       document.querySelector('meta[name="color-scheme"]').content = light ? 'light' : 'dark';
@@ -9087,7 +9138,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '4.0', APP_DATE = '21.12.2026';
+    const APP_VER = '4.2', APP_DATE = '21.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -9697,20 +9748,6 @@ var qrcode = function() {
       new MutationObserver(() => { clearTimeout(pk); pk = setTimeout(() => { const b = $('bgBase'); if (b) { b.style.opacity = '0.999'; requestAnimationFrame(() => { b.style.opacity = ''; }); } }, 450); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tab'] });
     }
-    /* 2.4: волна смены темы без View Transition (в Safari со стеклом она подвисала на ~10 с) */
-    actions['theme'] = el => {
-      const before = isLight(); state.theme = el.dataset.v; persist(); haptic('select'); setTimeout(closePops, 180);
-      const after = isLight();
-      if (before === after || matchMedia('(prefers-reduced-motion: reduce)').matches) { applyTheme(); return; }
-      document.querySelectorAll('.theme-wave').forEach(w => w.remove());
-      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const rad = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 4;
-      const w = document.createElement('div'); w.className = 'theme-wave';
-      w.style.cssText = `position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:${after ? '#eef1f7' : '#05070d'};clip-path:circle(0px at ${x}px ${y}px);transition:clip-path .42s cubic-bezier(.4,0,.2,1), opacity .3s ease;will-change:clip-path,opacity;`;
-      document.body.appendChild(w);
-      requestAnimationFrame(() => requestAnimationFrame(() => { w.style.clipPath = `circle(${rad}px at ${x}px ${y}px)`; }));
-      setTimeout(() => { applyTheme(); requestAnimationFrame(() => requestAnimationFrame(() => { w.style.opacity = '0'; setTimeout(() => w.remove(), 340); })); }, 440);
-    };
     /* 2.8: Сводка — общая статистика по всему + выбор категории */
     {
       let anaCat = 'all';
@@ -9865,6 +9902,158 @@ var qrcode = function() {
       mvMeta = async function (it) { const keep = it.kM ? { k: it.k, an: it.an, ag: it.ag } : null; const r = await _mm(it); if (keep) Object.assign(it, keep); return r; };
       // закрыть меню при закрытии окна
       const _cs30 = closeSheet; closeSheet = function () { if (menuClose) menuClose(true); return _cs30.apply(this, arguments); };
+    }
+
+    /* ===== 4.2 ===== */
+    /* Тема: сами цвета плавно перетекают, экран ничем не закрывается */
+    {
+      const fx = $('themeFx'), _at = applyTheme; let off = 0, ready = false;
+      applyTheme = function () {
+        const now = document.documentElement.dataset.theme, next = isLight() ? 'light' : 'dark';
+        if (ready && now !== next && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          clearTimeout(off); fx.media = 'all'; void getComputedStyle(document.documentElement).color;
+          off = setTimeout(() => { fx.media = 'not all'; }, 520);
+        }
+        _at();
+      };
+      setTimeout(() => { ready = true; }, 600);
+      const _cs42 = closeSheet; closeSheet = function () { fx.media = 'not all'; return _cs42.apply(this, arguments); };
+      actions['theme'] = el => { state.theme = el.dataset.v; persist(); haptic('select'); setTimeout(closePops, 180); applyTheme(); };
+    }
+    /* Плитки App: зажать → менять местами и размер за уголок, как в Пункте управления */
+    {
+      const L = {
+        ru: { ap_hint: 'Перетащи плитку или потяни за уголок', ap_done: 'Готово', ap_size: 'Изменить размер' },
+        ka: { ap_hint: 'გადაათრიე ფილა ან გასწიე კუთხით', ap_done: 'მზადაა', ap_size: 'ზომის შეცვლა' },
+        en: { ap_hint: 'Drag a tile or pull its corner', ap_done: 'Done', ap_size: 'Resize' },
+        de: { ap_hint: 'Kachel ziehen oder an der Ecke aufziehen', ap_done: 'Fertig', ap_size: 'Größe ändern' },
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.assign(I18N[k], L[k]); });
+      const TK = 'kvela_tiles', grid = $('appGrid'), tiles = [...grid.querySelectorAll('.game-tile')], btn = document.querySelector('.view-btn[data-v="appGrid"]');
+      const byId = id => tiles.find(x => x.dataset.v === id);
+      let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(TK) || '{}') || {}; } catch (e) {}
+      let order = (Array.isArray(cfg.o) ? cfg.o : []).filter((id, i, a) => byId(id) && a.indexOf(id) === i);
+      tiles.forEach(x => { if (!order.includes(x.dataset.v)) order.push(x.dataset.v); });
+      const wide = {}; tiles.forEach(x => { const s = cfg.w && cfg.w[x.dataset.v]; wide[x.dataset.v] = s == null ? x.classList.contains('wide') : !!s; });
+      const save = () => { cfg.o = order; cfg.w = Object.fromEntries(Object.entries(wide).map(([k, v]) => [k, v ? 1 : 0])); try { localStorage.setItem(TK, JSON.stringify(cfg)); } catch (e) {} };
+      const lay = () => tiles.forEach(x => { x.style.order = order.indexOf(x.dataset.v); x.classList.toggle('wide', wide[x.dataset.v]); });
+      const box = x => ({ l: x.offsetLeft, t: x.offsetTop, w: x.offsetWidth, h: x.offsetHeight });
+      tiles.forEach(x => {
+        const h = document.createElement('span'); h.className = 'rz'; h.setAttribute('role', 'button'); h.setAttribute('aria-label', t('ap_size'));
+        const d = 'M37.6 18.2A23.5 23.5 0 0 1 18.2 37.6';
+        h.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="o" d="${d}"/><path class="m" d="${d}"/></svg>`;
+        x.appendChild(h);
+      });
+      lay();
+      // соседи переезжают на новые места пружинкой
+      const flip = (mut, skip) => {
+        const a = tiles.map(x => x.getBoundingClientRect()); mut();
+        tiles.forEach((x, i) => {
+          if (x === skip) return;
+          if (x._fl) { x._fl.cancel(); x._fl = null; }
+          const b = x.getBoundingClientRect(), dx = a[i].left - b.left, dy = a[i].top - b.top;
+          if (Math.abs(dx) + Math.abs(dy) < 1) return;
+          x._fl = x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.2, .4, 1)' });
+        });
+      };
+      let editing = false, g = null, hold = 0;
+      const edit = on => {
+        if (on === editing) return; editing = on;
+        grid.classList.toggle('editing', on); grid.classList.toggle('no-press', on);
+        if (on) { grid.classList.add('no-anim'); tiles.forEach(x => x.classList.remove('pressing', 'press-release')); btn.innerHTML = VSV + '<path d="m5 12.5 4.6 4.6L19 7.5"/></svg>'; btn.setAttribute('aria-label', t('ap_done')); if (!cfg.h) { cfg.h = 1; save(); toast(t('ap_hint')); } }
+        else { btn.setAttribute('aria-label', 'View'); applyViews(); save(); }
+        btn.classList.toggle('done', on);
+      };
+      const clear = x => { x.classList.remove('lift'); ['width', 'transform', 'justifySelf', 'zIndex'].forEach(k => { x.style[k] = ''; }); x.style.removeProperty('--p'); };
+      // один цикл на жест: видимое значение догоняет палец, после отпускания доезжает до места
+      const loop = now => {
+        if (!g || !g.run) return;
+        const dt = Math.min(48, now - g.last || 16), k = 1 - Math.exp(-dt / (g.up ? 75 : 24)); g.last = now;
+        const x = g.el;
+        if (g.kind === 'size') {
+          g.p += (g.to - g.p) * k;
+          if (g.up && Math.abs(g.to - g.p) < .003) { clear(x); g = null; save(); return; }
+          const S = g.S, W = g.W, m = (a, b) => a + (b - a) * g.p, n = box(x);
+          x.style.width = m(S.w, W.w) + 'px'; x.style.setProperty('--p', Math.max(0, Math.min(1, g.p)));
+          x.style.transform = `translate(${m(S.l, W.l) - n.l}px, ${m(S.t, W.t) - n.t}px)`;
+        } else {
+          const n = box(x), tx = g.up ? n.l : g.b.l + g.dx, ty = g.up ? n.t : g.b.t + g.dy;
+          g.x += (tx - g.x) * k; g.y += (ty - g.y) * k; g.s += ((g.up ? 1 : 1.05) - g.s) * k;
+          if (g.up && Math.hypot(tx - g.x, ty - g.y) < .5 && Math.abs(g.s - 1) < .003) { clear(x); g = null; save(); return; }
+          x.style.transform = `translate(${g.x - n.l}px, ${g.y - n.t}px) scale(${g.s})`;
+          if (!g.up) reorder(x, now);
+        }
+        requestAnimationFrame(loop);
+      };
+      const reorder = (x, now) => {
+        if (now - (g.moved || 0) < 160) return;
+        const n = box(x), cx = g.b.l + g.dx + n.w / 2, cy = g.b.t + g.dy + n.h / 2, id = x.dataset.v;
+        const inside = r => cx > r.l - 7 && cx < r.l + r.w + 7 && cy > r.t - 7 && cy < r.t + r.h + 7;
+        if (inside(n)) return;
+        const o = tiles.find(y => y !== x && inside(box(y)));
+        let to = o ? order.indexOf(o.dataset.v) : -1;
+        // широкая плитка занимает весь ряд: встаёт до или после всех, кто в нём стоит
+        if (o && wide[id]) { const row = tiles.filter(y => y !== x && y.offsetTop === o.offsetTop).map(y => order.indexOf(y.dataset.v)); to = o.offsetTop < n.t ? Math.min(...row) : Math.max(...row); }
+        if (!o && cy > Math.max(...tiles.map(y => y.offsetTop))) to = order.length - 1;
+        if (to < 0 || to === order.indexOf(id)) return;
+        g.moved = now;
+        flip(() => { order = order.filter(v => v !== id); order.splice(to, 0, id); lay(); }, x);
+        haptic('select');
+      };
+      const startSize = (x, e) => {
+        const id = x.dataset.v, was = wide[id], keep = order.slice();
+        // куда плитка встанет в каждом размере; из правой колонки она растёт влево и остаётся в своём ряду
+        const S0 = box(x); let wo = keep;
+        if (!was && S0.l > 4) { const nb = tiles.find(y => y !== x && y.offsetTop === S0.t && y.offsetLeft < S0.l); if (nb) { wo = keep.filter(v => v !== id); wo.splice(wo.indexOf(nb.dataset.v), 0, id); } }
+        const at = (w, o) => { wide[id] = w; order = o; lay(); return box(x); };
+        const S = at(false, keep), W = at(true, wo); at(was, keep);
+        const gap = Math.abs((W.l + W.w) - (S.l + S.w)), room = innerWidth - e.clientX - 2;
+        const travel = was ? Math.max(60, gap) : gap > 40 ? gap : Math.max(18, Math.min(80, room));
+        g = { kind: 'size', el: x, pid: e.pointerId, x0: e.clientX, y0: e.clientY, S, W, so: keep, wo, travel, p0: was ? 1 : 0, p: was ? 1 : 0, to: was ? 1 : 0, run: true, last: 0 };
+        x.style.zIndex = 5; x.style.justifySelf = 'start'; x.querySelector('.rz').classList.add('on');
+        haptic('light'); requestAnimationFrame(loop);
+      };
+      const setWide = v => { const x = g.el, id = x.dataset.v; if (wide[id] === v) return; flip(() => { wide[id] = v; order = (v ? g.wo : g.so).slice(); lay(); }, x); haptic('medium'); };
+      const startMove = () => {
+        const b = box(g.el); g.kind = 'move'; g.b = b; g.x = b.l; g.y = b.t; g.s = 1; g.dx = g.dy = 0; g.run = true; g.last = 0;
+        if (g.el._fl) { g.el._fl.cancel(); g.el._fl = null; }
+        g.el.classList.add('lift'); requestAnimationFrame(loop);
+      };
+      const finish = () => { if (!g) return; if (!g.run) { g = null; return; } clear(g.el); const h = g.el.querySelector('.rz'); h.classList.remove('on'); g = null; save(); };
+      grid.addEventListener('pointerdown', e => {
+        const x = e.target.closest('.game-tile'); if (!x || (g && g.pid !== e.pointerId && !g.up) || (e.button || 0) > 0) return;
+        if (g) finish();
+        if (editing && e.target.closest('.rz')) { startSize(x, e); return; }
+        g = { kind: 'wait', el: x, pid: e.pointerId, x0: e.clientX, y0: e.clientY };
+        clearTimeout(hold);
+        if (!editing) hold = setTimeout(() => { if (!g || g.kind !== 'wait') return; edit(true); haptic('medium'); startMove(); }, 420);
+      });
+      document.addEventListener('pointermove', e => {
+        if (!g || g.pid !== e.pointerId || g.up) return;
+        const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+        if (g.kind === 'wait') { if (Math.hypot(dx, dy) < 8) return; if (!editing) { clearTimeout(hold); g = null; return; } startMove(); }
+        if (g.kind === 'move') { g.dx = dx; g.dy = dy; return; }
+        if (Math.abs(dx) > 5) g.drag = true;
+        const p = g.p0 + dx / g.travel; // за пределами размеров плитка чуть пружинит
+        g.to = p < 0 ? -.05 * Math.tanh(-p * 2) : p > 1 ? 1 + .012 * Math.tanh((p - 1) * 2) : p;
+        const id = g.el.dataset.v; if (!wide[id] && p > .55) setWide(true); else if (wide[id] && p < .45) setWide(false);
+      });
+      const up = e => {
+        clearTimeout(hold);
+        if (!g || g.pid !== e.pointerId || g.up) return;
+        if (g.kind === 'wait') { g = null; return; }
+        if (g.kind === 'size') { if (!g.drag && e.type === 'pointerup') setWide(!g.p0); g.to = wide[g.el.dataset.v] ? 1 : 0; g.el.querySelector('.rz').classList.remove('on'); }
+        else { g.moved = 0; reorder(g.el, performance.now()); }
+        g.up = true;
+      };
+      document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+      grid.addEventListener('touchmove', e => { if (g && g.run && e.cancelable) e.preventDefault(); }, { passive: false });
+      grid.addEventListener('contextmenu', e => e.preventDefault());
+      grid.addEventListener('click', e => { if (editing) { e.preventDefault(); e.stopPropagation(); } }, true);
+      document.addEventListener('pointerdown', e => { if (editing && !e.target.closest('#appGrid .game-tile, .view-btn[data-v="appGrid"]')) edit(false); }, true);
+      const _vt = actions['view-toggle']; actions['view-toggle'] = el => { if (editing && el === btn) { edit(false); haptic('light'); return; } _vt(el); };
+      const _st42 = showTab; showTab = function () { clearTimeout(hold); finish(); edit(false); return _st42.apply(this, arguments); };
+      const _al42 = applyLang; applyLang = function () { _al42.apply(this, arguments); tiles.forEach(x => x.querySelector('.rz').setAttribute('aria-label', t('ap_size'))); };
     }
 
     /* ---------- Старт ---------- */
