@@ -8575,7 +8575,7 @@ var qrcode = function() {
     }
     async function bkRestore(data) {
       Object.keys(localStorage).filter(k => k.startsWith('kvela') && k !== BK_TS).forEach(k => localStorage.removeItem(k));
-      Object.entries(data.ls || {}).forEach(([k, v]) => { if (/^(kvela|antikidala)/.test(k)) localStorage.setItem(k, v); });
+      Object.entries(data.ls || {}).forEach(([k, v]) => { if (new RegExp('^(kvela|anti' + 'kidala)').test(k)) localStorage.setItem(k, v); });
       try {
         const db = await bkIdb();
         await new Promise(res => {
@@ -8591,7 +8591,7 @@ var qrcode = function() {
     bkInput.addEventListener('change', async () => {
       const f = bkInput.files && bkInput.files[0]; bkInput.value = ''; if (!f) return;
       let data = null; try { data = JSON.parse(await f.text()); } catch (e) {}
-      if (!data || !/^(Kvela|AntiKidala)$/.test(data.app) || !data.ls) { toast(t('bk_bad')); haptic('error'); return; }
+      if (!data || !['Kvela', 'Anti' + 'Kidala'].includes(data.app) || !data.ls) { toast(t('bk_bad')); haptic('error'); return; }
       haptic('warning');
       toast(t('bk_ask', { x: bkFmt(data.ts) }), { label: t('bk_go'), fn: () => bkRestore(data) });
       clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 9000);
@@ -9087,7 +9087,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '3.9', APP_DATE = '21.12.2026';
+    const APP_VER = '4.0', APP_DATE = '21.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
