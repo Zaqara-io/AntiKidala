@@ -16,9 +16,10 @@ export default {
     try {
       if (q.get('tt')) return json(await tiktokInfo(q.get('tt'), new URL(req.url).origin));
       if (q.get('ttv')) return await tiktokFile(q.get('ttv'), q.get('ck') || '', cors);
+      if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('AntiKidala proxy OK v7 rooms photos edit opts games', { headers: cors });
+    if (!u) return new Response('AntiKidala proxy OK v8 rooms photos edit opts games barcode', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -194,4 +195,42 @@ export class Room {
   async webSocketClose(ws) { if (await this.load()) this.broadcast(ws); }
   async webSocketError(ws) { if (await this.load()) this.broadcast(ws); }
   async alarm() { await this.ctx.storage.deleteAll(); this.s = null; this.ctx.getWebSockets().forEach(w => { try { w.close(1000, 'expired'); } catch (e) {} }); }
+}
+
+// v8: prices by barcode (EAN) across Georgian stores, read from dazoge.info product page.
+async function dzProduct(bc, cors) {
+  const head = { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=1800' };
+  const out = o => new Response(JSON.stringify(o), { status: 200, headers: head });
+  bc = String(bc).replace(/\D/g, '');
+  if (bc.length < 6 || bc.length > 14) return out({ ok: false, err: 'bad' });
+  const cache = caches.default, key = new Request('https://dz.cache/' + bc);
+  const hit = await cache.match(key);
+  if (hit) { const h = new Headers(hit.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); return new Response(hit.body, { status: 200, headers: h }); }
+  const r = await fetch('https://www.dazoge.info/product/' + bc + '/p', { headers: { 'User-Agent': UA, 'Accept': 'text/html', 'Accept-Language': 'ka,en;q=0.8' }, redirect: 'follow' });
+  if (r.status === 404) return out({ ok: false, err: 'notfound', bc });
+  if (!r.ok) return out({ ok: false, err: 'http' + r.status });
+  const html = await r.text();
+  const dec = t => String(t || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+  const num = t => { const m = String(t || '').replace(',', '.').match(/\d+(?:\.\d+)?/); return m ? +m[0] : null; };
+  let prod = null;
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try { const j = JSON.parse(m[1]); if (j['@type'] === 'Product') prod = j; } catch (e) {}
+  }
+  const unit = (html.match(/<h1[\s\S]*?<\/h1>\s*(?:<[^>]+>\s*)*([0-9.,]+\s*(?:კგ|გრ|ლ|მლ|ც|ცალი)[^<]{0,10})</) || [])[1];
+  const offers = [];
+  for (const m of html.matchAll(/<a class="srow[^"]*" href="([^"]*)"[\s\S]*?<\/a>/g)) {
+    const a = m[0], g = re => { const x = a.match(re); return x ? dec(x[1]) : ''; };
+    const price = num(g(/class="price[^"]*"[^>]*>([^<]*)</));
+    if (price == null) continue;
+    offers.push({ store: g(/class="sname"[^>]*>([^<]*)</), logo: g(/<img class="avatar[^"]*" src="([^"]*)"/), price,
+      old: num(g(/<s class="old"[^>]*>([^<]*)</)), disc: g(/class="disc"[^>]*>([^<]*)</), fresh: g(/class="scell c sfresh"[^>]*>([^<]*)</), url: dec(m[1]) });
+  }
+  if (!offers.length && prod && prod.offers && prod.offers.offers) prod.offers.offers.forEach(o => offers.push({ store: o.seller && o.seller.name, price: +o.price, url: o.url }));
+  offers.sort((a, b) => a.price - b.price);
+  const name = prod ? dec(prod.name) : dec((html.match(/<h1[^>]*>([^<]*)</) || [])[1]);
+  if (!name && !offers.length) return out({ ok: false, err: 'notfound', bc });
+  const res = new Response(JSON.stringify({ ok: true, bc, name, unit: unit ? dec(unit) : '', img: prod && prod.image || '',
+    url: 'https://dazoge.info/product/' + bc + '/p', date: prod && prod.dateModified || '', offers }), { status: 200, headers: head });
+  await cache.put(key, res.clone());
+  return res;
 }
