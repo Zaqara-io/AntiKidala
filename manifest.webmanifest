@@ -1,8 +1,8 @@
 {
-  "name": "AntiKidala",
-  "short_name": "AntiKidala",
-  "id": "./AppTest.html",
-  "start_url": "./AppTest.html",
+  "name": "Kvela",
+  "short_name": "Kvela",
+  "id": "./Kvela.html",
+  "start_url": "./Kvela.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#161923",
