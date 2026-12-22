@@ -3882,6 +3882,22 @@ var qrcode = function() {
     #payGo { margin-top: 14px; }
     #payGo .faint { margin: 8px 2px 0; line-height: 1.4; }
 </style>
+<style>
+    /* ===== 5.3: у гостя комнаты вместо редактора счёт только для просмотра ===== */
+    body.room-guest #billPane > .card, body.room-guest #orderBar { display: none !important; }
+    #guestBill { display: none; }
+    body.room-guest #guestBill { display: block; }
+    #guestBill .card { margin-bottom: 10px; }
+    .gb-sum { font-size: 46px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin: 2px 0 4px; }
+    .gb-l { display: flex; align-items: center; gap: 10px; min-height: 42px; border-top: .5px solid var(--hairline); }
+    .gb-l > b { white-space: nowrap; }
+    .gb-l .grow { min-width: 0; }
+    .gb-l.dim { min-height: 34px; color: var(--muted); font-size: 15px; border-top: 0; }
+    .gb-l.tot { font-size: 18px; font-weight: 800; border-top: .5px solid var(--hairline); margin-top: 4px; padding-top: 6px; }
+    .gb-ls { margin-top: 8px; }
+    .gb-m { display: flex; align-items: center; gap: 10px; min-height: 46px; }
+    .gb-m + .gb-m { border-top: .5px solid var(--hairline); }
+</style>
 </head>
 <body>
   <div class="bg"><i class="tint t-order"></i><i class="tint t-apps"></i><i class="tint t-games"></i></div>
@@ -8290,7 +8306,7 @@ var qrcode = function() {
       ws.onmessage = ev => {
         let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
         if (m.t === 'hello') { rIsHost = !!m.isHost; }
-        else if (m.t === 'state') { rs = m.s; if (rs.closed) { roomEnd(t('room_closed')); return; } renderRoom(); }
+        else if (m.t === 'state') { rs = m.s; if (rs.closed) { roomEnd(t('room_closed')); return; } renderRoom(); roomMirror(); }
         else if (m.t === 'err') { roomEnd(t('room_nf')); }
       };
       ws.onclose = ev => {
@@ -8327,23 +8343,14 @@ var qrcode = function() {
       if (!room) { if (document.activeElement !== $('roomName')) $('roomName').value = meName || ''; return; }
       const items = (rs && rs.items) || [], online = (rs && rs.online) || [], members = (rs && rs.members) || [room.name];
       const host = rs && rs.host;
-      const by = {}; members.forEach(m => by[m] = []); items.forEach(it => (by[it.by] = by[it.by] || []).push(it));
-      const total = items.reduce((a, it) => a + it.price * it.qty, 0);
-      const can = it => rIsHost || it.by === room.name;
-      const groups = Object.keys(by).sort((a, b) => (b === room.name) - (a === room.name)).map(m => {
-        const list = by[m], sum = list.reduce((a, it) => a + it.price * it.qty, 0);
-        return `<div class="rm-group"><div class="rm-gh"><span class="rm-dot ${online.includes(m) ? 'on' : ''}"></span><b>${esc(m)}</b>${m === host ? `<span class="faint"> · ${t('room_host')}</span>` : ''}<span class="grow"></span><b>${list.length ? roomMoney(sum) : ''}</b></div>
-          ${list.map(it => `<div class="rm-it"><div class="grow"><div class="rm-n">${esc(it.name)}</div><div class="faint">${roomMoney(it.price)} × ${it.qty}</div></div>
-            ${can(it) ? `<div class="rm-q"><button data-action="room-qty" data-id="${it.id}" data-d="-1">−</button><span>${it.qty}</span><button data-action="room-qty" data-id="${it.id}" data-d="1">+</button></div>` : `<b>${roomMoney(it.price * it.qty)}</b>`}</div>`).join('')}</div>`;
-      }).join('');
+      const groups = members.map(m => { const on = online.includes(m); return `<div class="rm-group"><div class="rm-gh"><span class="rm-dot ${on ? 'on' : ''}"></span><b>${esc(m)}</b><span class="grow"></span><span class="faint">${m === host ? t('room_host') : on ? t('gb_here') : (rs && rs.seen || []).includes(m) ? t('gb_away') : t('gb_no')}</span></div></div>`; }).join('');
       const st = rconn === 'on' ? '' : `<div class="rm-conn">${t('room_reconn')}</div>`;
       const keepA = document.activeElement && document.activeElement.id;
       const vN = $('rmDish') ? $('rmDish').value : '', vP = $('rmPrice') ? $('rmPrice').value : '';
       on.innerHTML = `<div class="rm-head"><div><div class="faint">${t('room_code_lbl')}</div><div class="rm-code">${room.code}</div></div><button class="btn-lg rm-share" data-action="room-share">${t('room_share')}</button></div>
         ${st}
         <div class="rm-add"><input id="rmDish" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="${t('room_add_ph')}"><input id="rmPrice" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="${t('room_price_ph')}"><button class="btn-primary" data-action="room-add">${t('room_add')}</button></div>
-        ${items.length ? groups : `${groups}<div class="faint center" style="margin:14px 0;">${t('room_empty')}</div>`}
-        <div class="rm-total"><span>${t('room_total')}</span><b>${roomMoney(total)}</b></div>
+        ${groups}
         ${rIsHost ? `<button class="btn-primary btn-block btn-lg" data-action="room-to-bill" ${items.length ? '' : 'disabled'}>${t('room_to_bill')}</button>
           <button class="btn-plain btn-block rm-danger" data-action="room-close">${t('room_close')}</button>`
           : `<button class="btn-plain btn-block rm-danger" data-action="room-leave">${t('room_leave')}</button>`}`;
@@ -8977,7 +8984,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '5.2', APP_DATE = '22.12.2026';
+    const APP_VER = '5.3', APP_DATE = '22.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -9337,19 +9344,12 @@ var qrcode = function() {
 
     /* ===== Комната внутри счёта: вкладка ანგარიში работает с общим заказом ===== */
     const inRoom = () => !!(room && rs);
-    let roomAll = false;
-    { const _pk = actions['pick']; actions['pick'] = el => {
-      if (!inRoom()) return _pk(el);
-      if (el.dataset.v === '') { roomAll = true; selected.clear(); }
-      else { const p = state.people[Number(el.dataset.i)]; if (roomAll) { roomAll = false; selected.clear(); } selected.has(p) ? selected.delete(p) : selected.add(p); if (!selected.size) selected.add(roomMe()); }
-      $('dishConsumers').softHTML = consumerChips(selected, 'pick'); haptic('select');
-    }; }
     const roomMe = () => room ? room.name : '';
     function roomMirror() {
       if (!inRoom()) return;
       if (!room.pre) { room.pre = { people: state.people.slice(), items: JSON.parse(JSON.stringify(state.items)), paidBy: { ...(state.paidBy || {}) } }; roomSave(); }
       state.people = (rs.members || []).slice();
-      state.items = (rs.items || []).map(it => ({ name: it.name, price: it.price, qty: it.qty, consumers: (it.c && it.c.length) ? it.c.slice() : (it.by ? [it.by] : []), rid: it.id, by: it.by }));
+      state.items = (rs.items || []).map(it => ({ name: it.name, price: it.price, qty: it.qty, consumers: (it.c || []).slice(), rid: it.id, by: it.by }));
       Object.keys(state.paidBy || {}).forEach(k => { if (!state.people.includes(k)) delete state.paidBy[k]; });
       persist(); renderOrder(); renderSummary(); roomBanner();
     }
@@ -9364,7 +9364,7 @@ var qrcode = function() {
       bn.innerHTML = `<span class="rb-dot ${rconn === 'on' ? 'on' : ''}"></span><span class="rb-t"><b>${esc(t('room_live', { x: room.code }))}</b><span class="faint">${rconn === 'on' ? esc(t('room_online', { n: online.length })) : esc(t('room_reconn'))}</span></span><span class="rb-avs">${avs}</span><span class="chev">›</span>`;
     }
     const roomOk = () => { if (rws && rws.readyState === 1) return true; toast(t('room_offline')); haptic('warning'); return false; };
-    const roomOwn = it => rIsHost || (it && it.by === roomMe());
+    const roomOwn = () => rIsHost;
     // блюдо
     const _addDish = addDish;
     addDish = function () {
@@ -9372,9 +9372,9 @@ var qrcode = function() {
       const nameEl = $('dishName'), priceEl = $('dishPrice'), name = nameEl.value.trim();
       if (!name) { toast(t('need_name')); haptic('warning'); nameEl.focus(); return; }
       if (!roomOk()) return;
-      const c = roomAll ? state.people.slice() : [...selected].filter(p => state.people.includes(p));
-      roomSend({ t: 'add', name, price: Math.max(0, num(priceEl.value)), qty: clampQty($('dishQty').value), c: c.length ? c : [roomMe()] });
-      nameEl.value = ''; priceEl.value = ''; dishQty = 1; $('dishQty').value = 1; selected.clear(); roomAll = false; renderOrder(); haptic('success'); nameEl.focus();
+      const c = [...selected].filter(p => state.people.includes(p));
+      roomSend({ t: 'add', name, price: Math.max(0, num(priceEl.value)), qty: clampQty($('dishQty').value), c });
+      nameEl.value = ''; priceEl.value = ''; dishQty = 1; $('dishQty').value = 1; selected.clear(); renderOrder(); haptic('success'); nameEl.focus();
     };
     actions['add-dish'] = () => addDish();
     const _delItem = deleteItem;
@@ -9390,7 +9390,7 @@ var qrcode = function() {
       if (!inRoom() || !it) return _se();
       if (!roomOwn(it)) { toast(t('room_not_yours')); haptic('warning'); return; }
       if (!roomOk()) return;
-      roomSend({ t: 'edit', id: it.rid, name: $('editName').value.trim() || it.name, price: Math.max(0, num($('editPrice').value)), qty: clampQty($('editQty').value), c: editSet.size ? [...editSet] : [it.by] });
+      roomSend({ t: 'edit', id: it.rid, name: $('editName').value.trim() || it.name, price: Math.max(0, num($('editPrice').value)), qty: clampQty($('editQty').value), c: [...editSet] });
       closeSheet('editSheet'); haptic('success');
     }; }
     // люди
@@ -9405,7 +9405,6 @@ var qrcode = function() {
     { const _nd = actions['new-dinner']; actions['new-dinner'] = el => { if (inRoom()) { toast(t('room_close_first')); haptic('warning'); return; } _nd(el); }; }
     // в комнате «мой заказ» по умолчанию — на меня
     { const _ro = renderOrder; renderOrder = function () {
-      if (inRoom() && !roomAll && !selected.size && room.name) selected.add(room.name);
       _ro();
       if (inRoom()) { $('friendSugg').softHTML = ''; $('friendSugg').classList.add('hidden'); $('personInput').closest('.row').classList.toggle('hidden', !rIsHost); }
       else { const r = $('personInput').closest('.row'); if (r) r.classList.remove('hidden'); }
@@ -9423,7 +9422,6 @@ var qrcode = function() {
       if (tb) tb.outerHTML = go; else { const d = on.querySelector('.rm-danger'); if (d) d.insertAdjacentHTML('beforebegin', go); }
     }; }
     // после каждого состояния комнаты — обновляем счёт
-    { const _rc2 = roomConnect; roomConnect = function () { _rc2(); const ws = rws; if (!ws) return; ws.addEventListener('message', ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m.t === 'state' && room && !m.s.closed) roomMirror(); }); }; }
     // выход: гость получает свой прежний счёт, у хозяина заказ остаётся обычным счётом
     { const _re = roomEnd; roomEnd = function (msg) {
       const r = room, host = rIsHost;
@@ -9595,20 +9593,21 @@ var qrcode = function() {
       if (!roomOwn(it)) { toast(t('room_not_yours')); haptic('warning'); return; }
       if (!roomOk()) return;
       roomSend({ t: 'del', id: it.rid });
-      roomSend({ t: 'add', name: $('editName').value.trim() || it.name, price: Math.max(0, num($('editPrice').value)), qty: clampQty($('editQty').value), c: editSet.size ? [...editSet] : [it.by], by: it.by });
+      roomSend({ t: 'add', name: $('editName').value.trim() || it.name, price: Math.max(0, num($('editPrice').value)), qty: clampQty($('editQty').value), c: [...editSet], by: it.by });
       closeSheet('editSheet'); haptic('success');
     }; }
 
     // 5. Сервис и чаевые общие для всей комнаты
     let roomOptsSeen = '';
-    const roomOptsNow = () => JSON.stringify({ svc: Number(state.servicePct) || 0, tip: Number(state.extraTipGel) || 0 });
+    const roomOptsNow = () => ({ svc: Number(state.servicePct) || 0, tip: Number(state.extraTipGel) || 0, place: (state.restaurant || '').trim().slice(0, 60), payer: state.people.includes(state.payer) ? state.payer : '' });
     { const _rm = roomMirror; roomMirror = function () {
-      if (inRoom() && rs.opts) { const o = rs.opts, k = JSON.stringify({ svc: Number(o.svc) || 0, tip: Number(o.tip) || 0 }); if (k !== roomOptsSeen) { roomOptsSeen = k; state.servicePct = Number(o.svc) || 0; state.extraTipGel = Number(o.tip) || 0; } }
+      const o = inRoom() && rs.opts;
+      if (o && !rIsHost) { state.servicePct = Number(o.svc) || 0; state.extraTipGel = Number(o.tip) || 0; state.restaurant = o.place || ''; state.payer = o.payer || ''; }
       _rm();
     }; }
     { const _rs = renderSummary; renderSummary = function () {
       _rs();
-      if (inRoom() && rws && rws.readyState === 1) { const k = roomOptsNow(); if (k !== roomOptsSeen) { roomOptsSeen = k; const o = JSON.parse(k); roomSend({ t: 'opts', svc: o.svc, tip: o.tip }); } }
+      if (inRoom() && rIsHost && rws && rws.readyState === 1) { const o = roomOptsNow(), k = rs.code + JSON.stringify(o); if (k !== roomOptsSeen) { roomOptsSeen = k; roomSend({ t: 'opts', ...o }); } }
     }; }
 
     // 3–4. Тянуть окно вверх можно только там, где внизу есть что показать
@@ -10352,7 +10351,7 @@ var qrcode = function() {
           const o = payload(); if (!o.rows.some(r => r.t > 0.004 && !same(r.p, o.payer))) { toast(T('empty')); return; }
           const r = await api('new', o); if (!r.ok) { toast(T(r.e === 'old' ? 'e_old' : 'e_net')); haptic('error'); return; }
           state.payer = o.payer; state.payId = r.v.id; const p = add(r.v.id, room.name, r.key); p.v = r.v; p.sg = sig(o); localIn(p);
-          roomSend({ t: 'pay', id: p.id }); persist(); save(); render(); renderSummary(); sync(p); toast(T('started')); haptic('success');
+          roomSend({ t: 'pay', id: p.id }); if (!state.dinnerId) actions['save-dinner'](); persist(); save(); render(); renderSummary(); sync(p); toast(T('started')); haptic('success');
         }),
         'pay-stop': () => ask(T('stop_q'), async () => { const p = cur(); if (!p || !p.key) return; const r = await api(p.id, { name: p.name, key: p.key, ops: [{ t: 'cancel' }] }); if (!r.ok && r.e !== 'nf') { toast(T('e_net')); return; } roomSend({ t: 'pay', id: '' }); drop(p); }),
         'pay-sent': el => { const p = find(el.dataset.id); if (p) { mark(p, p.name, 1); haptic('success'); } },
@@ -10408,13 +10407,13 @@ var qrcode = function() {
       { const _rm = roomMirror; roomMirror = function () {
         if (inRoom()) {
           const id = rs.pay || ''; if (!room.pre) room.pre = { people: state.people.slice(), items: JSON.parse(JSON.stringify(state.items)), paidBy: { ...(state.paidBy || {}) } };
-          if (!('payer' in room.pre)) { room.pre.payer = state.payer || ''; room.pre.payId = state.payId || ''; room.pre.dinnerId = state.dinnerId; roomSave(); if (!rIsHost) { state.dinnerId = null; } }
+          if (!('payer' in room.pre)) { room.pre.payer = state.payer || ''; room.pre.payId = state.payId || ''; room.pre.dinnerId = state.dinnerId; Object.assign(room.pre, { svc: state.servicePct, tip: state.extraTipGel, place: state.restaurant }); roomSave(); if (!rIsHost) { state.dinnerId = null; } }
           if ((state.payId || '') !== id && (id || !(cur() && cur().key))) { state.payId = id; if (id) { state.paidBy = {}; } }
           if (id) { const p = add(id, room.name); if (!p.v) sync(p); }
         }
         _rm(); if (inRoom()) render();
       }; }
-      { const _re = roomEnd; roomEnd = function () { const r = room, host = rIsHost; _re.apply(this, arguments); if (r && r.pre && !host && 'payer' in r.pre) { state.payer = r.pre.payer; state.payId = r.pre.payId; state.dinnerId = r.pre.dinnerId || null; persist(); renderAll(); } render(); }; }
+      { const _re = roomEnd; roomEnd = function () { const r = room, host = rIsHost; _re.apply(this, arguments); if (r && r.pre && !host && 'payer' in r.pre) { state.payer = r.pre.payer; state.payId = r.pre.payId; state.dinnerId = r.pre.dinnerId || null; if ('svc' in r.pre) { state.servicePct = r.pre.svc; state.extraTipGel = r.pre.tip; state.restaurant = r.pre.place; } persist(); renderAll(); } render(); }; }
       { const _rc = roomConnect; roomConnect = function () { _rc.apply(this, arguments); const ws = rws; if (ws) ws.addEventListener('open', () => { sub ? subSend() : subGet(); }); }; }
       { const _nd = actions['new-dinner']; actions['new-dinner'] = el => { _nd(el); if (!state.dinnerId && !state.items.length && state.payId) { state.payId = ''; persist(); render(); renderSummary(); } }; }
       { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); render(); }; }
@@ -10428,6 +10427,79 @@ var qrcode = function() {
       if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.akOpen) from(e.data.akOpen); });
       from(window.__kvStart || ''); render();
       window.akPay = { sync: () => Promise.all(pays.map(sync)) };
+    }
+
+    /* ===== 5.3: счёт ведёт только создатель комнаты, гости смотрят вживую ===== */
+    {
+      const L = {
+        ru: { room_desc: 'Счёт записываешь ты. Друзья заходят по коду и сразу видят на своих телефонах блюда, итог и кто сколько должен.', room_share_text: 'Наш счёт в Kvela, комната {x}. Заходи, увидишь свою сумму', room_host: 'ведёт счёт', gb_mine: 'Твоя сумма', gb_what: 'Что в твоей сумме', gb_wait: 'Пока пусто. {n} записывает счёт, твоя сумма появится здесь сама', gb_live: '{n} ведёт счёт, всё обновляется само', gb_who: 'Кто сколько', gb_bill: 'Весь счёт', gb_split: 'на {n}', gb_here: 'в комнате', gb_away: 'не в сети', gb_no: 'без телефона', gb_busy: '{n} сейчас в комнате', gb_whoami: 'Кто ты за столом?', gb_notlisted: 'Меня тут нет, я {n}', gb_new_q: 'Закрыть комнату и начать новый счёт?' },
+        ka: { room_desc: 'ანგარიშს შენ წერ. მეგობრები კოდით შემოდიან და თავის ტელეფონზე მაშინვე ხედავენ კერძებს, ჯამს და ვინ რამდენს იხდის.', room_share_text: 'ჩვენი ანგარიში Kvela-ში, ოთახი {x}. შემოდი და ნახავ შენს თანხას', room_host: 'წერს ანგარიშს', gb_mine: 'შენი თანხა', gb_what: 'რა შედის შენს თანხაში', gb_wait: 'ჯერ ცარიელია. ანგარიშს წერს {n}, შენი თანხა აქ თვითონ გამოჩნდება', gb_live: 'ანგარიშს წერს {n}, ყველაფერი თვითონ ახლდება', gb_who: 'ვინ რამდენს', gb_bill: 'მთლიანი ანგარიში', gb_split: '÷ {n}', gb_here: 'ოთახშია', gb_away: 'ხაზზე არ არის', gb_no: 'ტელეფონის გარეშე', gb_busy: '{n} ახლა ოთახშია', gb_whoami: 'ვინ ხარ სუფრასთან?', gb_notlisted: 'აქ არ ვარ, მე ვარ {n}', gb_new_q: 'დავხურო ოთახი და დავიწყო ახალი ანგარიში?' },
+        en: { room_desc: 'You keep the bill. Friends join with the code and instantly see the dishes, the total and who owes what on their phones.', room_share_text: 'Our bill in Kvela, room {x}. Join to see your share', room_host: 'keeps the bill', gb_mine: 'Your share', gb_what: 'What is in your share', gb_wait: 'Nothing yet. {n} is writing the bill, your share will show up here', gb_live: '{n} keeps the bill, it updates by itself', gb_who: 'Who owes what', gb_bill: 'Full bill', gb_split: 'split by {n}', gb_here: 'in the room', gb_away: 'offline', gb_no: 'no phone', gb_busy: '{n} is in the room now', gb_whoami: 'Who are you at the table?', gb_notlisted: 'Not listed, I am {n}', gb_new_q: 'Close the room and start a new bill?' },
+        de: { room_desc: 'Du führst die Rechnung. Freunde kommen per Code dazu und sehen sofort Gerichte, Summe und wer wie viel zahlt.', room_share_text: 'Unsere Rechnung in Kvela, Raum {x}. Komm dazu und sieh deinen Betrag', room_host: 'führt die Rechnung', gb_mine: 'Dein Betrag', gb_what: 'Was in deinem Betrag steckt', gb_wait: 'Noch leer. {n} schreibt die Rechnung, dein Betrag erscheint hier', gb_live: '{n} führt die Rechnung, alles aktualisiert sich selbst', gb_who: 'Wer wie viel', gb_bill: 'Ganze Rechnung', gb_split: 'geteilt durch {n}', gb_here: 'im Raum', gb_away: 'offline', gb_no: 'ohne Telefon', gb_busy: '{n} ist gerade im Raum', gb_whoami: 'Wer bist du am Tisch?', gb_notlisted: 'Nicht dabei, ich bin {n}', gb_new_q: 'Raum schließen und neue Rechnung beginnen?' },
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.assign(I18N[k], L[k]); });
+      const guest = () => !!room && !room.key;
+      const face = (n, z) => { const p = pPhotoOf(n); return p ? `<img class="py-av" src="${esc(p)}" alt="" style="width:${z}px;height:${z}px;">` : avatar(n, z); };
+      const nb = s => esc(s).replace(/ /g, '&nbsp;');
+      function draw() {
+        let g = $('guestBill'); if (!g) { g = document.createElement('div'); g.id = 'guestBill'; $('payBox').after(g); }
+        if (!guest()) { if (g.firstChild) g.innerHTML = ''; return; }
+        if (!rs) return;
+        const c = computeShares(), me = room.name, mine = c.rows.find(r => r.person === me), host = rs.host || '', paying = !!(state.payId && $('payBox').querySelector('.card'));
+        const row = (a, b, sub, cls) => `<div class="gb-l ${cls || ''}"><span class="grow"><span class="ellipsis" style="display:block;">${a}</span>${sub ? `<span class="faint ellipsis" style="display:block;">${sub}</span>` : ''}</span><b>${b}</b></div>`;
+        const my = state.items.map(it => { const cons = consumersOf(it); if (!cons.includes(me)) return ''; const q = Number(it.qty) || 1, sum = (Number(it.price) || 0) * q; return row(`${esc(it.name)}${q > 1 ? ` <span class="faint">×${q}</span>` : ''}`, money(sum / cons.length), cons.length > 1 ? `${nb(money(sum))} · ${t('gb_split', { n: cons.length })}` : ''); }).join('');
+        const extra = mine ? (mine.srv ? row(`${t('service')} ${Number(state.servicePct) || 0}%`, money(mine.srv), '', 'dim') : '') + (mine.tip ? row(t('tip'), money(mine.tip), '', 'dim') : '') : '';
+        const has = state.items.length > 0;
+        let h = paying ? `<div class="card"><div class="section-title" style="margin-bottom:0;"><h3>${t('gb_what')}</h3></div><div class="gb-ls">${my}${extra}</div></div>`
+          : `<div class="card"><div class="py-h">${face(me, 42)}<div class="grow" style="min-width:0;"><div class="py-n">${t('gb_mine')}</div><div class="faint">${esc(has ? t('gb_live', { n: host }) : t('gb_wait', { n: host }))}</div></div></div>${has ? `<div class="gb-sum">${money(mine ? mine.total : 0)}</div><div class="gb-ls">${my}${extra}</div>` : ''}</div>`;
+        if (has) {
+          h += `<div class="card"><div class="section-title" style="margin-bottom:4px;"><h3>${t('gb_who')}</h3></div>${c.rows.map(r => `<div class="gb-m">${face(r.person, 32)}<span class="grow ellipsis" style="font-weight:600;">${esc(r.person)}</span>${r.payer ? `<span class="pill ok">💳 ${t('payer_tag')}</span>` : r.paid ? '<span class="py-ok">✓</span>' : ''}<b style="white-space:nowrap;">${money(r.total)}</b></div>`).join('')}</div>`;
+          h += `<div class="card"><div class="section-title" style="margin-bottom:0;"><h3 class="ellipsis">${esc((state.restaurant || '').trim() || t('gb_bill'))}</h3></div><div class="gb-ls">${state.items.map(it => { const q = Number(it.qty) || 1, v = (it.consumers || []).filter(p => state.people.includes(p)); return row(`${esc(it.name)} <span class="faint">×${q}</span>`, money((Number(it.price) || 0) * q), `${q > 1 ? nb(money(Number(it.price) || 0)) + ' · ' : ''}${v.length ? v.map(esc).join(', ') : t('everyone')}`); }).join('')}
+            ${c.serviceTotal ? row(`${t('service')} ${Number(state.servicePct) || 0}%`, money(c.serviceTotal), '', 'dim') : ''}${c.tipTotal ? row(t('tip'), money(c.tipTotal), '', 'dim') : ''}${row(t('bill_total'), money(c.billTotal), '', 'tot')}</div></div>`;
+        }
+        g.softHTML = h;
+      }
+      { const _ro = renderOrder; renderOrder = function () { _ro.apply(this, arguments); draw(); }; }
+      { const _rs = renderSummary; renderSummary = function () { _rs.apply(this, arguments); draw();
+        // у хозяина сначала «кто заплатил», потом суммы и кнопка сбора
+        const pay = $('payerChips').closest('.card'), sh = $('sharesList').closest('.card'); if (inRoom() && rIsHost && sh.nextElementSibling === pay) sh.before(pay);
+      }; }
+      { const _rg = roomGuestUi; roomGuestUi = function () { _rg(); draw(); }; }
+
+      /* --- комната хозяина: то, что уже записано в счёте, переезжает в неё --- */
+      let seed = null, joined = false;
+      { const _c = actions['room-create']; actions['room-create'] = async el => { seed = { people: state.people.slice(), items: JSON.parse(JSON.stringify(state.items)) }; await _c(el); if (!room) { seed = null; return; } if (!state.payer) { state.payer = room.name; persist(); } }; }
+      { const _j = actions['room-join']; actions['room-join'] = async el => {
+        const go = async () => { await _j(el); joined = guest(); };
+        // хозяин мог уже вписать гостя за стол: пусть выберет себя, а не появится вторым человеком
+        const code = ($('roomCode').value || '').replace(/\D/g, ''), me = roomMyName(); if (!me || code.length !== 4) return go();
+        el.disabled = true; let d = null; try { const r = await fetch(ROOM_API + '/room/' + code); if (r.ok) d = await r.json(); } catch (e) {} el.disabled = false;
+        const free = d ? (d.members || []).filter(n => !(d.seen || []).includes(n)) : [], same = free.find(n => n.toLowerCase() === me.toLowerCase());
+        if (same) { $('roomName').value = same; return go(); }
+        if (!free.length || (d.members || []).includes(me)) return go();
+        akMenu(el, t('gb_whoami'), free.slice(0, 9).map(n => ({ v: n, label: n })).concat({ v: '', label: t('gb_notlisted', { n: me }) }), n => { if (n) $('roomName').value = n; go(); });
+      }; }
+      { const _rm = roomMirror; roomMirror = function () {
+        if (inRoom() && rIsHost && seed) {
+          const s = seed; seed = null;
+          if (!rs.items.length) { s.people.filter(p => p !== room.name).forEach(name => roomSend({ t: 'member', name })); s.items.forEach(it => roomSend({ t: 'add', name: it.name, price: Number(it.price) || 0, qty: Number(it.qty) || 1, c: (it.consumers || []).slice() })); if (s.items.length || s.people.length) return; }
+        }
+        _rm();
+        if (joined && inRoom()) { joined = false; actions['room-go-bill'](); }
+      }; }
+      actions['rm-person'] = (_rp => el => {
+        if (!inRoom()) return _rp(el);
+        if (!rIsHost) return; const n = state.people[Number(el.dataset.i)]; if (!n || n === room.name) return;
+        if ((rs.online || []).includes(n)) { toast(t('gb_busy', { n })); haptic('warning'); return; }
+        if (roomOk()) { roomSend({ t: 'unmember', name: n }); haptic('light'); }
+      })(actions['rm-person']);
+      { const _nd = actions['new-dinner']; actions['new-dinner'] = el => {
+        if (!inRoom() || !rIsHost) return _nd(el);
+        popCard(`<div class="qr-t">${esc(t('gb_new_q'))}</div><div class="py-btns" style="width:100%;"><button class="py-soft" data-pop-close>${t('py_no')}</button><button class="btn-primary" id="gbYes" data-pop-close>${t('py_yes')}</button></div>`);
+        $('gbYes').onclick = () => { roomSend({ t: 'close' }); setTimeout(() => { roomEnd(''); _nd(el); }, 300); };
+      }; }
+      $('restaurantInput').addEventListener('input', () => { if (inRoom() && rIsHost) { clearTimeout(draw.t); draw.t = setTimeout(renderSummary, 700); } });
+      roomGuestUi();
     }
 
     /* ===== Вкладки листаются зажатым пальцем: капля идёт за пальцем по видеокарте, раздел открывается, когда палец задержался на нём или отпущен ===== */
