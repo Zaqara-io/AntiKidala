@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <script>/* Kvela 3.9: перенос данных со старого имени приложения (один раз) */
+window.__kvStart=location.search+location.hash;
 (function(){var O='anti'+'kidala',N='kvela';
 try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(O)===0)ks.push(k)}
 ks.forEach(function(k){var nk=N+k.slice(O.length),v=localStorage.getItem(k);
@@ -964,6 +965,25 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     .fx-row .am small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
     .fx-row.base { background: var(--accent-soft); border-radius: var(--r-sm); }
     .fx-row.base + .fx-row { border-top-color: transparent; }
+    /* Сигналы о цене */
+    .sig-bell { position: relative; margin-left: auto; }
+    .fx-top .sig-bell + .icon-btn { margin-left: -4px; }
+    .sig-bell.on { color: var(--accent); }
+    .sig-bell.on svg path:first-child { fill: currentColor; fill-opacity: .22; }
+    #sigNew { display: grid; gap: 12px; }
+    #sigNew .hidden { display: none; }
+    .sig-top { display: flex; align-items: center; gap: 12px; }
+    .sig-now { flex: 1; min-width: 0; text-align: right; font-size: 13px; color: var(--muted); }
+    .sig-now b { display: block; font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    #sigStep { display: flex; }
+    #sigStep button { width: 64px; height: 54px; }
+    #sigStep input { flex: 1; min-width: 0; height: 54px; font-size: 24px; font-weight: 800; }
+    .sig-hint { text-align: center; font-size: 14px; line-height: 1.4; color: var(--muted); }
+    .sig-hint.warn { color: var(--text); background: var(--fill); border-radius: var(--r-sm); padding: 10px 12px; }
+    #sigAdd:disabled { opacity: .45; }
+    .sig-row .nm b, .sig-row .nm span { white-space: normal; }
+    .sig-row .nm span.ok { color: var(--ok); }
+    .sig-row .close-btn { flex: none; }
     .fx-av { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #fff; flex: none; }
     /* Логотипы обменников и заправок: картинка декодируется, только когда строка на экране */
     .fx-av.logo, .lg-i { background: #fff center / cover no-repeat; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14); }
@@ -3814,6 +3834,53 @@ var qrcode = function() {
     .player .mate { position: relative; margin: 0 auto 2px; padding: 4px 11px; border-radius: 999px; background: var(--fill); color: var(--muted); font-size: 12px; font-weight: 700; }
     .player input.mate-in { padding-top: 0; }
     #billiardSheet.bh-open .grab-hint { display: flex; visibility: hidden; }
+
+    /* ===== Итоги года: карточки для чата ===== */
+    .wr-banner { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 12px; border-radius: var(--r-md); color: #fff; background: linear-gradient(120deg, #2b2a5e, #5e3b9e 60%, #b0446f); }
+    .wr-banner b { display: block; font-size: 17px; }
+    .wr-banner small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.78); }
+    .wr-banner .chev { color: rgba(255,255,255,.7); }
+    #wrapSheet .sheet-body { padding-left: 0; padding-right: 0; overflow-x: hidden; }
+    .wr-track { --cw: min(calc(100vw - 76px), calc((100dvh - var(--safe-t, 0px) - 290px) * .75), 460px); display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 2px calc(50% - var(--cw) / 2); scrollbar-width: none; overscroll-behavior-x: contain; }
+    .wr-track::-webkit-scrollbar { display: none; }
+    .wr-card { flex: none; width: var(--cw); aspect-ratio: 3 / 4; border-radius: 26px; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; }
+    .wr-card img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .25s ease; -webkit-touch-callout: default; }
+    .wr-card img.in { opacity: 1; }
+    .wr-dots { display: flex; justify-content: center; gap: 7px; margin: 14px 0; }
+    .wr-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--text); opacity: .22; transition: opacity .2s ease; }
+    .wr-dots i.on { opacity: .9; }
+    .wr-btns { padding: 0 20px; }
+    .wr-btns [disabled] { opacity: .45; }
+  </style>
+<style>
+    /* ===== Сбор денег в «Счёте» ===== */
+    .py-h { display: flex; align-items: center; gap: 12px; }
+    .py-h .py-sum { font-size: 23px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+    .py-av { width: 42px; height: 42px; border-radius: 50%; flex: none; object-fit: cover; display: block; }
+    .py-n { font-weight: 700; font-size: 17px; }
+    .py-btns { display: flex; gap: 8px; margin-top: 12px; }
+    .py-btns > button { flex: 1; min-width: 0; padding: 13px 8px; border-radius: 14px; font-size: 16px; font-weight: 700; }
+    .py-soft { background: var(--accent-soft); color: var(--accent); }
+    .py-tel { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding: 11px 14px; border-radius: 13px; background: var(--fill); font-weight: 600; font-size: 15px; }
+    .py-tel small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+    .py-tel span:first-child { text-align: left; }
+    .py-tel span:last-child { color: var(--accent); }
+    .py-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; background: transparent; border-radius: 0; text-align: left; font-weight: 500; }
+    .py-row + .py-row { border-top: .5px solid var(--hairline); }
+    .py-row > b { white-space: nowrap; }
+    .py-bell { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 13px 14px; border-radius: 18px; background: var(--accent-soft); font-size: 14px; line-height: 1.35; }
+    .py-bell button { flex: none; background: var(--accent); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; }
+    #payBox:empty { display: none; }
+    #payBox .card { margin-bottom: 10px; }
+    .py-x { width: 34px; height: 34px; padding: 0; margin: -4px -6px 0 0; flex: none; border-radius: 50%; background: transparent; color: var(--muted); font-size: 17px; }
+    .py-ok { color: var(--ok); font-weight: 700; }
+    .py-row { display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: .5px solid var(--hairline); }
+    .py-row > b { white-space: nowrap; }
+    .py-row .py-soft { padding: 8px 11px; border-radius: 11px; font-size: 14px; font-weight: 700; flex: none; }
+    .py-rows { margin-top: 10px; }
+    #modeSeg button.py-dot::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: var(--danger); vertical-align: 3px; }
+    #payGo { margin-top: 14px; }
+    #payGo .faint { margin: 8px 2px 0; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -3893,6 +3960,7 @@ var qrcode = function() {
           <div class="fx-top">
             <label class="fx-cur" id="fxRateCurBtn"></label>
             <div class="fx-status" id="fxStatus"></div>
+            <button class="icon-btn sig-bell" data-action="sig-open" data-v="fx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg></button>
             <button class="icon-btn fx-refresh" id="fxRefresh" data-action="fx-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
           </div>
           <div id="fxHero"></div>
@@ -3946,6 +4014,7 @@ var qrcode = function() {
           <div class="fx-top" style="margin-bottom:12px;">
             <h3 style="margin:0; font-size:17px; font-weight:700;" data-i18n="fu_title"></h3>
             <div class="fx-status" id="fuStatus" style="justify-content:flex-end;"></div>
+            <button class="icon-btn sig-bell" data-action="sig-open" data-v="fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg></button>
             <button class="icon-btn fx-refresh" id="fuRefresh" data-action="fu-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
           </div>
           <div class="fu-chips" id="fuTypes"></div>
@@ -4238,6 +4307,27 @@ var qrcode = function() {
     </div>
   </div>
   <!-- Шторка: Комната -->
+  <!-- Сигналы о цене -->
+  <div class="sheet" id="sigSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 data-i18n="sg_title"></h2><button class="close-btn" data-action="close-sheet">✕</button></div></div>
+      <div class="sheet-body">
+        <div class="card" id="sigNew">
+          <div class="seg" id="sigKind"><div class="seg-thumb"></div><button data-action="sig-kind" data-v="fx" data-i18n="fx_seg_fx"></button><button data-action="sig-kind" data-v="fuel" data-i18n="sg_fuel"></button></div>
+          <div class="sig-top"><label class="fx-cur" id="sigPick"></label><div class="sig-now" id="sigNow"></div></div>
+          <div class="seg" id="sigSide"><div class="seg-thumb"></div><button data-action="sig-side" data-v="sell" data-i18n="sg_sell"></button><button data-action="sig-side" data-v="buy" data-i18n="sg_buy"></button><button data-action="sig-side" data-v="nbg" data-i18n="fx_mode_nbg"></button></div>
+          <div class="seg" id="sigMode"><div class="seg-thumb"></div><button data-action="sig-mode" data-v="drop" data-i18n="sg_drop"></button><button data-action="sig-mode" data-v="to" data-i18n="sg_to"></button></div>
+          <label class="fu-self" id="sigSelfRow"><span class="t" data-i18n="fu_self"></span><span class="switch"><input type="checkbox" id="sigSelf" /><span></span></span></label>
+          <div class="stepper" id="sigStep"><button data-action="sig-step" data-d="-1" aria-label="-">−</button><input id="sigVal" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" /><button data-action="sig-step" data-d="1" aria-label="+">+</button></div>
+          <div class="sig-hint" id="sigHint"></div>
+          <button class="btn-primary btn-block" id="sigAdd" data-action="sig-add" data-i18n="sg_add"></button>
+        </div>
+        <div class="card hidden" id="sigListCard"><div id="sigList"></div></div>
+        <div class="faint" style="text-align:center;" data-i18n="sg_when"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="sheet" id="roomSheet">
     <div class="sheet-panel">
       <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 data-i18n="room_title"></h2><button class="close-btn" data-action="close-sheet">✕</button></div></div>
@@ -4397,6 +4487,21 @@ var qrcode = function() {
       <div class="sheet-body">
         <div class="chips" id="yearChips" style="margin-bottom:12px;"></div>
         <div id="analyticsContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Шторка: Итоги года -->
+  <div class="sheet" id="wrapSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="wrTitle"></h2><button class="close-btn" data-action="close-sheet">✕</button></div></div>
+      <div class="sheet-body">
+        <div class="wr-track" id="wrTrack"></div>
+        <div class="wr-dots" id="wrDots"></div>
+        <div class="wr-btns">
+          <button class="btn-primary btn-block btn-lg" data-action="wr-share" data-i18n="wr_share"></button>
+          <button class="btn-plain btn-block" style="margin-top:4px;" id="wrAll" data-action="wr-share-all"></button>
+        </div>
       </div>
     </div>
   </div>
@@ -6751,8 +6856,8 @@ var qrcode = function() {
       if (fxBusy) { dot = ''; text = t('fx_loading'); }
       else if (!hasNbg() && !hasAgg()) { dot = 'off'; text = t('fx_no_data'); }
       else if (!fxOnline && fx.tried) { dot = 'warn'; text = t('fx_offline', { t: fxTime(Math.max(fx.aggAt, fx.nbgAt)) }); }
-      else if (!hasAgg()) { dot = 'warn'; text = t('fx_updated', { t: fxTime(fx.nbgAt) }) + ' · ' + t('fx_mode_nbg'); }
-      else { text = t('fx_updated', { t: fxTime(fx.aggAt) }); }
+      else if (!hasAgg()) { dot = 'warn'; text = fxTime(fx.nbgAt) + ' · ' + t('fx_mode_nbg'); }
+      else { text = fxTime(fx.aggAt); }
       el.innerHTML = `<span class="fx-dot ${dot}"></span><span class="ellipsis">${esc(text)}</span>`;
     }
 
@@ -8306,7 +8411,7 @@ var qrcode = function() {
     (() => {
       const m = location.search.match(/[?&]room=(\d{4})/);
       if (m && !room) { $('roomCode').value = m[1]; setTimeout(() => { renderRoom(); openSheet('roomSheet'); }, 600); }
-      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
       renderRoom(); if (room) roomConnect();
     })();
     /* ---------- Резервная копия: всё в один файл и обратно ---------- */
@@ -8872,7 +8977,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '4.8', APP_DATE = '22.12.2026';
+    const APP_VER = '5.2', APP_DATE = '22.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -8911,7 +9016,7 @@ var qrcode = function() {
         if (!supported() || Notification.permission !== 'granted') return Promise.resolve({ ok: false, err: 'perm' });
         return getSub().then(s => post(watches.length ? '/push/save' : '/push/del', { id: pid(), lang: state.lang, sub: s.toJSON(), watches }));
       };
-      window.akPush = { status, enable, sync, prep: prepSync, test: () => post('/push/test', { id: pid() }) };
+      window.akPush = { status, enable, sync, id: pid, sub: getSub, post, prep: prepSync, test: () => post('/push/test', { id: pid() }) };
       if (supported() && Notification.permission === 'granted') prepSync();
       // нажали на уведомление: открыть «Акции» на этом товаре
       window.salesOpenBc = bc => {
@@ -8923,6 +9028,169 @@ var qrcode = function() {
       const fromUrl = u => { const m = String(u || '').match(/#sale=([A-Za-z0-9_]{3,40})/); if (m) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} setTimeout(() => window.salesOpenBc(m[1]), 400); } };
       if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.akOpen) fromUrl(e.data.akOpen); });
       fromUrl(location.hash);
+    }
+    // Сигналы о цене: курс валют и топливо. Проверяет Worker (/push/sig/save, раз в 15 минут), здесь только список и форма.
+    {
+      const L = {
+        ru: { title: 'Сигналы о цене', fuel: 'Топливо', sell: 'Сдать', buy: 'Купить', drop: 'Подешевеет', to: 'Своя цена', add: 'Сообщить мне', now: 'Сейчас', nodata: 'Нет данных',
+          up: 'Уведомлю, когда поднимется до {v}', down: 'Уведомлю, когда опустится до {v}', dropHint: 'Уведомлю, как только самая низкая цена станет меньше', same: 'Это цена прямо сейчас, выбери другую',
+          when: 'Цены проверяются каждые 15 минут, с 8:00 до 23:00', from: 'от {v}', till: 'до {v}', cheaper: 'когда подешевеет', fired: 'Сработал {d}: {v}', saved: 'Готово, сообщу 🔔', deleted: 'Сигнал удалён',
+          home: 'Уведомления приходят только в приложении с иконки на экране «Домой».', denied: 'Уведомления выключены. Включи: Настройки → Уведомления → Kvela.', unsup: 'Это устройство не поддерживает уведомления.',
+          noperm: 'Без разрешения на уведомления сигнал не сработает', net: 'Нет связи с сервером, попробуй ещё раз', old: 'Сервер ещё не обновлён, сигналы заработают после обновления', dup: 'Такой сигнал уже есть' },
+        ka: { title: 'ფასის სიგნალები', fuel: 'საწვავი', sell: 'ჩაბარება', buy: 'ყიდვა', drop: 'გაიაფდება', to: 'ჩემი ფასი', add: 'შემატყობინე', now: 'ახლა', nodata: 'მონაცემები არ არის',
+          up: 'შეგატყობინებ, როცა {v}-მდე აიწევს', down: 'შეგატყობინებ, როცა {v}-მდე დაიწევს', dropHint: 'შეგატყობინებ, როგორც კი ყველაზე დაბალი ფასი დაიკლებს', same: 'ეს ახლანდელი ფასია, აირჩიე სხვა',
+          when: 'ფასები მოწმდება ყოველ 15 წუთში, 8:00-დან 23:00-მდე', from: 'მინიმუმ {v}', till: 'მაქსიმუმ {v}', cheaper: 'როცა გაიაფდება', fired: 'ამუშავდა {d}: {v}', saved: 'მზადაა, შეგატყობინებ 🔔', deleted: 'სიგნალი წაიშალა',
+          home: 'შეტყობინებები მოდის მხოლოდ მთავარი ეკრანის ხატულიდან გახსნილ აპში.', denied: 'შეტყობინებები გამორთულია. ჩართე: Settings → Notifications → Kvela.', unsup: 'ამ მოწყობილობას შეტყობინებები არ აქვს.',
+          noperm: 'ნებართვის გარეშე სიგნალი ვერ იმუშავებს', net: 'სერვერთან კავშირი არ არის, სცადე თავიდან', old: 'სერვერი ჯერ არ განახლებულა', dup: 'ასეთი სიგნალი უკვე არის' },
+        en: { title: 'Price alerts', fuel: 'Fuel', sell: 'Sell', buy: 'Buy', drop: 'Gets cheaper', to: 'My price', add: 'Notify me', now: 'Now', nodata: 'No data',
+          up: 'I’ll notify you when it rises to {v}', down: 'I’ll notify you when it falls to {v}', dropHint: 'I’ll notify you as soon as the lowest price goes down', same: 'That is the price right now, pick another',
+          when: 'Prices are checked every 15 minutes, 8:00 to 23:00', from: 'at least {v}', till: 'at most {v}', cheaper: 'when it gets cheaper', fired: 'Fired {d}: {v}', saved: 'Done, I’ll let you know 🔔', deleted: 'Alert deleted',
+          home: 'Notifications only work in the app opened from its Home Screen icon.', denied: 'Notifications are off. Turn them on in Settings → Notifications → Kvela.', unsup: 'This device does not support notifications.',
+          noperm: 'The alert can’t work without notification permission', net: 'Can’t reach the server, try again', old: 'The server is not updated yet', dup: 'You already have this alert' },
+        de: { title: 'Preissignale', fuel: 'Kraftstoff', sell: 'Verkaufen', buy: 'Kaufen', drop: 'Wird billiger', to: 'Mein Preis', add: 'Benachrichtigen', now: 'Jetzt', nodata: 'Keine Daten',
+          up: 'Ich melde mich, wenn er auf {v} steigt', down: 'Ich melde mich, wenn er auf {v} fällt', dropHint: 'Ich melde mich, sobald der niedrigste Preis sinkt', same: 'Das ist der aktuelle Preis, wähle einen anderen',
+          when: 'Preise werden alle 15 Minuten geprüft, 8:00 bis 23:00', from: 'mindestens {v}', till: 'höchstens {v}', cheaper: 'wenn es billiger wird', fired: 'Ausgelöst {d}: {v}', saved: 'Fertig, ich melde mich 🔔', deleted: 'Signal gelöscht',
+          home: 'Mitteilungen kommen nur in der App vom Home-Bildschirm.', denied: 'Mitteilungen sind aus. Einschalten: Einstellungen → Mitteilungen → Kvela.', unsup: 'Dieses Gerät unterstützt keine Mitteilungen.',
+          noperm: 'Ohne Erlaubnis kann das Signal nicht funktionieren', net: 'Keine Verbindung zum Server, versuch es noch einmal', old: 'Der Server ist noch nicht aktualisiert', dup: 'Dieses Signal gibt es schon' }
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['sg_' + n] = L[k][n]; }); });
+      document.querySelectorAll('#sigSheet [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+
+      const KEY = 'kvela_signals', DAY = 86400000;
+      let sg = { l: [], st: {} }; try { const r = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; sg = { l: Array.isArray(r.l) ? r.l : [], st: r.st || {}, dirty: r.dirty }; } catch (e) {}
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sg)); } catch (e) {} };
+      const f = { k: 'fx', c: 'USD', side: 'sell', ty: 'Diesel', mode: 'drop', self: false, v: '' };
+      let busy = false;
+      const isOpen = () => $('sigSheet').classList.contains('open');
+      const scale = g => g.k === 'fx' ? FX_SCALE[g.c] || 1 : 1;
+      const cur = () => f.k === 'fx' ? { k: 'fx', c: f.c, side: f.side } : { k: 'fuel', c: f.ty, self: f.self };
+      // та же лучшая цена, что считает сервер: только свежие строки
+      const best = g => {
+        if (g.k === 'fuel') { const r = fuRows(g.c, g.self)[0]; return r ? { p: r.price, src: r.provider } : null; }
+        const n = fxNbgRate(g.c);
+        if (g.side === 'nbg') return n ? { p: n, src: '' } : null;
+        let b = null; const low = g.side === 'buy';
+        fxRows(g.c).forEach(r => {
+          if (r.updated_at && Date.now() - Date.parse(r.updated_at) > DAY && fx.aggAt - Date.parse(r.updated_at) > DAY) return;
+          const p = fxNum(low ? r.sell_price : r.buy_price); if (!p || (n && (low ? p < n * .9 : p > n * 1.1))) return;
+          if (!b || (low ? p < b.p : p > b.p)) b = { p, src: r.source };
+        });
+        return b;
+      };
+      const money = (g, p) => (p * scale(g)).toLocaleString(LOCALES[state.lang] || 'ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: g.k === 'fuel' ? 2 : 4 }) + ' ₾';
+      const fuName = c => t((FU_TYPES.find(x => x[0] === c) || [0, c])[1]);
+      const label = g => g.k === 'fuel' ? '⛽ ' + fuName(g.c) : FX_FLAG[g.c] + ' ' + (scale(g) > 1 ? scale(g) + ' ' + g.c : fxName(g.c));
+      const val = () => { const v = parseFloat(String(f.v).replace(',', '.')); return v > 0 && v < 1000 ? v / scale(cur()) : null; };
+      const inp = v => v.toFixed(2).replace('.', state.lang === 'en' ? '.' : ',');
+      // цель по умолчанию рядом с текущей ценой, в выгодную сторону
+      const suggest = () => { const g = cur(), b = best(g); if (!b) { f.v = ''; return; } const p = b.p * scale(g); f.v = inp(g.k === 'fx' && g.side === 'sell' ? Math.ceil(p * 101 - 1e-6) / 100 : Math.floor(p * 99 + 1e-6) / 100); };
+      const why = () => { const s = window.akPush ? akPush.status() : 'unsupported'; return s === 'need-home' ? t('sg_home') : s === 'denied' ? t('sg_denied') : s === 'unsupported' ? t('sg_unsup') : ''; };
+
+      function hint() {
+        const g = cur(), b = best(g), note = why(), h = $('sigHint'), v = val(), drop = g.k === 'fuel' && f.mode === 'drop';
+        let ok = !!b, txt = '';
+        if (note) { ok = false; txt = note; }
+        else if (drop) txt = t('sg_dropHint');
+        else if (!b || !v) ok = false;
+        else if (Math.abs(v - b.p) * scale(g) < 1e-6) { ok = false; txt = t('sg_same'); }
+        else txt = t(v > b.p ? 'sg_up' : 'sg_down', { v: money(g, v) });
+        h.textContent = txt; h.classList.toggle('warn', !!note); h.classList.toggle('hidden', !txt);
+        $('sigAdd').disabled = !ok || busy;
+      }
+      function form() {
+        const g = cur(), b = best(g), fuel = g.k === 'fuel';
+        if (!f.v && b) suggest();
+        setSeg('sigKind', f.k); setSeg('sigSide', f.side); setSeg('sigMode', f.mode);
+        const list = fuel ? FU_TYPES.filter(([k]) => !hasFuel() || (fx.fuel[k] || []).length).map(([k]) => k) : FX_CODES;
+        const name = c => fuel ? fuName(c) : `${FX_FLAG[c]} ${c} · ${fxName(c)}`;
+        $('sigPick').innerHTML = `${fuel ? '' : `<span class="fl">${FX_FLAG[g.c]}</span>`}<span>${esc(fuel ? fuName(g.c) : g.c)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><select id="sigSel" aria-label="${esc(g.c)}">${list.map(c => `<option value="${c}" ${c === g.c ? 'selected' : ''}>${esc(name(c))}</option>`).join('')}</select>`;
+        $('sigNow').softHTML = b ? `<b>${money(g, b.p)}</b>${t('sg_now')}${b.src ? ' · ' + logoI(b.src) + esc(b.src) : ''}${scale(g) > 1 ? ' · ' + t('fx_per', { n: scale(g) + ' ' + g.c }) : ''}` : esc(t(fxBusy || fuBusy ? 'fx_loading' : 'sg_nodata'));
+        $('sigSide').classList.toggle('hidden', fuel); $('sigMode').classList.toggle('hidden', !fuel);
+        $('sigSelfRow').classList.toggle('hidden', !fuel); $('sigSelf').checked = f.self;
+        $('sigStep').classList.toggle('hidden', fuel && f.mode === 'drop');
+        if (document.activeElement !== $('sigVal')) $('sigVal').value = f.v;
+        hint();
+      }
+      function list() {
+        $('sigListCard').classList.toggle('hidden', !sg.l.length);
+        $('sigList').softHTML = sg.l.map(g => {
+          const s = sg.st[g.id], b = best(g), v = g.v ? money(g, g.v) : '';
+          const what = [g.k === 'fx' ? t(g.side === 'nbg' ? 'fx_mode_nbg' : 'sg_' + g.side) : g.self ? t('fu_self') : '', g.m === 'drop' ? t('sg_cheaper') : t(g.m === 'up' ? 'sg_from' : 'sg_till', { v })].filter(Boolean).join(' · ');
+          const sub = s && s.at ? `<span class="ok">${esc(t('sg_fired', { d: fxTime(s.at), v: money(g, s.p) + (s.src ? ', ' + s.src : '') }))}</span>` : b ? `<span>${esc(t('sg_now') + ' ' + money(g, b.p) + (b.src ? ' · ' + b.src : ''))}</span>` : '';
+          return `<div class="fx-row sig-row"><div class="nm"><b>${esc(label(g))}</b><span>${esc(what)}</span>${sub}</div><button class="close-btn" data-action="sig-del" data-v="${g.id}" aria-label="✕">✕</button></div>`;
+        }).join('');
+      }
+      const bells = () => document.querySelectorAll('.sig-bell').forEach(b => { b.classList.toggle('on', sg.l.some(g => g.k === b.dataset.v)); b.setAttribute('aria-label', t('sg_title')); });
+      const draw = () => { bells(); if (isOpen()) { form(); list(); } };
+
+      // запросы строго по очереди: на сервере всегда остаётся последний список
+      let chain = Promise.resolve();
+      const push = () => (chain = chain.catch(() => {}).then(async () => {
+        if (!window.akPush || akPush.status() !== 'granted') throw new Error('perm');
+        const s = await akPush.sub(), sent = JSON.stringify(sg.l);
+        const r = await akPush.post('/push/sig/save', { id: akPush.id(), lang: state.lang, sub: s.toJSON(), sigs: sg.l.map(g => ({ ...g, n: label(g) })) });
+        if (!r || !r.ok) throw new Error(r && r.err || 'net');
+        sg.st = r.st || {}; if (sent === JSON.stringify(sg.l)) sg.dirty = 0; save(); draw();
+      }));
+      const remove = id => { sg.l = sg.l.filter(x => x.id !== id); sg.dirty = 1; save(); draw(); push().catch(() => {}); };
+
+      Object.assign(actions, {
+        'sig-open': el => {
+          const u = fxUi(); f.k = el.dataset.v;
+          if (f.k === 'fx') { f.c = u.rateCur; f.side = u.side === 'buy' ? 'buy' : 'sell'; } else { f.ty = u.fuType; f.self = !!u.fuSelf; }
+          f.v = ''; if (window.akPush) akPush.prep();
+          openSheet('sigSheet'); draw(); fxMaybeRefresh(); fuMaybeRefresh();
+          if (sg.l.length || sg.dirty) push().catch(() => {});
+        },
+        'sig-kind': el => { if (f.k === el.dataset.v) return; f.k = el.dataset.v; f.v = ''; form(); haptic('select'); },
+        'sig-side': el => { f.side = el.dataset.v; f.v = ''; form(); haptic('select'); },
+        'sig-mode': el => { f.mode = el.dataset.v; form(); haptic('select'); },
+        'sig-step': el => { const v = parseFloat(String(f.v).replace(',', '.')) || 0; f.v = inp(Math.max(.01, Math.min(999, Math.round(v * 100 + +el.dataset.d) / 100))); $('sigVal').value = f.v; hint(); haptic('light'); },
+        'sig-del': el => { remove(el.dataset.v); haptic('medium'); toast(t('sg_deleted')); },
+        'sig-add': () => {
+          const g = cur(), b = best(g); if (!b || busy) return;
+          if (g.k === 'fuel' && f.mode === 'drop') g.m = 'drop'; else { g.v = Math.round(val() * 1e6) / 1e6; g.m = g.v > b.p ? 'up' : 'down'; }
+          const sig = x => [x.k, x.c, x.side || '', !!x.self, x.m, x.v || ''].join();
+          if (sg.l.some(x => sig(x) === sig(g))) { toast(t('sg_dup')); return; }
+          if (sg.l.length >= 30) return;
+          g.id = Array.from(crypto.getRandomValues(new Uint8Array(6)), x => x.toString(16).padStart(2, '0')).join('');
+          // запрос разрешения должен идти прямо из нажатия (правило iOS)
+          const ready = akPush.status() === 'granted' ? Promise.resolve() : akPush.enable();
+          busy = true; hint();
+          ready.then(() => { sg.l.unshift(g); return push(); }).then(() => { haptic('success'); toast(t('sg_saved')); }).catch(e => {
+            sg.l = sg.l.filter(x => x.id !== g.id); if (sg.l.length) sg.dirty = 1; save();
+            haptic('warning'); toast(t(e && e.message === 'path' ? 'sg_old' : akPush.status() !== 'granted' ? 'sg_noperm' : 'sg_net'));
+          }).finally(() => { busy = false; draw(); });
+        }
+      });
+      $('sigPick').addEventListener('change', e => { if (e.target.id !== 'sigSel') return; if (f.k === 'fx') f.c = e.target.value; else f.ty = e.target.value; f.v = ''; form(); haptic('select'); });
+      $('sigSelf').addEventListener('change', e => { f.self = e.target.checked; f.v = ''; form(); haptic('select'); });
+      { const el = $('sigVal');
+        el.addEventListener('input', () => { f.v = el.value.replace(/[^\d.,]/g, '').slice(0, 8); if (f.v !== el.value) el.value = f.v; hint(); });
+        el.addEventListener('focus', () => setTimeout(() => el.select(), 0));
+        el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } }); }
+      { const a = renderFx, b = renderFuel, c = applyLang;
+        renderFx = function () { a.apply(this, arguments); if (isOpen()) { form(); list(); } };
+        renderFuel = function () { b.apply(this, arguments); if (isOpen()) { form(); list(); } };
+        applyLang = function () { c.apply(this, arguments); bells(); if (sg.l.length) push().catch(() => {}); }; }
+      bells();
+      // подписка на iPhone иногда меняется: при запуске тихо обновляем её на сервере
+      if (sg.l.length || sg.dirty) setTimeout(() => push().catch(() => {}), 4000);
+      // нажали на уведомление: открыть нужную валюту или топливо
+      const go = u => {
+        const m = String(u || '').match(/#sig=(fx|fuel):([A-Za-z0-9%]{3,30})/); if (!m) return;
+        try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+        const c = decodeURIComponent(m[2]), q = fxUi();
+        if (m[1] === 'fx' ? !FX_CODES.includes(c) : !FU_TYPES.some(x => x[0] === c)) return;
+        setTimeout(() => {
+          while (sheetStack.length) closeSheet(sheetStack[sheetStack.length - 1]);
+          if (m[1] === 'fx') q.rateCur = c; else q.fuType = c;
+          q.mode = m[1]; fxSave(); showTab('order'); applyOrderMode(false); renderFx(); renderFuel();
+          if (m[1] === 'fx') fxRefresh(false); else fuRefresh(false);
+        }, 400);
+      };
+      if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.akOpen) go(e.data.akOpen); });
+      go(location.hash);
     }
     // Бильярд: история за маленькой полоской внизу
     function bhSet(on, quiet) {
@@ -9990,6 +10258,178 @@ var qrcode = function() {
       draw();
     }
 
+    /* ===== Сбор денег по общему счёту: хозяин подводит итог, каждый видит свою сумму и сам отмечает оплату ===== */
+    {
+      const L = {
+        ru: { go: 'Счёт готов, собрать деньги', go_sub: 'Каждый увидит свою сумму и отметит, что перевёл. Кто забудет, получит напоминание через час, потом каждый день в 19:00', on: 'Собираем деньги', on_sub: 'Если поправишь счёт, суммы у всех обновятся сами', stop: 'Отменить сбор', stop_q: 'Отменить сбор? Напоминания прекратятся', to: 'получает {n}', done: 'Отправлено ✓', back: 'Отменить', all: 'Все рассчитались 🎉', got: 'Собрано {a} из {b}', bell: 'Включи уведомления, чтобы не забыть про счёт', only: 'Отметить может сам должник или тот, кто платил', started: 'Готово, все видят свою сумму', empty: 'Сначала добавьте блюда и участников', bell_err: 'Не получилось включить уведомления', bell_home: 'Чтобы приходили напоминания, добавь Kvela на экран «Домой» и открой оттуда', bell_ok: 'Уведомления включены', bell_on: 'Включить', copy: 'Скопировать', e_net: 'Нет связи с сервером', e_old: 'Сервер ещё не обновлён', i_owe: 'С тебя', n_fail: 'Не удалось отправить', n_nosub: 'У {n} выключены уведомления', n_wait: 'Напоминание уже ушло, подожди немного', no: 'Нет', nudge: 'Напомнить 🤨', nudged: '{n} получит уведомление', paid_btn: 'Деньги отправлены', phrase: 'Чертила, ничего не забыл ? 🤨', tel: 'Перевести на', yes: 'Да' },
+        ka: { go: 'ანგარიში მზადაა, თანხის შეგროვება', go_sub: 'ყველა დაინახავს თავის თანხას და მონიშნავს გადარიცხვას. ვინც დაივიწყებს, შეხსენებას ერთ საათში მიიღებს, შემდეგ ყოველდღე 19:00-ზე', on: 'თანხას ვაგროვებთ', on_sub: 'თუ ანგარიშს შეასწორებ, თანხები ყველასთან განახლდება', stop: 'შეგროვების გაუქმება', stop_q: 'გავაუქმო? შეხსენებები შეწყდება', to: 'მიმღები: {n}', done: 'გაგზავნილია ✓', back: 'გაუქმება', all: 'ყველამ გადაიხადა 🎉', got: 'შეგროვდა {a} / {b}', bell: 'ჩართე შეტყობინებები, რომ ანგარიში არ დაგავიწყდეს', only: 'მონიშვნა შეუძლია მოვალეს ან მას, ვინც გადაიხადა', started: 'მზადაა, ყველა ხედავს თავის თანხას', empty: 'ჯერ დაამატეთ კერძები და ხალხი', bell_err: 'შეტყობინებები ვერ ჩაირთო', bell_home: 'შეხსენებების მისაღებად დაამატე Kvela მთავარ ეკრანზე და იქიდან გახსენი', bell_ok: 'შეტყობინებები ჩართულია', bell_on: 'ჩართვა', copy: 'კოპირება', e_net: 'სერვერთან კავშირი არ არის', e_old: 'სერვერი ჯერ არ განახლებულა', i_owe: 'შენ გმართებს', n_fail: 'ვერ გაიგზავნა', n_nosub: '{n}: შეტყობინებები გამორთულია', n_wait: 'უკვე შეახსენე, ცოტა მოითმინე', no: 'არა', nudge: 'შეახსენე 🤨', nudged: '{n} მიიღებს შეტყობინებას', paid_btn: 'გადავრიცხე', phrase: 'Чертила, ничего не забыл ? 🤨', tel: 'გადარიცხე აქ', yes: 'კი' },
+        en: { go: 'Bill is ready, collect money', go_sub: 'Everyone sees their share and marks it as sent. Whoever forgets gets a reminder in an hour, then daily at 19:00', on: 'Collecting money', on_sub: 'If you edit the bill, everyone’s amounts update', stop: 'Stop collecting', stop_q: 'Stop collecting? Reminders will end', to: 'to {n}', done: 'Sent ✓', back: 'Undo', all: 'Everyone has paid 🎉', got: 'Collected {a} of {b}', bell: 'Turn on notifications so you don’t forget the bill', only: 'Only the debtor or the payer can mark this', started: 'Done, everyone sees their share', empty: 'Add dishes and people first', bell_err: 'Could not turn on notifications', bell_home: 'To get reminders, add Kvela to the Home Screen and open it from there', bell_ok: 'Notifications are on', bell_on: 'Turn on', copy: 'Copy', e_net: 'Cannot reach the server', e_old: 'The server is not updated yet', i_owe: 'You owe', n_fail: 'Could not send', n_nosub: '{n} has notifications off', n_wait: 'You already reminded them, wait a bit', no: 'No', nudge: 'Remind 🤨', nudged: '{n} will get a notification', paid_btn: 'I sent it', phrase: 'Чертила, ничего не забыл ? 🤨', tel: 'Send to', yes: 'Yes' },
+        de: { go: 'Rechnung fertig, Geld einsammeln', go_sub: 'Jeder sieht seinen Betrag und markiert die Überweisung. Wer es vergisst, wird nach einer Stunde erinnert, dann täglich um 19:00', on: 'Geld wird gesammelt', on_sub: 'Änderst du die Rechnung, werden alle Beträge angepasst', stop: 'Sammeln beenden', stop_q: 'Beenden? Erinnerungen hören auf', to: 'an {n}', done: 'Gesendet ✓', back: 'Zurück', all: 'Alle haben bezahlt 🎉', got: '{a} von {b} gesammelt', bell: 'Schalte Mitteilungen ein, damit du die Rechnung nicht vergisst', only: 'Das kann nur der Schuldner oder der Zahler markieren', started: 'Fertig, jeder sieht seinen Betrag', empty: 'Füge zuerst Gerichte und Leute hinzu', bell_err: 'Mitteilungen konnten nicht eingeschaltet werden', bell_home: 'Für Erinnerungen Kvela zum Home-Bildschirm hinzufügen und dort öffnen', bell_ok: 'Mitteilungen sind an', bell_on: 'Einschalten', copy: 'Kopieren', e_net: 'Server nicht erreichbar', e_old: 'Der Server ist noch nicht aktualisiert', i_owe: 'Du schuldest', n_fail: 'Senden fehlgeschlagen', n_nosub: '{n} hat Mitteilungen aus', n_wait: 'Schon erinnert, warte kurz', no: 'Nein', nudge: 'Erinnern 🤨', nudged: '{n} bekommt eine Mitteilung', paid_btn: 'Überwiesen', phrase: 'Чертила, ничего не забыл ? 🤨', tel: 'Überweisen an', yes: 'Ja' },
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['py_' + n] = L[k][n]; }); });
+      const T = (k, v) => t('py_' + k, v), PK = 'kvela_pays', OLD_PHONE = '60701160619';
+      const low = s => String(s == null ? '' : s).trim().toLowerCase(), same = (a, b) => low(a) === low(b);
+      try { localStorage.removeItem('kvela_crew'); } catch (e) {} // «Компания» из 5.1 убрана
+      let pays = []; try { pays = JSON.parse(localStorage.getItem(PK) || '[]') || []; } catch (e) {}
+      if (!Array.isArray(pays)) pays = [];
+      const save = () => { try { pays.length ? localStorage.setItem(PK, JSON.stringify(pays, (k, v) => k === 'busy' || k === 'again' ? undefined : v)) : localStorage.removeItem(PK); } catch (e) {} };
+      const find = id => pays.find(p => p.id === id);
+      const api = async (path, b) => { let r; try { r = await fetch(ROOM_API + '/pay/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); } catch (e) { return { ok: false, e: 'net' }; } try { return await r.json(); } catch (e) { return { ok: false, e: 'old' }; } };
+      const owers = v => v.rows.filter(r => r.t > 0.004 && !same(r.p, v.payer));
+      const left = v => owers(v).filter(r => !r.v);
+      const boss = p => !!p.key || same(p.name, p.v && p.v.payer);
+      const cur = () => state.payId ? find(state.payId) : null; // сбор по счёту, который сейчас на экране
+
+      /* --- подписка: в комнату отправляем заранее, чтобы напоминание пришло и на закрытый телефон --- */
+      let sub = null;
+      const subGet = async () => { try { if (window.akPush && akPush.status() === 'granted') { const s = await akPush.enable(); sub = s && s.toJSON ? s.toJSON() : s; subSend(); } } catch (e) {} };
+      const subSend = () => { if (!sub) return; if (room) roomSend({ t: 'sub', sub, lang: state.lang }); const k = sub.endpoint + state.lang; pays.forEach(p => { if (p.sub !== k) { p.sub = k; op(p, { t: 'sub', sub, lang: state.lang }); } }); };
+
+      /* --- обмен --- */
+      const op = (p, o) => { p.q.push(o); save(); sync(p); };
+      async function sync(p) {
+        if (p.busy) { p.again = true; return p.busy; }
+        p.busy = (async () => {
+          do {
+            p.again = false; localOut(p);
+            const q = p.q.slice(), r = await api(p.id, { name: p.name, key: p.key, ops: q });
+            if (!pays.includes(p)) return;
+            if (r.gone || r.e === 'nf' || r.e === 'out') { drop(p); return; }
+            if (!r.ok) break;
+            p.q.splice(0, q.length); const was = JSON.stringify(p.v); p.v = r.v;
+            p.q.forEach(o => { if (o.t === 'mark') { const x = p.v.rows.find(y => same(y.p, o.p)); if (x) x.v = o.v; } });
+            if (!left(p.v).length) p.done = p.done || Date.now(); else p.done = 0;
+            const ch = localIn(p); save();
+            if (same(p.name, p.v.payer) && !p.v.phone && state.phone && state.phone !== OLD_PHONE && !p.ph) { p.ph = 1; p.q.push({ t: 'phone', phone: state.phone }); p.again = true; }
+            if (ch) { renderSummary(); renderHistory(); renderFriends(); }
+            if (ch || was !== JSON.stringify(p.v)) render();
+          } while (p.again || p.q.length);
+        })().catch(e => console.error(e)).finally(() => { p.busy = null; });
+        return p.busy;
+      }
+      const drop = p => { pays = pays.filter(x => x !== p); if (state.payId === p.id) { state.payId = ''; _persist(); } save(); render(); renderSummary(); };
+      const add = (id, name, key) => { let p = find(id); if (!p) { p = { id, name, key: key || '', v: null, pd: {}, q: [], at: Date.now() }; pays.unshift(p); if (sub) { p.sub = sub.endpoint + state.lang; p.q.push({ t: 'sub', sub, lang: state.lang }); } save(); } return p; };
+
+      /* --- галочки «вернул» в итоге и в истории и отметки друзей — одно и то же --- */
+      const local = p => { // [имя, прочитать, записать]
+        const out = [], h = state.history.find(x => x.pay === p.id), live = state.payId === p.id;
+        if (live) state.people.forEach(n => out.push([n, () => !!state.paidBy[n], v => { state.paidBy[n] = v; if (h && h.id === state.dinnerId) { const r = (h.rows || []).find(y => y.person === n); if (r) r.paid = v; } }]));
+        else if (h) (h.rows || []).forEach(r => out.push([r.person, () => !!r.paid, v => { r.paid = v; }]));
+        return p.v ? out.filter(([n]) => !same(n, p.v.payer)) : [];
+      };
+      const localOut = p => { if (!p.v) return; local(p).forEach(([n, get]) => { const k = low(n), v = get() ? 1 : 0; if (k in p.pd && p.pd[k] !== v) { p.pd[k] = v; p.q.push({ t: 'mark', p: n, v }); } }); };
+      const localIn = p => {
+        let n = 0;
+        if (state.payId === p.id && state.dinnerId) { const h = state.history.find(x => x.id === state.dinnerId); if (h && h.pay !== p.id) { h.pay = p.id; n++; } }
+        if (state.payId === p.id && room && !p.key && state.payer !== p.v.payer) { state.payer = p.v.payer; n++; }
+        local(p).forEach(([nm, get, set]) => {
+          const r = p.v.rows.find(x => same(x.p, nm)), k = low(nm), v = get() ? 1 : 0; if (!r) return;
+          if (k in p.pd && p.pd[k] !== v) { p.again = true; return; } // успели нажать, пока шёл запрос
+          p.pd[k] = r.v; if (v !== r.v) { set(!!r.v); n++; }
+        });
+        if (n) _persist();
+        return n;
+      };
+      let pT = 0;
+      const _persist = persist; persist = function () {
+        if (state.payId && state.dinnerId) { const h = state.history.find(x => x.id === state.dinnerId); if (h) h.pay = state.payId; }
+        _persist(); if (pays.length) { clearTimeout(pT); pT = setTimeout(() => { hostPush(); pays.forEach(p => { if (p.v) { const n = p.q.length; localOut(p); if (p.q.length > n) sync(p); } }); }, 700); }
+      };
+
+      /* --- хозяин: подвести итог, поправить, отменить --- */
+      const payload = () => {
+        const c = computeShares(), payer = state.people.includes(state.payer) ? state.payer : room.name, f = friendBy(payer);
+        return { name: room.name, payer, phone: payer === room.name ? state.phone : (f && f.phone) || '', place: (state.restaurant || '').trim(), rows: c.rows.map(r => ({ p: r.person, t: r.total, v: state.paidBy[r.person] ? 1 : 0 })) };
+      };
+      const sig = o => JSON.stringify([o.payer, o.place, o.rows.map(r => [r.p, r.t])]);
+      const hostPush = () => { const p = cur(); if (!p || !p.key || !inRoom() || !rIsHost || rs.pay !== p.id) return; const o = payload(), s = sig(o); if (p.sg === s) return; p.sg = s; if (!o.phone && p.v) o.phone = p.v.phone; op(p, { t: 'set', ...o }); };
+      const once = async (el, fn) => { if (el.disabled) return; el.disabled = true; try { await fn(); } finally { el.disabled = false; } };
+      const mark = (p, n, v) => { const r = p.v.rows.find(x => same(x.p, n)); if (!r) return; r.v = v; r.w = low(p.name); r.at = Date.now(); if (!left(p.v).length) p.done = Date.now(); else p.done = 0; p.q.push({ t: 'mark', p: r.p, v }); localIn(p); p.again = false; save(); render(); renderSummary(); renderHistory(); sync(p); };
+      const ask = (q, yes) => { popCard(`<div class="qr-t">${esc(q)}</div><div class="py-btns" style="width:100%;"><button class="py-soft" data-pop-close>${T('no')}</button><button class="btn-primary" id="payYes" data-pop-close style="background:var(--danger); box-shadow:none;">${T('yes')}</button></div>`); $('payYes').onclick = yes; };
+      Object.assign(actions, {
+        'pay-go': el => once(el, async () => {
+          if (!inRoom() || !rIsHost || !roomOk()) return;
+          const o = payload(); if (!o.rows.some(r => r.t > 0.004 && !same(r.p, o.payer))) { toast(T('empty')); return; }
+          const r = await api('new', o); if (!r.ok) { toast(T(r.e === 'old' ? 'e_old' : 'e_net')); haptic('error'); return; }
+          state.payer = o.payer; state.payId = r.v.id; const p = add(r.v.id, room.name, r.key); p.v = r.v; p.sg = sig(o); localIn(p);
+          roomSend({ t: 'pay', id: p.id }); persist(); save(); render(); renderSummary(); sync(p); toast(T('started')); haptic('success');
+        }),
+        'pay-stop': () => ask(T('stop_q'), async () => { const p = cur(); if (!p || !p.key) return; const r = await api(p.id, { name: p.name, key: p.key, ops: [{ t: 'cancel' }] }); if (!r.ok && r.e !== 'nf') { toast(T('e_net')); return; } roomSend({ t: 'pay', id: '' }); drop(p); }),
+        'pay-sent': el => { const p = find(el.dataset.id); if (p) { mark(p, p.name, 1); haptic('success'); } },
+        'pay-undo': el => { const p = find(el.dataset.id); if (p) { mark(p, p.name, 0); haptic('light'); } },
+        'pay-chk': el => { const p = find(el.dataset.id), r = p && p.v.rows.find(x => x.p === el.dataset.p); if (r) { mark(p, r.p, r.v ? 0 : 1); haptic(r.v ? 'success' : 'light'); } },
+        'pay-copy': async el => { const v = el.dataset.v; if (await copyText(v)) toast(`${t('copied')}: ${v}`); haptic('success'); },
+        'pay-x': el => { const p = find(el.dataset.id); if (p) { p.hid = 1; save(); render(); haptic('light'); } },
+        'pay-bell': () => { akPush.enable().then(s => { sub = s && s.toJSON ? s.toJSON() : s; subSend(); toast(T('bell_ok')); haptic('success'); render(); }).catch(() => { toast(T('bell_err')); render(); }); },
+        'pay-nudge': el => once(el, async () => {
+          const p = find(el.dataset.id), n = el.dataset.p, r = p && p.v.rows.find(x => x.p === n); if (!r) return;
+          let a = 'nosub'; if (p.v.push.includes(low(n))) { await sync(p); const x = await api(p.id, { name: p.name, key: p.key, ops: [{ t: 'nudge', p: n }] }); a = x.ok ? x.res[0] : 'fail'; }
+          if (a === 'none') { sync(p); return; }
+          if (a === 'sent') { toast(T('nudged', { n })); haptic('success'); return; }
+          if (a === 'nosub') { const text = `${T('phrase')}\n${money(r.t)}`; if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} } else { await copyText(text); toast(T('n_nosub', { n })); } return; }
+          toast(T(a === 'wait' ? 'n_wait' : 'n_fail')); haptic('warning');
+        }),
+      });
+      { const _tp = actions['toggle-paid']; actions['toggle-paid'] = el => { const p = cur(), n = state.people[Number(el.dataset.i)]; if (p && p.v && !boss(p) && !same(n, p.name)) { toast(T('only')); haptic('warning'); return; } _tp(el); if (p) sync(p); }; }
+
+      /* --- экран «Счёт» --- */
+      const face = (n, z) => { const p = pPhotoOf(n); return p ? `<img class="py-av" src="${esc(p)}" alt="" style="width:${z}px;height:${z}px;">` : avatar(n, z); };
+      const x = p => p.done ? `<button class="py-x" data-action="pay-x" data-id="${p.id}" aria-label="✕">✕</button>` : '';
+      const card = p => {
+        const v = p.v, mine = owers(v).find(r => same(r.p, p.name)), o = owers(v), w = left(v), sub = [v.place, fmtDate(localISO(new Date(v.made)))].filter(Boolean).join(' · ');
+        let h = '';
+        if (mine) h += `<div class="py-h">${face(v.payer, 42)}<div class="grow" style="min-width:0;"><div class="py-n ellipsis">${mine.v ? `<span class="py-ok">${T('done')}</span>` : T('i_owe')}</div><div class="faint ellipsis">${esc(T('to', { n: v.payer }))} · ${esc(sub)}</div></div><div class="py-sum">${money(mine.t)}</div>${x(p)}</div>`
+          + (mine.v ? (p.done ? '' : `<div class="py-btns"><button class="py-soft" data-action="pay-undo" data-id="${p.id}">${T('back')}</button></div>`)
+            : (v.phone ? `<button class="py-tel" data-action="pay-copy" data-v="${esc(v.phone)}"><span class="ellipsis"><small>${T('tel')}</small>${esc(v.phone)}</span><span>${T('copy')}</span></button>` : '') + `<div class="py-btns"><button class="btn-primary" data-action="pay-sent" data-id="${p.id}">${T('paid_btn')}</button></div>`);
+        if (boss(p)) h += `<div class="py-h" ${mine ? 'style="margin-top:16px;"' : ''}><div class="grow" style="min-width:0;"><div class="py-n ellipsis">${w.length ? T('got', { a: o.length - w.length, b: o.length }) : T('all')}</div><div class="faint ellipsis">${esc(sub)}</div></div>${w.length ? `<div class="py-sum">${money(w.reduce((a, r) => a + r.t, 0))}</div>` : ''}${mine ? '' : x(p)}</div>
+          <div class="py-rows">${o.filter(r => !mine || r !== mine).map(r => `<div class="py-row">${face(r.p, 32)}<span class="grow ellipsis ${r.v ? 'paid-name' : ''}" style="font-weight:600;">${esc(r.p)}</span><b>${money(r.t)}</b>${r.v ? '' : `<button class="py-soft" data-action="pay-nudge" data-id="${p.id}" data-p="${esc(r.p)}" aria-label="${esc(T('nudge'))}">🤨</button>`}<button class="check ${r.v ? 'on' : ''}" data-action="pay-chk" data-id="${p.id}" data-p="${esc(r.p)}" aria-label="✓">✓</button></div>`).join('')}</div>`;
+        return h ? `<div class="card">${h}</div>` : '';
+      };
+      const vis = () => pays.filter(p => p.v && !p.hid && !(p.done && Date.now() - p.done > 864e5));
+      function render() {
+        let b = $('payBox'); if (!b) { b = document.createElement('div'); b.id = 'payBox'; const pane = $('billPane'); pane.insertBefore(b, pane.firstChild); }
+        if ($('roomBanner') && $('roomBanner').nextSibling !== b) $('roomBanner').after(b);
+        const l = vis(), owe = l.some(p => left(p.v).some(r => same(r.p, p.name))), s = window.akPush ? akPush.status() : '';
+        const bell = (room || owe) && s === 'default' ? `<div class="py-bell"><span class="grow">${T('bell')}</span><button data-action="pay-bell">${T('bell_on')}</button></div>` : owe && s === 'need-home' ? `<div class="py-bell"><span class="grow">${T('bell_home')}</span></div>` : '';
+        b.softHTML = l.map(card).join('') + bell;
+        const seg = $('modeSeg').querySelector('[data-v="bill"]'); if (seg) seg.classList.toggle('py-dot', owe);
+      }
+      // «Итог»: кнопка у хозяина комнаты
+      { const _rs = renderSummary; renderSummary = function () {
+        _rs.apply(this, arguments);
+        let g = $('payGo'); if (!g) { g = document.createElement('div'); g.id = 'payGo'; $('sharesList').after(g); }
+        const p = cur(), on = !!(p && p.v);
+        g.softHTML = on && p.key ? `<div class="between"><b>${T('on')}</b><button class="btn-plain" style="color:var(--danger);" data-action="pay-stop">${T('stop')}</button></div>${inRoom() ? `<div class="faint" style="margin-top:0;">${T('on_sub')}</div>` : ''}`
+          : !on && inRoom() && rIsHost && state.items.length && state.people.length > 1 ? `<button class="btn-primary btn-block btn-lg" data-action="pay-go">${T('go')}</button><div class="faint">${T('go_sub')}</div>` : '';
+        g.classList.toggle('hidden', !g.firstChild);
+      }; }
+
+      /* --- комната сообщает гостям номер сбора --- */
+      { const _rm = roomMirror; roomMirror = function () {
+        if (inRoom()) {
+          const id = rs.pay || ''; if (!room.pre) room.pre = { people: state.people.slice(), items: JSON.parse(JSON.stringify(state.items)), paidBy: { ...(state.paidBy || {}) } };
+          if (!('payer' in room.pre)) { room.pre.payer = state.payer || ''; room.pre.payId = state.payId || ''; room.pre.dinnerId = state.dinnerId; roomSave(); if (!rIsHost) { state.dinnerId = null; } }
+          if ((state.payId || '') !== id && (id || !(cur() && cur().key))) { state.payId = id; if (id) { state.paidBy = {}; } }
+          if (id) { const p = add(id, room.name); if (!p.v) sync(p); }
+        }
+        _rm(); if (inRoom()) render();
+      }; }
+      { const _re = roomEnd; roomEnd = function () { const r = room, host = rIsHost; _re.apply(this, arguments); if (r && r.pre && !host && 'payer' in r.pre) { state.payer = r.pre.payer; state.payId = r.pre.payId; state.dinnerId = r.pre.dinnerId || null; persist(); renderAll(); } render(); }; }
+      { const _rc = roomConnect; roomConnect = function () { _rc.apply(this, arguments); const ws = rws; if (ws) ws.addEventListener('open', () => { sub ? subSend() : subGet(); }); }; }
+      { const _nd = actions['new-dinner']; actions['new-dinner'] = el => { _nd(el); if (!state.dinnerId && !state.items.length && state.payId) { state.payId = ''; persist(); render(); renderSummary(); } }; }
+      { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); render(); }; }
+
+      const tick = () => { if (document.hidden) return; pays = pays.filter(p => Date.now() - p.at < 30 * 864e5); pays.forEach(p => { if (!p.done || Date.now() - p.done < 864e5 || p.q.length) sync(p); }); };
+      let n = 0; setInterval(() => { if (!pays.length) return; n += 6; if (n >= 60 || (currentTab === 'order' && fxUi().mode === 'bill')) { n = 0; tick(); } }, 6000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(tick, 200); }); window.addEventListener('online', tick);
+      setTimeout(tick, 1000); setTimeout(subGet, 3500);
+      // нажали на уведомление: открыть счёт с этой суммой
+      const from = u => { const m = String(u || '').match(/#pay=([a-f0-9]{20})/); if (!m) return; try { if (/#pay=/.test(location.hash)) history.replaceState(history.state, '', location.pathname); } catch (e) {} const p = find(m[1]) || add(m[1], window.akMe()); p.hid = 0; sync(p); setTimeout(() => { showTab('order'); actions['order-mode']($('modeSeg').querySelector('[data-v="bill"]')); window.scrollTo({ top: 0 }); }, 400); };
+      if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.akOpen) from(e.data.akOpen); });
+      from(window.__kvStart || ''); render();
+      window.akPay = { sync: () => Promise.all(pays.map(sync)) };
+    }
+
     /* ===== Вкладки листаются зажатым пальцем: капля идёт за пальцем по видеокарте, раздел открывается, когда палец задержался на нём или отпущен ===== */
     {
       let g = null;
@@ -10033,6 +10473,258 @@ var qrcode = function() {
         if (q.live) go(q); else if (q.i !== q.i0) q.bs[q.i].click();
       };
       document.addEventListener('pointerup', fin, true); document.addEventListener('pointercancel', fin, true);
+    }
+
+    /* ===== Итоги года: карточки рисуются на canvas, в чат уходит та же картинка, что на экране ===== */
+    {
+      const L = {
+        ru: { wr_title: 'Итоги {y}', wr_sub: 'Карточки, чтобы отправить в чат', wr_share: 'Поделиться', wr_all: 'Отправить все карточки ({n})', wr_hold: 'Если картинка не сохранилась, зажми карточку пальцем',
+          wr_cover: 'Итоги года', wr_and: 'и', wr_din: 'Ужины', wr_spent: 'Всего потратили', wr_place: 'Любимое место', wr_big: 'Самый большой счёт', wr_avg: 'В среднем за ужин',
+          wr_sponsor: 'Главный спонсор', wr_covered: 'За друзей: {x}', wr_spender: 'Больше всех на ужины', wr_king: 'Король бильярда', wr_jking: 'Король Джокера', wr_table: 'вся компания за столом {x}', wr_h: '{n} ч',
+          wr_games: 'Игры', wr_imp: 'Чаще всех Импостор', wr_croc: 'Угадано в Крокодиле', wr_rec: 'Рекорд за раунд', wr_duel: 'Чемпион дуэлей', wr_heroes: 'Герои года',
+          wr_p_eve: ['вечер вместе', 'вечера вместе', 'вечеров вместе'], wr_p_ppl: ['человек', 'человека', 'человек'], wr_p_din: ['ужин вместе', 'ужина вместе', 'ужинов вместе'], wr_p_bill: ['счёт за всю компанию', 'счёта за всю компанию', 'счетов за всю компанию'], wr_p_bs: ['счёт', 'счёта', 'счетов'],
+          wr_p_day: ['выигранный день', 'выигранных дня', 'выигранных дней'], wr_p_ds: ['день', 'дня', 'дней'], wr_p_fr: ['партия', 'партии', 'партий'], wr_p_fw: ['выигранная партия', 'выигранные партии', 'выигранных партий'], wr_p_win: ['победа', 'победы', 'побед'], wr_p_gm: ['игра', 'игры', 'игр'], wr_p_word: ['слово', 'слова', 'слов'], wr_p_play: ['игра вместе', 'игры вместе', 'игр вместе'] },
+        ka: { wr_title: '{y} წლის შედეგები', wr_sub: 'ბარათები ჩატში გასაგზავნად', wr_share: 'გაზიარება', wr_all: 'ყველა ბარათის გაგზავნა ({n})', wr_hold: 'თუ სურათი არ შეინახა, დააჭირე ბარათს და გააჩერე თითი',
+          wr_cover: 'წლის შედეგები', wr_and: 'და', wr_din: 'სუფრები', wr_spent: 'სულ დავხარჯეთ', wr_place: 'საყვარელი ადგილი', wr_big: 'ყველაზე დიდი ანგარიში', wr_avg: 'საშუალოდ ერთ სუფრაზე',
+          wr_sponsor: 'მთავარი სპონსორი', wr_covered: 'მეგობრებისთვის: {x}', wr_spender: 'ყველაზე მეტი სუფრებზე', wr_king: 'ბილიარდის მეფე', wr_jking: 'ჯოკერის მეფე', wr_table: 'ყველა ერთად მაგიდასთან {x}', wr_h: '{n} სთ',
+          wr_games: 'თამაშები', wr_imp: 'ყველაზე ხშირად იმპოსტერი', wr_croc: 'გამოცნობილი ნიანგში', wr_rec: 'რაუნდის რეკორდი', wr_duel: 'დუელების ჩემპიონი', wr_heroes: 'წლის გმირები',
+          wr_p_eve: ['საღამო ერთად'], wr_p_ppl: ['ადამიანი'], wr_p_din: ['სუფრა ერთად'], wr_p_bill: ['ანგარიში ყველას მაგივრად'], wr_p_bs: ['ანგარიში'],
+          wr_p_day: ['მოგებული დღე'], wr_p_ds: ['დღე'], wr_p_fr: ['პარტია'], wr_p_fw: ['მოგებული პარტია'], wr_p_win: ['მოგება'], wr_p_gm: ['თამაში'], wr_p_word: ['სიტყვა'], wr_p_play: ['თამაში ერთად'] },
+        en: { wr_title: '{y} in review', wr_sub: 'Cards to send to the chat', wr_share: 'Share', wr_all: 'Send all cards ({n})', wr_hold: 'If the picture was not saved, press and hold the card',
+          wr_cover: 'Our year', wr_and: 'and', wr_din: 'Dinners', wr_spent: 'Spent in total', wr_place: 'Favourite place', wr_big: 'Biggest bill', wr_avg: 'Average dinner',
+          wr_sponsor: 'Main sponsor', wr_covered: 'For friends: {x}', wr_spender: 'Top dinner spender', wr_king: 'King of billiards', wr_jking: 'King of Joker', wr_table: 'everyone at the table {x}', wr_h: '{n} h',
+          wr_games: 'Games', wr_imp: 'Most often the Impostor', wr_croc: 'Guessed in Crocodile', wr_rec: 'Best round', wr_duel: 'Duel champion', wr_heroes: 'Heroes of the year',
+          wr_p_eve: ['evening together', 'evenings together'], wr_p_ppl: ['person', 'people'], wr_p_din: ['dinner together', 'dinners together'], wr_p_bill: ['bill paid for everyone', 'bills paid for everyone'], wr_p_bs: ['bill', 'bills'],
+          wr_p_day: ['day won', 'days won'], wr_p_ds: ['day', 'days'], wr_p_fr: ['frame', 'frames'], wr_p_fw: ['frame won', 'frames won'], wr_p_win: ['win', 'wins'], wr_p_gm: ['game', 'games'], wr_p_word: ['word', 'words'], wr_p_play: ['game together', 'games together'] },
+        de: { wr_title: 'Rückblick {y}', wr_sub: 'Karten zum Teilen im Chat', wr_share: 'Teilen', wr_all: 'Alle Karten senden ({n})', wr_hold: 'Falls das Bild nicht gespeichert wurde, halte die Karte gedrückt',
+          wr_cover: 'Unser Jahr', wr_and: 'und', wr_din: 'Essen', wr_spent: 'Insgesamt ausgegeben', wr_place: 'Lieblingsort', wr_big: 'Größte Rechnung', wr_avg: 'Im Schnitt pro Essen',
+          wr_sponsor: 'Hauptsponsor', wr_covered: 'Für Freunde: {x}', wr_spender: 'Am meisten fürs Essen', wr_king: 'Billardkönig', wr_jking: 'Jokerkönig', wr_table: 'alle zusammen am Tisch {x}', wr_h: '{n} Std.',
+          wr_games: 'Spiele', wr_imp: 'Am häufigsten Impostor', wr_croc: 'Beim Krokodil erraten', wr_rec: 'Beste Runde', wr_duel: 'Duell-Champion', wr_heroes: 'Helden des Jahres',
+          wr_p_eve: ['Abend zusammen', 'Abende zusammen'], wr_p_ppl: ['Person', 'Personen'], wr_p_din: ['Essen zusammen'], wr_p_bill: ['Rechnung für alle bezahlt', 'Rechnungen für alle bezahlt'], wr_p_bs: ['Rechnung', 'Rechnungen'],
+          wr_p_day: ['gewonnener Tag', 'gewonnene Tage'], wr_p_ds: ['Tag', 'Tage'], wr_p_fr: ['Partie', 'Partien'], wr_p_fw: ['gewonnene Partie', 'gewonnene Partien'], wr_p_win: ['Sieg', 'Siege'], wr_p_gm: ['Spiel', 'Spiele'], wr_p_word: ['Wort', 'Wörter'], wr_p_play: ['Spiel zusammen', 'Spiele zusammen'] },
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.assign(I18N[k], L[k]); });
+      const num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+      const gel = v => num(v) + '\u00a0₾';
+      const word = (key, n) => {
+        const f = (L[state.lang] || L.ru)[key];
+        if (f.length === 3) { const a = n % 10, b = n % 100; return f[a === 1 && b !== 11 ? 0 : a > 1 && a < 5 && (b < 12 || b > 14) ? 1 : 2]; }
+        return n === 1 ? f[0] : f[f.length - 1];
+      };
+      const cnt = (key, n) => `${num(n)}\u00a0${word(key, n)}`;
+
+      /* --- подсчёт --- */
+      const wrData = year => {
+        const inY = d => String(d || '').startsWith(year);
+        // «Игрок 1» и пустые имена в чемпионы не идут; «нико» и «Нико» — один человек
+        const dflt = new Set(); Object.values(I18N).forEach(x => ['p1_default', 'p2_default', 'd_p1', 'd_p2'].forEach(k => x[k] && dflt.add(x[k].toLowerCase())));
+        const seen = new Map();
+        const nm = n => { const s = String(n == null ? '' : n).trim(), k = s.toLowerCase(); if (!s || dflt.has(k)) return ''; if (!seen.has(k)) { const f = friendBy(s); seen.set(k, f ? f.name : s); } return seen.get(k); };
+        const add = (o, n, v = 1) => { n = nm(n); if (n) o[n] = (o[n] || 0) + v; };
+        // лидеры: по главному числу, при равенстве по второму; полное равенство делит первое место
+        const board = (main, sub = {}) => {
+          const l = Object.keys(main).filter(n => main[n] > 0).map(n => ({ n, v: main[n], s: sub[n] || 0 })).sort((a, b) => b.v - a.v || b.s - a.s);
+          return l.length ? { top: l.filter(x => x.v === l[0].v && x.s === l[0].s), rest: l.filter(x => x.v !== l[0].v || x.s !== l[0].s) } : null;
+        };
+        const dates = new Set(), sumOf = h => Number(h.billTotal) || (h.rows || []).reduce((a, r) => a + (Number(r.total) || 0), 0);
+
+        const din = (state.history || []).filter(h => inY(h.isoDate)), places = {}, pays = {}, cover = {}, spend = {}, dinN = {};
+        let spent = 0, big = null;
+        din.forEach(h => {
+          const s = sumOf(h), rows = h.rows || [], pl = String(h.restaurant || '').trim(); dates.add(h.isoDate.slice(0, 10));
+          spent += s; if (pl) places[pl] = (places[pl] || 0) + 1; if (!big || s > big.s) big = { s, pl };
+          rows.forEach(r => { add(spend, r.person, Number(r.total) || 0); add(dinN, r.person); });
+          if (h.payer && rows.length > 1) { const own = rows.find(r => r.person === h.payer); const c = s - (own ? Number(own.total) || 0 : 0); if (c > 0) { add(cover, h.payer, c); add(pays, h.payer); } }
+        });
+        const place = Object.entries(places).sort((a, b) => b[1] - a[1])[0];
+
+        const b = state.billiard || {}, days = (b.days || []).filter(d => inY(d.date)).slice();
+        if ((Number(b.cur1) || Number(b.cur2)) && inY(b.date || localISO())) days.push({ date: b.date || localISO(), s1: b.cur1, s2: b.cur2, n1: p1Name(), n2: p2Name(), fr: b.fr });
+        const bDays = {}, bFr = {}; let frames = 0, ms = 0;
+        days.forEach(d => {
+          const s1 = Number(d.s1) || 0, s2 = Number(d.s2) || 0; dates.add(String(d.date).slice(0, 10)); frames += s1 + s2;
+          (d.fr || []).forEach(f => { if (f.ms > 0 && f.ms < 5400000) ms += f.ms; });
+          bSplit((d.n1 || '').trim() || p1Name()).forEach(n => { add(bDays, n, s1 > s2 ? 1 : 0); add(bFr, n, s1); });
+          bSplit((d.n2 || '').trim() || p2Name()).forEach(n => { add(bDays, n, s2 > s1 ? 1 : 0); add(bFr, n, s2); });
+        });
+
+        const jk = ((state.joker && state.joker.history) || []).filter(g => inY(g.date)), jWin = {}, jPl = {};
+        jk.forEach(g => { dates.add(g.date.slice(0, 10)); (g.players || []).forEach(p => add(jPl, p)); (g.winners || []).forEach(w => add(jWin, w)); });
+
+        const log = (G().log || []).filter(l => inY(l.date)), imp = log.filter(l => l.kind === 'imp'), croc = log.filter(l => l.kind === 'croc'), duel = log.filter(l => l.kind === 'duel' && !l.bot);
+        const im = {}, dw = {};
+        imp.forEach(l => { (l.players || []).forEach(p => nm(p)); (l.impostors || []).forEach(i => add(im, typeof i === 'number' ? (l.players || [])[i] : i)); });
+        duel.forEach(l => { if (l.w === 0) add(dw, l.p1); else if (l.w === 1) add(dw, l.p2); });
+        [...imp, ...croc, ...duel].forEach(l => dates.add(l.date.slice(0, 10)));
+        
+        return { year, dates, people: [...seen.values()], din, spent, big, place, sponsor: board(cover, pays), pays, spender: board(spend, dinN), dinN,
+          frames, ms, king: board(bFr, bDays), bDays, jk, joker: board(jWin), jPl,
+          games: imp.length + croc.length + duel.length, imp: board(im), croc, duel: board(dw) };
+      };
+      const names = b => { const l = b.top.map(x => x.n); return l.length > 2 ? l.join(', ') : l.join(` ${t('wr_and')} `); };
+
+      const wrCards = D => {
+        const C = [{ k: 'cover', c: ['#5e5ce6', '#bf5af2'] }], hero = [];
+        const champ = (o) => { C.push({ k: 'champ', ...o }); hero.push({ e: o.e, l: o.title, n: names(o.b), c: o.c[0] }); };
+        if (D.din.length) C.push({ k: 'num', c: ['#ff9f0a', '#ff375f'], title: t('wr_din'), n: D.din.length, w: word('wr_p_din', D.din.length), rows: [
+          [t('wr_spent'), gel(D.spent)], D.place && [t('wr_place'), D.place[0], D.place[1] > 1 ? `×${D.place[1]}` : ''],
+          D.din.length > 1 && [t('wr_big'), gel(D.big.s), D.big.pl], D.din.length > 1 && [t('wr_avg'), gel(D.spent / D.din.length)]].filter(Boolean) });
+        if (D.sponsor) { const x = D.sponsor.top[0]; champ({ c: ['#30d158', '#0a9396'], e: '💸', title: t('wr_sponsor'), b: D.sponsor, big: cnt('wr_p_bill', D.pays[x.n]), note: t('wr_covered', { x: gel(x.v) }), v: y => gel(y.v), s: y => cnt('wr_p_bs', D.pays[y.n]) }); }
+        else if (D.spender) { const x = D.spender.top[0]; champ({ c: ['#30d158', '#0a9396'], e: '🍽', title: t('wr_spender'), b: D.spender, big: gel(x.v), note: cnt('wr_p_din', D.dinN[x.n]), v: y => gel(y.v), s: y => cnt('wr_p_din', D.dinN[y.n]) }); }
+        // король бильярда считается по партиям, как в «Сводке»
+        if (D.king) { const x = D.king.top[0], h = Math.round(D.ms / 3600000); champ({ c: ['#0a84ff', '#5e5ce6'], e: '🎱', title: t('wr_king'), b: D.king, big: cnt('wr_p_fw', x.v), note: [x.s > 0 && cnt('wr_p_day', x.s), h > 0 && t('wr_table', { x: t('wr_h', { n: num(h) }) })].filter(Boolean).join(' · '), v: y => cnt('wr_p_fr', y.v), s: y => y.s ? cnt('wr_p_ds', y.s) : '' }); }
+        if (D.joker) { const x = D.joker.top[0]; champ({ c: ['#ff375f', '#ff9f0a'], e: '🃏', title: t('wr_jking'), b: D.joker, big: cnt('wr_p_win', x.v), note: cnt('wr_p_gm', D.jPl[x.n]), v: y => cnt('wr_p_win', y.v), s: y => cnt('wr_p_gm', D.jPl[y.n]) }); }
+        if (D.games) {
+          const gs = D.croc.map(l => Number(l.guessed) || 0), sum = gs.reduce((a, b) => a + b, 0);
+          C.push({ k: 'num', c: ['#bf5af2', '#ff375f'], title: t('wr_games'), n: D.games, w: word('wr_p_play', D.games), rows: [
+            D.imp && [t('wr_imp'), names(D.imp), `×${D.imp.top[0].v}`], D.duel && [t('wr_duel'), names(D.duel), cnt('wr_p_win', D.duel.top[0].v)],
+            sum && [t('wr_croc'), cnt('wr_p_word', sum)], sum && [t('wr_rec'), cnt('wr_p_word', Math.max(...gs))]].filter(Boolean) });
+          if (D.imp) hero.push({ e: '🕵️', l: t('wr_imp'), n: names(D.imp), c: '#bf5af2' });
+          if (D.duel) hero.push({ e: '🎲', l: t('wr_duel'), n: names(D.duel), c: '#64d2ff' });
+        }
+        if (hero.length > 1) C.push({ k: 'heroes', c: ['#ffd60a', '#ff6b00'], title: t('wr_heroes'), rows: hero });
+        return C;
+      };
+
+      /* --- рисование: 1080 × 1440 --- */
+      const W = 1080, H = 1440, PAD = 84, K = new Path2D('M250 16L249 10L245 5L240 1L234 0L16 0L10 1L6 4L3 7L0 13L0 984L1 990L4 994L10 999L16 1000L234 1000L240 999L244 996L247 993L250 987L250 16ZM1066 27L1070 20L1070 11L1064 4L1056 0L777 0L769 2L334 479L331 484L330 490L330 797L333 804L340 810L348 811L356 808L1066 27ZM1076 1000L1084 998L1090 992L1092 983L1090 976L752 520L746 515L738 514L732 515L727 519L586 674L583 678L582 684L582 688L585 694L807 994L812 998L820 1000L1076 1000Z');
+      const font = (s, w = 700) => `${w} ${s}px -apple-system, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif`;
+      const rgba = (hex, a) => { const v = parseInt(hex.slice(1), 16); return `rgba(${v >> 16}, ${v >> 8 & 255}, ${v & 255}, ${a})`; };
+      const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+      // строка ужимается до min, дальше обрезается многоточием
+      const text = (g, s, x, y, max, size, { w = 700, c = '#fff', al = 'left', min = size * .55 } = {}) => {
+        s = String(s); g.textAlign = al; g.fillStyle = c; g.font = font(size, w);
+        const m = g.measureText(s).width; if (m > max) { size = Math.max(min, size * max / m * .985); g.font = font(size, w); }
+        if (g.measureText(s).width > max + 1) { let a = Array.from(s); while (a.length > 1 && g.measureText(a.join('').trimEnd() + '…').width > max) a.pop(); s = a.join('').trimEnd() + '…'; }
+        g.fillText(s, x, y); return g.measureText(s).width;
+      };
+      const glow = (g, x, y, r, c, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(c, a)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(0, 0, W, H); };
+      const glass = (g, x, y, w, h, r, lw = 3) => {
+        const f = g.createLinearGradient(0, y, 0, y + h); f.addColorStop(0, 'rgba(255,255,255,.16)'); f.addColorStop(1, 'rgba(255,255,255,.04)');
+        const s = g.createLinearGradient(x, y, x + w, y + h); s.addColorStop(0, 'rgba(255,255,255,.7)'); s.addColorStop(.5, 'rgba(255,255,255,.1)'); s.addColorStop(1, 'rgba(255,255,255,.4)');
+        rr(g, x, y, w, h, r); g.fillStyle = f; g.fill(); g.strokeStyle = s; g.lineWidth = lw; g.stroke();
+      };
+      // вложенные стеклянные квадраты, как на логотипе
+      const nest = (g, cx, cy, size) => [1, .76, .578, .439].forEach((k, i) => { const s = size * k; glass(g, cx - s / 2, cy - s / 2, s, s, s * .225, 4 - i * .5); });
+      const kMark = (g, x, y, h, a = 1) => { g.save(); g.translate(x, y); g.scale(h / 1000, h / 1000); g.fillStyle = `rgba(255,255,255,${a})`; g.fill(K); g.restore(); };
+      const KW = 1.07;
+      const ava = (g, n, cx, cy, d) => {
+        const f = friendBy(n), e = f && f.emoji; g.beginPath(); g.arc(cx, cy, d / 2, 0, 7); g.fillStyle = e ? 'rgba(255,255,255,.16)' : colorFor(n); g.fill();
+        g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = font(d * (e ? .6 : .46), 700); g.fillText(e || initial(n), cx, cy + d * .03); g.textBaseline = 'alphabetic';
+      };
+      const draw = (c, D) => {
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), M = W - PAD * 2;
+        g.fillStyle = '#0a0a13'; g.fillRect(0, 0, W, H); glow(g, 160, 0, 1150, c.c[0], .6); glow(g, W, H, 1000, c.c[1], .34);
+        const foot = () => { kMark(g, PAD, 1330, 44, .9); text(g, 'Kvela', PAD + 44 * KW + 18, 1366, 400, 40, { c: 'rgba(255,255,255,.9)' }); };
+        const top = s => { text(g, s, PAD, 138, 700, 52); text(g, D.year, W - PAD, 138, 200, 52, { al: 'right', w: 600, c: 'rgba(255,255,255,.6)' }); };
+        // список на стекле: левая подпись, правое значение
+        const panel = (y, n, h) => glass(g, PAD - 24, y, M + 48, n * h + 24, 48);
+        if (c.k === 'cover') {
+          nest(g, W / 2, 440, 640); glow(g, W / 2, 440, 330, '#8fa4ff', .4); kMark(g, W / 2 - 78 * KW, 440 - 78, 156);
+          text(g, t('wr_cover'), W / 2, 878, M, 64, { al: 'center', w: 600, c: 'rgba(255,255,255,.75)' });
+          text(g, D.year, W / 2, 1090, M, 236, { al: 'center', w: 800 });
+          text(g, [D.dates.size && cnt('wr_p_eve', D.dates.size), D.people.length > 1 && cnt('wr_p_ppl', D.people.length)].filter(Boolean).join(' · '), W / 2, 1180, M, 46, { al: 'center', w: 600, c: 'rgba(255,255,255,.75)' });
+          const l = D.people.slice(0, 8), d = 88, s = 100, x0 = W / 2 - (l.length - 1) * s / 2; if (l.length > 1) l.forEach((n, i) => ava(g, n, x0 + i * s, 1278, d));
+          kMark(g, W / 2 - 74, 1362, 34, .8); text(g, 'Kvela', W / 2 - 24, 1390, 300, 34, { c: 'rgba(255,255,255,.8)' });
+          return cv;
+        }
+        top(c.k === 'champ' ? '' : c.title); foot();
+        if (c.k === 'num') {
+          g.save(); g.globalAlpha = .5; nest(g, W - 170, 430, 760); g.restore();
+          const n = c.rows.length, h = 130, y = 1290 - n * h - 24;
+          text(g, num(c.n), PAD - 10, y - 170, M, 400, { w: 800 }); text(g, c.w, PAD, y - 70, M, 72);
+          panel(y, n, h);
+          c.rows.forEach(([a, b, s], i) => {
+            const yy = y + 12 + i * h; if (i) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(PAD + 8, yy, M - 16, 2); }
+            const sw = s ? Math.min(330, (g.font = font(40, 600), g.measureText(s).width)) : 0;
+            text(g, a, PAD + 8, yy + 48, M - 16, 34, { w: 500, c: 'rgba(255,255,255,.65)' });
+            const bw = text(g, b, PAD + 8, yy + 104, M - 16 - (sw ? sw + 24 : 0), 50);
+            if (s) text(g, s, PAD + 8 + bw + 24, yy + 104, sw + 2, 40, { min: 32, w: 600, c: 'rgba(255,255,255,.6)' });
+          });
+        } else if (c.k === 'champ') {
+          const rest = c.b.rest.slice(0, 3), dy = (3 - rest.length) * 44, tl = c.b.top.slice(0, 3), cy = 348 + dy;
+          nest(g, W / 2, cy, 520); glow(g, W / 2, cy, 300, c.c[0], .5);
+          if (tl.length === 1) ava(g, tl[0].n, W / 2, cy, 200); else tl.forEach((x, i) => ava(g, x.n, W / 2 + (i - (tl.length - 1) / 2) * 150, cy, 140));
+          g.font = font(104); g.textAlign = 'center'; g.fillText('👑', W / 2, cy - 112);
+          text(g, `${c.e} ${c.title}`, W / 2, cy + 344, M, 48, { al: 'center', w: 600, c: 'rgba(255,255,255,.8)' });
+          text(g, names(c.b), W / 2, cy + 462, M, 118, { al: 'center', w: 800, min: 56 });
+          text(g, c.big, W / 2, cy + 542, M, 54, { al: 'center' });
+          if (c.note) text(g, c.note, W / 2, cy + 602, M, 38, { al: 'center', w: 500, c: 'rgba(255,255,255,.65)' });
+          if (rest.length) {
+            const h = 86, y = 1290 - rest.length * h - 24; panel(y, rest.length, h);
+            rest.forEach((x, i) => {
+              const m = y + 12 + i * h + h / 2; if (i) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(PAD + 8, m - h / 2, M - 16, 2); }
+              text(g, i + 1 + c.b.top.length, PAD + 8, m + 14, 50, 38, { c: 'rgba(255,255,255,.55)' }); ava(g, x.n, PAD + 88, m, 60);
+              const vw = text(g, c.v(x), W - PAD - 8, m + 14, 320, 40, { al: 'right' }), nw = text(g, x.n, PAD + 136, m + 14, M - 170 - vw, 42), s = c.s(x);
+              const free = M - 144 - vw - nw - 50; if (s && (g.font = font(32, 500), g.measureText(s).width) < free) text(g, s, PAD + 136 + nw + 22, m + 13, free, 32, { w: 500, c: 'rgba(255,255,255,.5)' });
+            });
+          }
+        } else {
+          const n = c.rows.length, h = Math.min(206, 1080 / n), y = 200 + (1090 - n * h) / 2; g.save(); g.globalAlpha = .4; nest(g, W - 120, 260, 700); g.restore();
+          c.rows.forEach((r, i) => {
+            const yy = y + i * h, b = h - 22; glass(g, PAD - 24, yy, M + 48, b, 44); g.fillStyle = rgba(r.c, .14); g.fill();
+            g.font = font(b * .5); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(r.e, PAD + 60, yy + b / 2 + 4); g.textBaseline = 'alphabetic';
+            text(g, r.l, PAD + 140, yy + b / 2 - 20, M - 150, 36, { w: 500, c: 'rgba(255,255,255,.7)' }); text(g, r.n, PAD + 140, yy + b / 2 + 44, M - 150, 60, { w: 800 });
+          });
+        }
+        return cv;
+      };
+
+      /* --- окно --- */
+      let wr = null;
+      const free = q => q && q.cards.forEach(c => { if (c.url) URL.revokeObjectURL(c.url); });
+      const paint = async (q, i) => {
+        const c = q.cards[i], cv = draw(c, q.D), blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .93)); cv.width = cv.height = 0;
+        if (q !== wr || !blob) return;
+        c.file = new File([blob], `Kvela-${q.D.year}-${i + 1}.jpg`, { type: 'image/jpeg' }); c.url = URL.createObjectURL(blob);
+        const im = $('wrTrack').children[i].firstElementChild; im.onload = () => im.classList.add('in'); im.src = c.url;
+      };
+      const idx = () => { const tr = $('wrTrack'), a = tr.children; return a.length > 1 ? Math.max(0, Math.min(a.length - 1, Math.round(tr.scrollLeft / (a[1].offsetLeft - a[0].offsetLeft)))) : 0; };
+      const wrOpen = async year => {
+        free(wr); const D = wrData(year), q = wr = { D, cards: wrCards(D), i: 0 }, n = q.cards.length;
+        $('wrTitle').textContent = t('wr_title', { y: year });
+        $('wrTrack').innerHTML = q.cards.map(c => `<div class="wr-card" style="background:linear-gradient(150deg, ${rgba(c.c[0], .55)}, #0a0a13 70%)"><img alt="" draggable="false"></div>`).join('');
+        $('wrDots').innerHTML = q.cards.map((c, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
+        const all = $('wrAll'); all.textContent = t('wr_all', { n }); all.disabled = true; all.classList.toggle('hidden', n < 2);
+        await paint(q, 0); if (q !== wr) return;
+        openSheet('wrapSheet'); $('wrTrack').scrollLeft = 0;
+        await new Promise(r => setTimeout(r, 480)); // остальные рисуем, когда окно уже выехало
+        for (let i = 1; i < n && q === wr; i++) { await paint(q, i); await new Promise(r => setTimeout(r, 30)); }
+        if (q === wr) all.disabled = false;
+      };
+      $('wrTrack').addEventListener('scroll', () => { if (!wr) return; const i = idx(); if (i === wr.i) return; wr.i = i; [...$('wrDots').children].forEach((d, j) => d.classList.toggle('on', j === i)); haptic('select'); }, { passive: true });
+      const send = async files => {
+        if (!files.length) return;
+        if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); haptic('success'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+        files.forEach(f => { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); });
+        toast(t('wr_hold'));
+      };
+      const _cs = closeSheet;
+      closeSheet = function (id) { const r = _cs.apply(this, arguments); if (id === 'wrapSheet' && wr) { const q = wr; wr = null; setTimeout(() => { free(q); if (!wr) $('wrTrack').innerHTML = ''; }, 600); } return r; };
+      Object.assign(actions, {
+        'wr-open': el => wrOpen(el.dataset.v),
+        'wr-share': () => { const c = wr && wr.cards[idx()]; if (c && c.file) send([c.file]); },
+        'wr-share-all': () => { if (wr) send(wr.cards.map(c => c.file).filter(Boolean)); },
+      });
+
+      /* --- входы: всегда в сводке, а с 15 декабря по 31 января ещё и в профиле --- */
+      const has = y => { const D = wrData(y); return !!(D.din.length || D.frames || D.jk.length || D.games); };
+      const _ra = renderAnalytics;
+      renderAnalytics = function () {
+        _ra.apply(this, arguments);
+        let b = $('wrBanner'); if (!b) { $('analyticsContent').insertAdjacentHTML('beforebegin', '<button class="wr-banner" id="wrBanner" data-action="wr-open"></button>'); b = $('wrBanner'); }
+        b.dataset.v = analyticsYear; b.classList.toggle('hidden', !has(analyticsYear));
+        b.softHTML = `<span class="grow"><b>✨ ${t('wr_title', { y: analyticsYear })}</b><small>${t('wr_sub')}</small></span><span class="chev">›</span>`;
+      };
+      const row = document.createElement('button'); row.className = 'wr-banner'; row.id = 'wrRow'; row.dataset.action = 'wr-open';
+      $('meSheet').querySelector('.me-top').after(row);
+      const season = () => {
+        const d = new Date(), m = d.getMonth(), y = String(m === 0 ? d.getFullYear() - 1 : d.getFullYear()), on = (m === 0 || (m === 11 && d.getDate() >= 15)) && has(y);
+        row.classList.toggle('hidden', !on); if (!on) return; row.dataset.v = y;
+        row.softHTML = `<span class="grow"><b>✨ ${t('wr_title', { y })}</b><small>${t('wr_sub')}</small></span><span class="chev">›</span>`;
+      };
+      const _os = openSheet; openSheet = function (id) { if (id === 'meSheet') season(); return _os.apply(this, arguments); };
+      const _al = applyLang; applyLang = function () { _al.apply(this, arguments); season(); };
     }
 
     /* ---------- Старт ---------- */
