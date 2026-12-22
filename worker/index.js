@@ -117,7 +117,7 @@ export class Room {
   async save() { await this.ctx.storage.put('s', this.s); }
   view(excl) {
     const online = [...new Set(this.ctx.getWebSockets().filter(w => w !== excl && w.readyState === 1).map(w => (w.deserializeAttachment() || {}).name).filter(Boolean))];
-    return { code: this.s.code, host: this.s.host, items: this.s.items, members: this.s.members, photos: this.s.photos || {}, opts: this.s.opts || null, pay: this.s.pay || '', online, closed: !!this.s.closed };
+    return { code: this.s.code, host: this.s.host, items: this.s.items, members: this.s.members, photos: this.s.photos || {}, opts: this.s.opts || null, seen: this.s.seen || [], pay: this.s.pay || '', online, closed: !!this.s.closed };
   }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
   broadcast(excl) { const v = { t: 'state', s: this.view(excl) }; this.ctx.getWebSockets().forEach(w => { if (w !== excl) this.send(w, v); }); }
@@ -147,6 +147,7 @@ export class Room {
         this.s.members = this.s.members.map(m => m === this.s.host ? name : m); this.s.host = name;
       }
       if (!this.s.members.includes(name)) this.s.members.push(name);
+      this.s.seen = this.s.seen || []; if (!this.s.seen.includes(name)) this.s.seen.push(name);
       await this.save();
       this.send(pair[1], { t: 'hello', me: name, isHost });
       this.broadcast();
@@ -169,6 +170,8 @@ export class Room {
       this.ctx.getWebSockets().forEach(w => { if (w !== ws) { try { w.send(out); } catch (e) {} } });
       return;
     }
+    // счёт ведёт только создатель комнаты, остальные смотрят
+    if (!me.isHost && !['photo', 'sub'].includes(m.t)) return;
     if (m.t === 'add') {
       if (s.items.length >= 300) return;
       const name = cut(m.name, 60); if (!name) return;
@@ -186,6 +189,10 @@ export class Room {
       if (!me.isHost) return;
       const name = cut(m.name, 24); if (!name || s.members.includes(name) || s.members.length >= 40) return;
       s.members.push(name);
+    } else if (m.t === 'unmember') { // вписанного по ошибке можно убрать, пока его телефона нет в комнате
+      const name = cut(m.name, 24); if (name === s.host || !s.members.includes(name) || this.ctx.getWebSockets().some(w => (w.deserializeAttachment() || {}).name === name)) return;
+      s.members = s.members.filter(x => x !== name); s.seen = (s.seen || []).filter(x => x !== name); s.items.forEach(it => { it.c = (it.c || []).filter(x => x !== name); });
+      if (s.photos) delete s.photos[name]; if (s.subs) delete s.subs[name];
     } else if (m.t === 'qty') {
       const it = s.items.find(x => x.id === m.id); if (!own(it)) return;
       it.qty = Math.max(0, Math.min(99, it.qty + (m.d > 0 ? 1 : -1)));
@@ -195,7 +202,7 @@ export class Room {
       s.items = s.items.filter(x => x !== it);
     } else if (m.t === 'opts') {
       const n = v => Math.max(0, Math.min(1000, Math.round(Number(v) * 100) / 100 || 0));
-      s.opts = { svc: Math.min(100, n(m.svc)), tip: n(m.tip) };
+      s.opts = { svc: Math.min(100, n(m.svc)), tip: n(m.tip), place: cut(m.place, 60), payer: s.members.includes(m.payer) ? m.payer : '' };
     } else if (m.t === 'sub') {
       if (!okSub(m.sub) || JSON.stringify(m.sub).length > 2000) return;
       s.subs = s.subs || {}; s.subs[me.name] = { sub: m.sub, lang: String(m.lang || '').slice(0, 2) }; await this.save(); await this.paySubs(); return;
