@@ -3898,6 +3898,40 @@ var qrcode = function() {
     .gb-m { display: flex; align-items: center; gap: 10px; min-height: 46px; }
     .gb-m + .gb-m { border-top: .5px solid var(--hairline); }
 </style>
+<style>
+    /* ===== 5.4: счёт помещается на экран целиком, «меню» и «Итог» стоят сразу под «Новой позицией» ===== */
+    body.with-bar, body.with-bar.bar-empty { padding-bottom: calc(var(--safe-b) + 84px); }
+    #billPane > .card { padding: 12px 14px; }
+    #billPane #orderBar, body.locked #billPane #orderBar { position: static; width: 100%; transform: none; opacity: 1; visibility: visible; pointer-events: auto; padding: 0; gap: 8px; background: none; box-shadow: none; border-radius: 0; }
+    #orderBar .icon-btn { position: relative; width: 60px; height: 52px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 .5px var(--hairline); }
+    #orderBar .btn-primary { height: 52px; padding: 0 18px; border-radius: 18px; transition: background .25s ease; }
+    #orderBar.empty .btn-primary { background: var(--card); color: var(--muted); box-shadow: inset 0 0 0 .5px var(--hairline); }
+    #barCount { position: absolute; top: -5px; right: -4px; min-width: 21px; height: 21px; padding: 0 6px; border-radius: 11px; background: var(--ok); color: #fff; font-size: 12px; font-weight: 800; line-height: 21px; text-align: center; }
+    #orderBar.empty #barCount { display: none; }
+    .ppl-row, #dishConsumers { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; }
+    .ppl-row::-webkit-scrollbar, #dishConsumers::-webkit-scrollbar { display: none; }
+    .ppl-row { align-items: center; min-height: 36px; margin-top: 8px; }
+    .ppl-row > .chips { flex: none; flex-wrap: nowrap; }
+    .ppl-row .chip, #dishConsumers .chip { flex: none; white-space: nowrap; }
+    .chip.person.here::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; margin-left: -4px; }
+    html.room-live body:not(.room-guest) #roomBanner { display: none; }
+    .room-btn.live.wait { background: #ff9f0a; }
+    #billPane .qty-chips .chip, #billPane .stepper button, #billPane .stepper input { height: 42px; }
+    #billPane .field-label { margin: 10px 0 6px !important; }
+    #billPane .btn-lg { margin-top: 12px !important; padding: 13px 18px; }
+    #billPane .round-add { width: 44px; height: 44px; }
+    #billPane .card input:not(.title-input) { padding-top: 10px; padding-bottom: 10px; }
+    @media (max-height: 760px) { #billPane .add-title { display: none; } #billPane .qty-chips .chip, #billPane .stepper button, #billPane .stepper input { height: 38px; } #orderBar .btn-primary, #orderBar .icon-btn { height: 46px; } }
+    @media (max-height: 700px) { #billPane .field-label { height: 0; margin: 10px 0 0 !important; overflow: hidden; } #billPane > .card { padding: 8px 14px; margin-bottom: 8px; } #billPane .ppl-row { margin-top: 4px; } #billPane .btn-lg { margin-top: 10px !important; padding: 11px 18px; } body.with-bar header { margin-bottom: 8px; } }
+    /* фото чека: тихая строка вместо яркой карточки */
+    #receiptBox { margin-top: 10px; }
+    .rc-q { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; background: none; color: var(--muted); font-size: 15px; font-weight: 500; }
+    .rc-q svg { width: 19px; height: 19px; flex: none; }
+    #paidHead h3, #paidCount .pill { white-space: nowrap; }
+    #payHelp { margin: 0 0 8px; }
+    #paidHead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pn-pop input { margin: 14px 0; text-align: center; font-size: 20px; font-weight: 700; }
+  </style>
 </head>
 <body>
   <div class="bg"><i class="tint t-order"></i><i class="tint t-apps"></i><i class="tint t-games"></i></div>
@@ -3923,20 +3957,15 @@ var qrcode = function() {
       <div id="billPane">
       <div class="card">
         <div class="row" style="gap:10px;"><input id="restaurantInput" class="title-input grow" data-i18n-ph="restaurant_ph" autocomplete="off" enterkeyhint="done" /><button class="room-btn" data-action="open-room" aria-label="Room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5a6.3 6.3 0 0 1 12.4 0"/><path d="M16.2 4.9a3.4 3.4 0 0 1 0 6.2M18.4 13.6a6.3 6.3 0 0 1 2.8 5.9"/></svg></button></div>
-        <div class="section-title" style="margin:14px 0 10px;">
-          <h3 data-i18n="people_title"></h3>
-          <span class="muted" id="peopleCount"></span>
-        </div>
-        <div class="chips" id="peopleChips"></div>
-        <div class="chips" id="friendSugg" style="margin-top:10px;"></div>
-        <div class="row" style="margin-top:12px;">
+        <div class="ppl-row"><div class="chips" id="peopleChips"></div><div class="chips" id="friendSugg"></div></div>
+        <div class="row" style="margin-top:10px;">
           <input id="personInput" data-i18n-ph="person_ph" autocomplete="off" enterkeyhint="done" />
           <button class="round-add btn-primary" data-action="add-person" aria-label="+">+</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="section-title"><h3 data-i18n="add_item_title"></h3></div>
+        <div class="section-title add-title" style="margin-bottom:8px;"><h3 data-i18n="add_item_title"></h3></div>
         <div class="row">
           <input id="dishName" class="grow" data-i18n-ph="dish_ph" autocomplete="off" enterkeyhint="next" />
           <input id="dishPrice" type="text" inputmode="decimal" data-i18n-ph="price_ph" autocomplete="off" enterkeyhint="done" style="width:104px; flex:none;" />
@@ -3961,14 +3990,12 @@ var qrcode = function() {
         <button class="btn-primary btn-block btn-lg" style="margin-top:16px;" data-action="add-dish" data-i18n="add_btn"></button>
       </div>
 
-      <div class="card">
-        <div class="section-title">
-          <h3 data-i18n="order_title"></h3>
-          <span class="muted" id="subtotalText"></span>
-        </div>
-        <div id="itemsList"></div>
-        <div class="faint" id="swipeHint" style="text-align:center; margin-top:6px;" data-i18n="swipe_hint"></div>
-      </div>
+      <div class="order-bar" id="orderBar">
+    <button class="icon-btn" data-action="open-list" aria-label="List">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span id="barCount"></span>
+    </button>
+    <button class="btn-primary" data-action="open-summary"><span data-i18n="btn_summary"></span><span id="barTotal">0 ₾</span></button>
+  </div>
       </div>
 
       <div id="fxPane" class="hidden">
@@ -4095,14 +4122,6 @@ var qrcode = function() {
     </section>
   </div>
 
-  <!-- Кнопка итога -->
-  <div class="order-bar glass" id="orderBar">
-    <button class="icon-btn" data-action="open-list" aria-label="List">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
-    </button>
-    <button class="btn-primary" data-action="open-summary"><span data-i18n="btn_summary"></span><span id="barTotal">0 ₾</span></button>
-  </div>
-
   <!-- Вкладки -->
   <nav class="tabbar glass" id="tabbar">
     <div class="tab-thumb" id="tabThumb"></div>
@@ -4121,6 +4140,7 @@ var qrcode = function() {
       <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 data-i18n="me_title"></h2><button class="close-btn" data-action="close-sheet">✕</button></div></div>
       <div class="sheet-body">
         <div class="me-top"><label class="me-av-wrap"><div class="me-av" id="meAv"></div><span class="me-cam"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4.5 7.6 6.5H5A2.5 2.5 0 0 0 2.5 9v9A2.5 2.5 0 0 0 5 20.5h14a2.5 2.5 0 0 0 2.5-2.5V9A2.5 2.5 0 0 0 19 6.5h-2.6L15 4.5zm3 4.3a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zm0 2a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z"/></svg></span><input type="file" accept="image/*" id="mePhoto" hidden /></label><div style="flex:1; min-width:0;"><input id="meName" autocomplete="off" enterkeyhint="done" data-i18n-ph="me_name_ph" /><button class="btn-plain hidden" id="mePhotoDel" data-action="me-photo-del" style="font-size:13px; padding:6px 2px 0;" data-i18n="me_photo_del"></button></div></div>
+        <div class="card"><div class="field-label" data-i18n="pn"></div><input id="mePhone" inputmode="numeric" maxlength="40" autocomplete="off" enterkeyhint="done" data-i18n-ph="pn_ph" /><div class="faint" style="margin-top:8px; line-height:1.35;" data-i18n="pn_sub"></div></div>
         <div class="card" style="padding-top:4px; padding-bottom:4px;">
           <button class="list-row" data-action="open-friends"><span>👥&nbsp; <span data-i18n="friends"></span></span><span class="chev">›</span></button>
           <button class="list-row" data-action="open-history"><span>🕘&nbsp; <span data-i18n="tab_history"></span></span><span class="chev">›</span></button>
@@ -4413,37 +4433,16 @@ var qrcode = function() {
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-bottom:4px;"><h3 data-i18n="who_pays"></h3><span id="paidCount"></span></div>
+          <div class="section-title" style="margin-bottom:4px;"><span id="paidHead"><h3 data-i18n="who_pays"></h3><button class="qmark hidden" id="payQ" data-action="qhelp" data-v="payHelp" aria-label="?">?</button></span><span id="paidCount"></span></div>
+          <div class="qhelp hidden" id="payHelp"></div>
           <div id="sharesList"></div>
         </div>
 
-        <div class="card">
-          <div class="field-label" data-i18n="who_paid"></div>
-          <div class="chips" id="payerChips" style="margin-bottom:14px;"></div>
-          <div class="muted" data-i18n="transfer_to"></div>
-          <div class="between" style="margin-top:6px;">
-            <strong id="phoneText" style="font-size:20px; letter-spacing:0.02em; -webkit-user-select:text; user-select:text;"></strong>
-            <input id="phoneInput" class="hidden" inputmode="numeric" autocomplete="off" enterkeyhint="done" />
-            <div class="row" style="flex:none;">
-              <button class="icon-btn" data-action="edit-phone" aria-label="Edit">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-              </button>
-              <button class="icon-btn" data-action="copy-phone" aria-label="Copy">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card rc-card">
-          <div class="section-title" style="margin-bottom:10px;"><h3><span class="rc-emo">🧾</span><span data-i18n="receipt"></span></h3></div>
-          <div id="receiptBox"></div>
           <input type="file" id="receiptCam" accept="image/*" capture="environment" class="hidden" />
-          <input type="file" id="receiptLib" accept="image/*" class="hidden" />
-        </div>
 
         <button class="btn-primary btn-block btn-lg" data-action="share" data-i18n="share"></button>
         <button class="btn-block btn-lg" style="margin-top:10px;" id="saveDinnerBtn" data-action="save-dinner"></button>
+        <div id="receiptBox"></div>
         <button class="btn-danger btn-block" style="margin-top:6px;" data-action="new-dinner" data-i18n="new_dinner"></button>
       </div>
     </div>
@@ -4456,9 +4455,11 @@ var qrcode = function() {
       <div class="sheet-body">
         <div class="seg" id="listSeg" style="margin-bottom:12px;">
           <div class="seg-thumb"></div>
+          <button data-action="list-mode" data-v="edit" data-i18n="tab_edit"></button>
           <button data-action="list-mode" data-v="waiter" data-i18n="waiter_list"></button>
           <button data-action="list-mode" data-v="people" data-i18n="by_person"></button>
         </div>
+        <div id="listEdit"><div id="itemsList"></div><div class="faint" id="swipeHint" style="text-align:center; margin-top:6px;" data-i18n="swipe_hint"></div></div>
         <div class="card" id="listContent"></div>
       </div>
     </div>
@@ -4647,7 +4648,7 @@ var qrcode = function() {
     const I18N = {
       ru: {
         round_label: 'Округлять вверх до', round_none: 'Нет', who_paid: 'Кто заплатил в ресторане', payer_tag: 'платил',
-        receipt: 'Чек', take_photo: 'Сфотографировать', from_gallery: 'Из галереи', open_receipt: 'Посмотреть чек', retake: 'Переснять',
+        receipt: 'Чек', take_photo: 'Сфотографировать чек', from_gallery: 'Из галереи', open_receipt: 'Посмотреть чек', retake: 'Переснять',
         receipt_saved: 'Чек сохранён', receipt_err: 'Не получилось сохранить фото', tap_zoom: 'Нажми на чек, чтобы приблизить',
         friends: 'Друзья', friends_empty: 'Здесь появятся твои друзья', profile: 'Профиль', phone_ph: 'Номер для перевода',
         avatar: 'Аватар', friend_n: 'Друг', rating: 'Рейтинг',
@@ -4710,7 +4711,7 @@ var qrcode = function() {
       },
       ka: {
         round_label: 'დამრგვალება ზემოთ', round_none: 'არა', who_paid: 'ვინ გადაიხადა რესტორანში', payer_tag: 'გადაიხადა',
-        receipt: 'ჩეკი', take_photo: 'გადაღება', from_gallery: 'გალერეიდან', open_receipt: 'ჩეკის ნახვა', retake: 'ხელახლა გადაღება',
+        receipt: 'ჩეკი', take_photo: 'ჩეკის გადაღება', from_gallery: 'გალერეიდან', open_receipt: 'ჩეკის ნახვა', retake: 'ხელახლა გადაღება',
         receipt_saved: 'ჩეკი შენახულია', receipt_err: 'ფოტოს შენახვა ვერ მოხერხდა', tap_zoom: 'შეეხე ჩეკს გასადიდებლად',
         friends: 'მეგობრები', friends_empty: 'აქ გამოჩნდებიან შენი მეგობრები', profile: 'პროფილი', phone_ph: 'ნომერი გადარიცხვისთვის',
         avatar: 'ავატარი', friend_n: 'მეგობარი', rating: 'რეიტინგი',
@@ -4773,7 +4774,7 @@ var qrcode = function() {
       },
       en: {
         round_label: 'Round up to', round_none: 'No', who_paid: 'Who paid the restaurant', payer_tag: 'paid',
-        receipt: 'Receipt', take_photo: 'Take photo', from_gallery: 'From gallery', open_receipt: 'View receipt', retake: 'Retake',
+        receipt: 'Receipt', take_photo: 'Photograph the receipt', from_gallery: 'From gallery', open_receipt: 'View receipt', retake: 'Retake',
         receipt_saved: 'Receipt saved', receipt_err: "Couldn't save the photo", tap_zoom: 'Tap the receipt to zoom',
         friends: 'Friends', friends_empty: 'Your friends will appear here', profile: 'Profile', phone_ph: 'Number for transfers',
         avatar: 'Avatar', friend_n: 'Friend', rating: 'Leaderboard',
@@ -4836,7 +4837,7 @@ var qrcode = function() {
       },
       de: {
         round_label: 'Aufrunden auf', round_none: 'Nein', who_paid: 'Wer hat im Restaurant bezahlt', payer_tag: 'bezahlt',
-        receipt: 'Beleg', take_photo: 'Foto machen', from_gallery: 'Aus Galerie', open_receipt: 'Beleg ansehen', retake: 'Neu aufnehmen',
+        receipt: 'Beleg', take_photo: 'Beleg fotografieren', from_gallery: 'Aus Galerie', open_receipt: 'Beleg ansehen', retake: 'Neu aufnehmen',
         receipt_saved: 'Beleg gespeichert', receipt_err: 'Foto konnte nicht gespeichert werden', tap_zoom: 'Tippe auf den Beleg zum Zoomen',
         friends: 'Freunde', friends_empty: 'Hier erscheinen deine Freunde', profile: 'Profil', phone_ph: 'Nummer für Überweisungen',
         avatar: 'Avatar', friend_n: 'Freund', rating: 'Rangliste',
@@ -4929,7 +4930,7 @@ var qrcode = function() {
 
     /* ---------- Состояние (совместимо со старыми данными) ---------- */
     const defaultState = () => ({
-      lang: 'ka', langV2: true, theme: 'system', phone: '60701160619', restaurant: '', people: [],
+      lang: 'ka', langV2: true, theme: 'system', phone: '', restaurant: '', people: [],
       servicePct: 0, extraTipGel: 0, roundHalf: true, items: [], paidBy: {}, history: [],
       dinnerId: null,
       billiard: { p1: '', p2: '', cur1: 0, cur2: 0, date: localISO(), days: [] },
@@ -4997,7 +4998,7 @@ var qrcode = function() {
       const st = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * (emo ? 0.55 : 0.42))}px;` : '';
       return `<div class="avatar ${emo ? 'emo' : ''}" style="background:${colorFor(name)};${st}">${emo ? f.emoji : esc(initial(name))}</div>`;
     }
-    const payerPhone = () => { const f = state.payer && state.people.includes(state.payer) && friendBy(state.payer); return (f && f.phone) || state.phone; };
+    const isOldPhone = v => { let h = 7; for (const ch of String(v)) h = (h * 31 + ch.charCodeAt(0)) % 1000000007; return h === 625851722; }; // номер, который стоял по умолчанию до 5.4
 
     /* ---------- Расчёт ---------- */
     function roundUp(v) {
@@ -5190,9 +5191,8 @@ var qrcode = function() {
     function renderOrder() {
       const ri = $('restaurantInput');
       if (document.activeElement !== ri) ri.value = state.restaurant || '';
-      $('peopleCount').textContent = state.people.length ? String(state.people.length) : '';
       $('peopleChips').softHTML = state.people.length
-        ? state.people.map((p, i) => `<span class="chip person">${window.pAv ? window.pAv(p) : ''}${esc(p)}<button class="chip-x" data-action="rm-person" data-i="${i}" aria-label="×">✕</button></span>`).join('')
+        ? state.people.map((p, i) => `<span class="chip person ${inRoom() && (rs.online || []).includes(p) ? 'here' : ''}">${window.pAv ? window.pAv(p) : ''}${esc(p)}<button class="chip-x" data-action="rm-person" data-i="${i}" aria-label="×">✕</button></span>`).join('')
         : `<span class="muted">${t('no_people')}</span>`;
       const meN = window.akMe ? window.akMe() : '', canMe = !!meN && !state.people.includes(meN);
       $('friendSugg').softHTML = canMe ? `<button class="chip ghost add-me" data-action="add-me">${window.pAv ? window.pAv(meN) : ''}+ ${esc(t('add_me'))}</button>` : '';
@@ -5206,7 +5206,7 @@ var qrcode = function() {
     function renderItems() {
       const c = computeShares();
       const list = $('itemsList');
-      $('subtotalText').textContent = state.items.length ? money(c.subtotal) : '';
+      $('barCount').textContent = state.items.length;
       $('barTotal').textContent = money(c.billTotal);
       $('orderBar').classList.toggle('empty', !state.items.length); document.body.classList.toggle('bar-empty', !state.items.length);
       $('swipeHint').classList.toggle('hidden', !state.items.length);
@@ -5307,11 +5307,10 @@ var qrcode = function() {
       cs.classList.toggle('on', !srvPresets.includes(srv));
       ct.classList.toggle('on', !tipPresets.includes(tip));
       setSeg('roundSeg', state.roundStep);
-      $('payerChips').softHTML = state.people.length ? state.people.map((p, i) => `<button class="chip ${p === state.payer ? 'on' : ''}" data-action="payer" data-i="${i}">${p === state.payer ? '💳 ' : ''}${esc(p)}</button>`).join('') : `<span class="muted">${t('need_people')}</span>`;
       renderReceiptBox();
 
       const owers = c.rows.filter(r => !r.payer), paidN = owers.filter(r => r.paid).length;
-      $('paidCount').softHTML = owers.length ? `<span class="pill ${paidN === owers.length ? 'ok' : 'warn'}">${t('paid_count', { a: paidN, b: owers.length })}</span>` : '';
+      $('paidCount').softHTML = owers.length ? `<span class="pill ${paidN === owers.length ? 'ok' : 'warn'}">✓ ${paidN}/${owers.length}</span>` : '';
       $('sharesList').softHTML = c.rows.length ? c.rows.map((r, i) => `
         <div class="person-row">
           ${avatar(r.person)}
@@ -5324,7 +5323,6 @@ var qrcode = function() {
         </div>`).join('')
         : `<div class="empty">${t('need_people')}</div>`;
 
-      $('phoneText').textContent = payerPhone();
       const saved = !!state.dinnerId;
       const sb = $('saveDinnerBtn');
       sb.textContent = saved ? t('saved_history') : t('save_history');
@@ -5333,10 +5331,12 @@ var qrcode = function() {
     }
 
     /* ---------- Рендер: Лист заказа ---------- */
-    let listMode = 'waiter';
+    let listMode = 'edit';
     function renderList() {
       setSeg('listSeg', listMode);
-      const el = $('listContent');
+      const el = $('listContent'), ed = listMode === 'edit';
+      $('listEdit').classList.toggle('hidden', !ed); el.classList.toggle('hidden', ed);
+      if (ed) return;
       if (!state.items.length) { el.innerHTML = `<div class="empty">${t('order_empty')}</div>`; return; }
       if (listMode === 'waiter') {
         const agg = new Map();
@@ -5798,12 +5798,6 @@ var qrcode = function() {
         state.paidBy[p] = !state.paidBy[p];
         persist(); renderSummary(); renderHistory(); haptic(state.paidBy[p] ? 'success' : 'light');
       },
-      'edit-phone': () => {
-        const inp = $('phoneInput'), txt = $('phoneText');
-        if (!inp.classList.contains('hidden')) { inp.blur(); return; }
-        inp.value = payerPhone(); txt.classList.add('hidden'); inp.classList.remove('hidden'); inp.focus();
-      },
-      'copy-phone': async () => { const ph = payerPhone(); const ok = await copyText(ph); toast(ok ? `${t('copied')}: ${ph}` : ph); haptic('success'); },
       'share': async () => {
         const c = computeShares();
         const lines = [
@@ -5811,8 +5805,7 @@ var qrcode = function() {
           `${t('bill_total')}: ${money(c.billTotal)}` + (c.serviceTotal || c.tipTotal ? ` (${t('service')} ${Number(state.servicePct) || 0}%, ${t('tip')} ${money(c.tipTotal)})` : ''),
           '',
           ...c.rows.map(r => `${r.payer ? '💳' : r.paid ? '✅' : '⏳'} ${r.person} — ${money(r.total)}`),
-          '',
-          `${t('transfer_to')}${state.payer ? ' (' + state.payer + ')' : ''}: ${payerPhone()}`
+          ...(state.phone ? ['', `${t('transfer_to')}${state.payer ? ' (' + state.payer + ')' : ''}: ${state.phone}`] : [])
         ];
         const text = lines.join('\n');
         const copied = await copyText(text);
@@ -6387,7 +6380,7 @@ var qrcode = function() {
     async function renderReceiptBox() {
       const box = $('receiptBox'); if (!box) return;
       const id = state.receiptId;
-      const btns = `<div class="rc-ics"><button class="rc-ic" data-action="receipt-cam" aria-label="${esc(t('take_photo'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.6-2h4.8L16 6h1.5A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></button><button class="rc-ic" data-action="receipt-lib" aria-label="${esc(t('from_gallery'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m4.5 17.5 5-5 3.5 3.5 2.5-2.5 4 4"/></svg></button></div>`;
+      const btns = `<button class="rc-q" data-action="receipt-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.6-2h4.8L16 6h1.5A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg><span>${t('take_photo')}</span></button>`;
       if (!id) { box.innerHTML = btns; return; }
       const url = await receiptURL(id);
       if (state.receiptId !== id) return;
@@ -6412,7 +6405,6 @@ var qrcode = function() {
       } catch (err) { toast(t('receipt_err')); haptic('error'); }
     }
     $('receiptCam').addEventListener('change', onReceiptFile);
-    $('receiptLib').addEventListener('change', onReceiptFile);
     $('receiptWrap').addEventListener('click', () => $('receiptWrap').classList.toggle('zoom'));
 
     /* ================= ГРУЗИНСКИЙ ДЖОКЕР ================= */
@@ -6597,9 +6589,7 @@ var qrcode = function() {
 
     Object.assign(actions, {
       'round': el => { state.roundStep = Number(el.dataset.v); persist(); renderSummary(); haptic('select'); },
-      'payer': el => { const p = state.people[Number(el.dataset.i)]; state.payer = state.payer === p ? '' : (p || ''); persist(); renderSummary(); renderHistory(); haptic('select'); },
       'receipt-cam': () => $('receiptCam').click(),
-      'receipt-lib': () => $('receiptLib').click(),
       'receipt-del': () => { const old = state.receiptId; state.receiptId = null; persist(); dropReceiptIfUnused(old); renderReceiptBox(); renderHistory(); haptic('light'); },
       'receipt-open': async el => {
         const url = await receiptURL(el.dataset.id); if (!url) { toast(t('receipt_err')); return; }
@@ -6716,15 +6706,6 @@ var qrcode = function() {
     $('editName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('editPrice').focus(); } });
     $('customSrv').addEventListener('input', e => { state.servicePct = Math.max(0, Math.min(100, num(e.target.value))); persist(); renderSummary(); renderItems(); });
     $('customTip').addEventListener('input', e => { state.extraTipGel = Math.max(0, num(e.target.value)); persist(); renderSummary(); renderItems(); });
-    const finishPhone = () => {
-      const inp = $('phoneInput'); if (inp.classList.contains('hidden')) return;
-      const v = inp.value.trim();
-      if (v) { const f = state.payer && state.people.includes(state.payer) ? ensureFriend(state.payer) : null; if (f) f.phone = v; else state.phone = v; }
-      inp.classList.add('hidden'); $('phoneText').classList.remove('hidden');
-      persist(); renderSummary();
-    };
-    $('phoneInput').addEventListener('blur', finishPhone);
-    $('phoneInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
     $('bName1').addEventListener('input', e => { state.billiard.p1 = e.target.value; persist(); renderBilliard(); });
     $('bName2').addEventListener('input', e => { state.billiard.p2 = e.target.value; persist(); renderBilliard(); });
     ['bName1', 'bName2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }));
@@ -8984,7 +8965,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '5.3', APP_DATE = '22.12.2026';
+    const APP_VER = '5.4', APP_DATE = '22.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -10266,7 +10247,7 @@ var qrcode = function() {
         de: { go: 'Rechnung fertig, Geld einsammeln', go_sub: 'Jeder sieht seinen Betrag und markiert die Überweisung. Wer es vergisst, wird nach einer Stunde erinnert, dann täglich um 19:00', on: 'Geld wird gesammelt', on_sub: 'Änderst du die Rechnung, werden alle Beträge angepasst', stop: 'Sammeln beenden', stop_q: 'Beenden? Erinnerungen hören auf', to: 'an {n}', done: 'Gesendet ✓', back: 'Zurück', all: 'Alle haben bezahlt 🎉', got: '{a} von {b} gesammelt', bell: 'Schalte Mitteilungen ein, damit du die Rechnung nicht vergisst', only: 'Das kann nur der Schuldner oder der Zahler markieren', started: 'Fertig, jeder sieht seinen Betrag', empty: 'Füge zuerst Gerichte und Leute hinzu', bell_err: 'Mitteilungen konnten nicht eingeschaltet werden', bell_home: 'Für Erinnerungen Kvela zum Home-Bildschirm hinzufügen und dort öffnen', bell_ok: 'Mitteilungen sind an', bell_on: 'Einschalten', copy: 'Kopieren', e_net: 'Server nicht erreichbar', e_old: 'Der Server ist noch nicht aktualisiert', i_owe: 'Du schuldest', n_fail: 'Senden fehlgeschlagen', n_nosub: '{n} hat Mitteilungen aus', n_wait: 'Schon erinnert, warte kurz', no: 'Nein', nudge: 'Erinnern 🤨', nudged: '{n} bekommt eine Mitteilung', paid_btn: 'Überwiesen', phrase: 'Чертила, ничего не забыл ? 🤨', tel: 'Überweisen an', yes: 'Ja' },
       };
       Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['py_' + n] = L[k][n]; }); });
-      const T = (k, v) => t('py_' + k, v), PK = 'kvela_pays', OLD_PHONE = '60701160619';
+      const T = (k, v) => t('py_' + k, v), PK = 'kvela_pays';
       const low = s => String(s == null ? '' : s).trim().toLowerCase(), same = (a, b) => low(a) === low(b);
       try { localStorage.removeItem('kvela_crew'); } catch (e) {} // «Компания» из 5.1 убрана
       let pays = []; try { pays = JSON.parse(localStorage.getItem(PK) || '[]') || []; } catch (e) {}
@@ -10299,7 +10280,7 @@ var qrcode = function() {
             p.q.forEach(o => { if (o.t === 'mark') { const x = p.v.rows.find(y => same(y.p, o.p)); if (x) x.v = o.v; } });
             if (!left(p.v).length) p.done = p.done || Date.now(); else p.done = 0;
             const ch = localIn(p); save();
-            if (same(p.name, p.v.payer) && !p.v.phone && state.phone && state.phone !== OLD_PHONE && !p.ph) { p.ph = 1; p.q.push({ t: 'phone', phone: state.phone }); p.again = true; }
+            if (same(p.name, p.v.payer) && !p.v.phone && state.phone && !isOldPhone(state.phone) && !p.ph) { p.ph = 1; p.q.push({ t: 'phone', phone: state.phone }); p.again = true; }
             if (ch) { renderSummary(); renderHistory(); renderFriends(); }
             if (ch || was !== JSON.stringify(p.v)) render();
           } while (p.again || p.q.length);
@@ -10337,7 +10318,7 @@ var qrcode = function() {
 
       /* --- хозяин: подвести итог, поправить, отменить --- */
       const payload = () => {
-        const c = computeShares(), payer = state.people.includes(state.payer) ? state.payer : room.name, f = friendBy(payer);
+        const c = computeShares(), payer = state.people.includes(state.payer) ? state.payer : room.name, f = payer !== room.name && friendBy(payer);
         return { name: room.name, payer, phone: payer === room.name ? state.phone : (f && f.phone) || '', place: (state.restaurant || '').trim(), rows: c.rows.map(r => ({ p: r.person, t: r.total, v: state.paidBy[r.person] ? 1 : 0 })) };
       };
       const sig = o => JSON.stringify([o.payer, o.place, o.rows.map(r => [r.p, r.t])]);
@@ -10398,9 +10379,9 @@ var qrcode = function() {
         _rs.apply(this, arguments);
         let g = $('payGo'); if (!g) { g = document.createElement('div'); g.id = 'payGo'; $('sharesList').after(g); }
         const p = cur(), on = !!(p && p.v);
-        g.softHTML = on && p.key ? `<div class="between"><b>${T('on')}</b><button class="btn-plain" style="color:var(--danger);" data-action="pay-stop">${T('stop')}</button></div>${inRoom() ? `<div class="faint" style="margin-top:0;">${T('on_sub')}</div>` : ''}`
-          : !on && inRoom() && rIsHost && state.items.length && state.people.length > 1 ? `<button class="btn-primary btn-block btn-lg" data-action="pay-go">${T('go')}</button><div class="faint">${T('go_sub')}</div>` : '';
-        g.classList.toggle('hidden', !g.firstChild);
+        g.softHTML = on && p.key ? `<div class="between"><b>${T('on')}</b><button class="btn-plain" style="color:var(--danger);" data-action="pay-stop">${T('stop')}</button></div>`
+          : !on && inRoom() && rIsHost && state.items.length && state.people.length > 1 ? `<button class="btn-primary btn-block btn-lg" data-action="pay-go">${T('go')}</button>` : '';
+        g.classList.toggle('hidden', !g.firstChild); $('payQ').classList.toggle('hidden', !g.firstChild); $('payHelp').textContent = `${T('go_sub')}. ${T('on_sub')}.`; if (!g.firstChild) { $('payHelp').classList.add('hidden'); $('payQ').classList.remove('on'); }
       }; }
 
       /* --- комната сообщает гостям номер сбора --- */
@@ -10426,7 +10407,7 @@ var qrcode = function() {
       const from = u => { const m = String(u || '').match(/#pay=([a-f0-9]{20})/); if (!m) return; try { if (/#pay=/.test(location.hash)) history.replaceState(history.state, '', location.pathname); } catch (e) {} const p = find(m[1]) || add(m[1], window.akMe()); p.hid = 0; sync(p); setTimeout(() => { showTab('order'); actions['order-mode']($('modeSeg').querySelector('[data-v="bill"]')); window.scrollTo({ top: 0 }); }, 400); };
       if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.akOpen) from(e.data.akOpen); });
       from(window.__kvStart || ''); render();
-      window.akPay = { sync: () => Promise.all(pays.map(sync)) };
+      window.akPay = { phone: () => pays.forEach(p => { if (p.v && !p.done && same(p.name, p.v.payer) && p.v.phone !== state.phone) op(p, { t: 'phone', phone: state.phone }); }), sync: () => Promise.all(pays.map(sync)) };
     }
 
     /* ===== 5.3: счёт ведёт только создатель комнаты, гости смотрят вживую ===== */
@@ -10461,8 +10442,6 @@ var qrcode = function() {
       }
       { const _ro = renderOrder; renderOrder = function () { _ro.apply(this, arguments); draw(); }; }
       { const _rs = renderSummary; renderSummary = function () { _rs.apply(this, arguments); draw();
-        // у хозяина сначала «кто заплатил», потом суммы и кнопка сбора
-        const pay = $('payerChips').closest('.card'), sh = $('sharesList').closest('.card'); if (inRoom() && rIsHost && sh.nextElementSibling === pay) sh.before(pay);
       }; }
       { const _rg = roomGuestUi; roomGuestUi = function () { _rg(); draw(); }; }
 
@@ -10500,6 +10479,50 @@ var qrcode = function() {
       }; }
       $('restaurantInput').addEventListener('input', () => { if (inRoom() && rIsHost) { clearTimeout(draw.t); draw.t = setTimeout(renderSummary, 700); } });
       roomGuestUi();
+    }
+
+    /* ===== 5.4: личный номер в профиле, платит всегда тот, кто ведёт счёт ===== */
+    {
+      const L = {
+        ru: { pn: 'Личный номер', pn_ph: 'Номер для перевода', pn_sub: 'Друзья увидят его, когда ты соберёшь деньги за счёт', pn_ask: 'На какой номер тебе переводить?', pn_go: 'Готово', tab_edit: 'Меню' },
+        ka: { pn: 'პირადი ნომერი', pn_ph: 'ნომერი გადმორიცხვისთვის', pn_sub: 'მეგობრები დაინახავენ, როცა ანგარიშის თანხას შეაგროვებ', pn_ask: 'რომელ ნომერზე გადმოგირიცხონ?', pn_go: 'მზადაა', tab_edit: 'მენიუ' },
+        en: { pn: 'Personal number', pn_ph: 'Number for transfers', pn_sub: 'Friends see it when you collect money for a bill', pn_ask: 'Which number should they send money to?', pn_go: 'Done', tab_edit: 'Menu' },
+        de: { pn: 'Persönliche Nummer', pn_ph: 'Nummer für Überweisungen', pn_sub: 'Freunde sehen sie, wenn du Geld für die Rechnung einsammelst', pn_ask: 'An welche Nummer sollen sie überweisen?', pn_go: 'Fertig', tab_edit: 'Menü' },
+      };
+      const N = {
+        ru: { new_dinner: 'Закрыть ужин', dinner_cleared: 'Ужин закрыт', gb_new_q: 'Закрыть ужин? Комната закроется у всех' },
+        ka: { new_dinner: 'სუფრის დახურვა', dinner_cleared: 'სუფრა დაიხურა', gb_new_q: 'დავხურო სუფრა? ოთახი ყველასთან დაიხურება' },
+        en: { new_dinner: 'Close dinner', dinner_cleared: 'Dinner closed', gb_new_q: 'Close dinner? The room closes for everyone' },
+        de: { new_dinner: 'Essen beenden', dinner_cleared: 'Essen beendet', gb_new_q: 'Essen beenden? Der Raum schließt für alle' },
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.assign(I18N[k], L[k], N[k]); });
+      const OK = 'kvela_phone_ok', okd = () => { try { return !!localStorage.getItem(OK); } catch (e) { return true; } };
+      const setPhone = v => { state.phone = String(v || '').trim().slice(0, 40); try { localStorage.setItem(OK, '1'); } catch (e) {} persist(); if (window.akPay && akPay.phone) akPay.phone(); };
+      // раньше номер мог лежать в карточке друга с моим именем
+      if (!okd()) { const f = akMe() && friendBy(akMe()); if (f && f.phone) state.phone = f.phone; }
+
+      const mine = () => {
+        if (inRoom() && !rIsHost || state.payId) return;
+        const me = inRoom() ? room.name : akMe(), v = me && state.people.includes(me) ? me : '';
+        if (state.payer !== v) { state.payer = v; persist(); }
+      };
+      { const _ro = renderOrder; renderOrder = function () { mine(); _ro.apply(this, arguments); }; }
+      { const _rs = renderSummary; renderSummary = function () { mine(); _rs.apply(this, arguments); }; }
+
+      const inp = $('mePhone');
+      document.querySelector('#meSheet .me-top').after(inp.closest('.card'));
+      { const _om = actions['open-me']; actions['open-me'] = el => { inp.value = state.phone || ''; _om(el); }; }
+      inp.addEventListener('change', () => setPhone(inp.value));
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+
+      // первый сбор денег: номер не указан или остался тот, что стоял по умолчанию
+      { const _go = actions['pay-go']; actions['pay-go'] = el => {
+        if (state.phone && (okd() || !isOldPhone(state.phone))) return _go(el);
+        popCard(`<div class="qr-t">${esc(t('pn_ask'))}</div><input id="pnIn" inputmode="numeric" maxlength="40" autocomplete="off" enterkeyhint="done" value="${esc(state.phone || '')}" placeholder="${esc(t('pn_ph'))}" /><button class="btn-primary btn-block btn-lg" id="pnGo">${esc(t('pn_go'))}</button>`, 'pn-pop');
+        $('pnGo').onclick = () => { const v = $('pnIn').value.trim(); if (!v) { $('pnIn').focus(); haptic('warning'); return; } setPhone(v); popClose(); _go(el); };
+      }; }
+      { const _rr = renderRoom; renderRoom = function () { _rr(); const b = document.querySelector('.room-btn'); if (b) b.classList.toggle('wait', !!room && rconn !== 'on'); }; }
+      applyLang(); renderOrder(); renderRoom();
     }
 
     /* ===== Вкладки листаются зажатым пальцем: капля идёт за пальцем по видеокарте, раздел открывается, когда палец задержался на нём или отпущен ===== */
