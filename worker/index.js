@@ -12,7 +12,9 @@ export default {
     const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url), q = url.searchParams;
+    if (url.pathname.startsWith('/pay/')) return payRoute(req, env, url, json, origin);
     if (url.pathname.startsWith('/room')) return roomRoute(req, env, url, cors, json, origin);
+    if (url.pathname === '/push/sigcron') return json({ ok: false, err: 'path' }, 404); // только по расписанию
     if (url.pathname.startsWith('/push/')) {
       if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
       const r = await pushStub(env).fetch('https://push' + url.pathname, { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'POST' ? await req.text() : undefined });
@@ -24,7 +26,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v10 rooms photos edit opts games barcode push', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v10 rooms photos edit opts games barcode push pay', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -38,7 +40,8 @@ export default {
     return new Response(r.body, { status: r.status, headers: h });
   },
   // v10: twice a day check watched prices and send Web Push (cron in wrangler.jsonc)
-  async scheduled(event, env, ctx) { ctx.waitUntil(pushStub(env).fetch('https://push/push/cron', { method: 'POST' })); }
+  // каждые 15 минут днём: сигналы о курсе и топливе
+  async scheduled(event, env, ctx) { ctx.waitUntil(pushStub(env).fetch('https://push/push/' + (event.cron === SIG_CRON ? 'sigcron' : 'cron'), { method: 'POST' })); }
 };
 
 async function tiktokInfo(link, self) {
@@ -107,16 +110,21 @@ const rid = () => Math.random().toString(36).slice(2, 10);
 
 export class Room {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; this.s = null; }
+  payDo() { return this._pay || (this._pay = new Pay(this.ctx, this.env)); }
+  // подписки участников уходят в сбор денег: напоминание придёт, даже если телефон был закрыт
+  async paySubs() { if (!this.s.pay || !this.s.subs) return; try { await this.env.ROOMS.get(this.env.ROOMS.idFromName('pay:' + this.s.pay)).fetch('https://pay/payint/subs', { method: 'POST', body: JSON.stringify({ subs: this.s.subs }) }); } catch (e) {} }
   async load() { if (!this.s) this.s = (await this.ctx.storage.get('s')) || null; if (this.s && Date.now() - this.s.created > TTL) { await this.ctx.storage.deleteAll(); this.s = null; } return this.s; }
   async save() { await this.ctx.storage.put('s', this.s); }
   view(excl) {
     const online = [...new Set(this.ctx.getWebSockets().filter(w => w !== excl && w.readyState === 1).map(w => (w.deserializeAttachment() || {}).name).filter(Boolean))];
-    return { code: this.s.code, host: this.s.host, items: this.s.items, members: this.s.members, photos: this.s.photos || {}, opts: this.s.opts || null, online, closed: !!this.s.closed };
+    return { code: this.s.code, host: this.s.host, items: this.s.items, members: this.s.members, photos: this.s.photos || {}, opts: this.s.opts || null, pay: this.s.pay || '', online, closed: !!this.s.closed };
   }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
   broadcast(excl) { const v = { t: 'state', s: this.view(excl) }; this.ctx.getWebSockets().forEach(w => { if (w !== excl) this.send(w, v); }); }
   async fetch(req) {
     const url = new URL(req.url);
+    if (/^\/pay(int)?\//.test(url.pathname)) return this.payDo().handle(req);
+    if (url.pathname === '/internal/push-send') { const b = await req.json(); return Response.json(await sendPush(b.sub, b.msg, await vapidKeys(this.ctx.storage))); } // только изнутри, снаружи этот путь недоступен
     if (url.pathname.startsWith('/push/')) return pushHandle(this.ctx.storage, url.pathname, req);
     if (url.pathname === '/create') {
       if (await this.load()) return new Response('taken', { status: 409 });
@@ -188,6 +196,12 @@ export class Room {
     } else if (m.t === 'opts') {
       const n = v => Math.max(0, Math.min(1000, Math.round(Number(v) * 100) / 100 || 0));
       s.opts = { svc: Math.min(100, n(m.svc)), tip: n(m.tip) };
+    } else if (m.t === 'sub') {
+      if (!okSub(m.sub) || JSON.stringify(m.sub).length > 2000) return;
+      s.subs = s.subs || {}; s.subs[me.name] = { sub: m.sub, lang: String(m.lang || '').slice(0, 2) }; await this.save(); await this.paySubs(); return;
+    } else if (m.t === 'pay') {
+      if (!me.isHost || !/^([a-f0-9]{20})?$/.test(m.id || '')) return;
+      s.pay = m.id || ''; await this.paySubs();
     } else if (m.t === 'photo') {
       const p = String(m.p || '');
       if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p) || p.length > 16000) return;
@@ -202,7 +216,7 @@ export class Room {
   }
   async webSocketClose(ws) { if (await this.load()) this.broadcast(ws); }
   async webSocketError(ws) { if (await this.load()) this.broadcast(ws); }
-  async alarm() { await this.ctx.storage.deleteAll(); this.s = null; this.ctx.getWebSockets().forEach(w => { try { w.close(1000, 'expired'); } catch (e) {} }); }
+  async alarm() { if (await this.ctx.storage.get('p')) return this.payDo().alarm(); await this.ctx.storage.deleteAll(); this.s = null; this.ctx.getWebSockets().forEach(w => { try { w.close(1000, 'expired'); } catch (e) {} }); }
 }
 
 // v8: prices by barcode (EAN) across Georgian stores, read from dazoge.info product page.
@@ -310,6 +324,7 @@ async function pushHandle(st, path, req) {
   const k = await vapidKeys(st);
   if (path === '/push/key') return J({ ok: true, key: k.pub });
   if (path === '/push/cron') return J(await pushCron(st, k, null));
+  if (path === '/push/sigcron') return J(await sigCron(st, k));
   const b = await req.json().catch(() => ({}));
   const id = String(b.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
   if (id.length < 8) return J({ ok: false, err: 'id' }, 400);
@@ -330,6 +345,7 @@ async function pushHandle(st, path, req) {
     const r = await sendPush(d.sub, { title: 'Kvela', body: TEST_TXT[d.lang] || TEST_TXT.ru, tag: 'test' }, k);
     return J({ ok: r.status >= 200 && r.status < 300, status: r.status, text: r.text });
   }
+  if (path === '/push/sig/save') return J(await sigSave(st, id, lang, b));
   if (path === '/push/check') return J(await pushCron(st, k, id));
   return J({ ok: false, err: 'path' }, 404);
 }
@@ -364,4 +380,237 @@ async function pushCron(st, k, only) {
     if (changed) await st.put(key, d);
   }
   return { ok: true, ...log };
+}
+
+// ---------- Сигналы о цене: курс валют и топливо ----------
+// Запись sg:<id> = { sub, lang, sigs: [{ id, k: 'fx'|'fuel', c, side, self, m: 'up'|'down'|'drop', v, n }], st: { [sigId]: { on, at, p, src, base, upAt } } }
+const SIG_CRON = '*/15 4-18 * * *'; // 08:00–22:45 по Тбилиси, ночью не будим
+const SIG_API = 'https://api.aggregator.ge/api/v1/';
+const SIG_FX = ['USD', 'EUR', 'GBP', 'RUB', 'TRY', 'AMD', 'AZN', 'PLN', 'UAH', 'ILS', 'CNY'];
+const SIG_FUEL = ['Euro Regular', 'Premium', 'Super', 'Diesel', 'Euro Diesel', 'CNG', 'LPG'];
+const SIG_TXT = {
+  ru: { sell: 'Сдать дороже всего: ', buy: 'Купить дешевле всего: ', nbg: 'Курс Нацбанка', fuel: 'Дешевле всего: ', up: 'Ты ждал от ', down: 'Ты ждал до ', was: 'Было ' },
+  ka: { sell: 'ყველაზე ძვირად იბარებს: ', buy: 'ყველაზე იაფად ყიდის: ', nbg: 'ეროვნული ბანკის კურსი', fuel: 'ყველაზე იაფი: ', up: 'შენი ზღვარი: მინიმუმ ', down: 'შენი ზღვარი: მაქსიმუმ ', was: 'იყო ' },
+  en: { sell: 'Best place to sell: ', buy: 'Best place to buy: ', nbg: 'National Bank rate', fuel: 'Cheapest: ', up: 'You wanted at least ', down: 'You wanted at most ', was: 'It was ' },
+  de: { sell: 'Am besten verkaufen: ', buy: 'Am günstigsten kaufen: ', nbg: 'Nationalbank-Kurs', fuel: 'Am günstigsten: ', up: 'Dein Ziel: mindestens ', down: 'Dein Ziel: höchstens ', was: 'Vorher ' }
+};
+const sigPos = v => { const n = parseFloat(v); return isFinite(n) && n > 0 ? n : null; };
+const sigScale = g => (g.k === 'fx' && (g.c === 'RUB' || g.c === 'AMD') ? 100 : 1);
+const sigKey = g => g.k + ':' + g.c;
+const sigFmt = (g, v, lang) => {
+  const s = g.k === 'fuel' ? v.toFixed(2) : (v * sigScale(g)).toFixed(4).replace(/0{1,2}$/, '');
+  return (lang === 'en' ? s : s.replace('.', ',')) + ' ₾';
+};
+// Лучшая цена среди свежих строк: { p, src }. Старые строки и явные ошибки источника пропускаем.
+function sigBest(g, rows, now) {
+  let best = null;
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const ts = Date.parse(r.updated_at || r.created_at || '');
+    if (now - ts > (g.k === 'fx' ? 1 : 3) * 86400000) continue;
+    let p, low;
+    if (g.k === 'fx') {
+      const nbg = sigPos(r.nbg_price);
+      if (g.side === 'nbg') { if (nbg) return { p: nbg, src: '' }; continue; }
+      low = g.side === 'buy';
+      p = sigPos(low ? r.sell_price : r.buy_price);
+      if (p && nbg && (low ? p < nbg * 0.9 : p > nbg * 1.1)) continue;
+    } else {
+      low = true;
+      p = (g.self && r.provider !== 'Portal' && sigPos(r.price_self_service)) || sigPos(r.price_standard); // у Portal это цена по QR
+    }
+    if (p && (!best || (low ? p < best.p : p > best.p))) best = { p, src: r.source || r.provider || '' };
+  }
+  return best;
+}
+// Что делать с сигналом при новой цене. Меняет s, возвращает прежнюю цену/true, если пора уведомить.
+function sigStep(g, s, p, now) {
+  const E = 1e-6;
+  if (g.m === 'drop') {
+    if (s.base == null) { s.base = p; return null; }
+    if (p < s.base - 0.004) return { was: s.base };
+    if (p > s.base + 0.004) { // рост запоминаем, только если он держится 3 часа: источник мог ненадолго пропасть
+      if (!s.upAt) s.upAt = now; else if (now - s.upAt >= 3 * 3600000) { s.base = p; delete s.upAt; }
+    } else delete s.upAt;
+    return null;
+  }
+  const hit = g.m === 'up' ? p >= g.v - E : p <= g.v + E;
+  if (hit) return s.on ? null : {};
+  // цена ушла обратно с запасом: сигнал снова ждёт, но не чаще раза в 6 часов
+  if (s.on && now - (s.at || 0) > 6 * 3600000 && (g.m === 'up' ? p < g.v * 0.998 : p > g.v * 1.002)) s.on = false;
+  return null;
+}
+function sigClean(list) {
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).slice(0, 30).map(x => {
+    const k = x && x.k === 'fuel' ? 'fuel' : 'fx';
+    const g = { id: String(x && x.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 16), k, c: String(x && x.c), m: ['up', 'down', 'drop'].includes(x && x.m) ? x.m : '', n: cut(x && x.n, 40) };
+    if (k === 'fx') g.side = ['sell', 'buy', 'nbg'].includes(x.side) ? x.side : 'sell'; else g.self = !!x.self;
+    if (g.m !== 'drop') g.v = +x.v;
+    return g;
+  }).filter(g => {
+    if (!g.id || seen.has(g.id) || !g.m || !(g.k === 'fx' ? SIG_FX : SIG_FUEL).includes(g.c) || (g.m === 'drop' ? g.k !== 'fuel' : !(g.v > 0 && g.v < 1000))) return false;
+    seen.add(g.id); return true;
+  });
+}
+async function sigSave(st, id, lang, b) {
+  const sigs = sigClean(b.sigs), key = 'sg:' + id;
+  if (!sigs.length) { await st.delete(key); return { ok: true, n: 0, st: {} }; }
+  if (!okSub(b.sub)) return { ok: false, err: 'sub' };
+  const old = (await st.get(key)) || {}, keep = {};
+  sigs.forEach(g => { if (old.st && old.st[g.id]) keep[g.id] = old.st[g.id]; });
+  await st.put(key, { sub: b.sub, lang, sigs, st: keep, t: Date.now() });
+  return { ok: true, n: sigs.length, st: keep };
+}
+async function sigCron(st, k) {
+  const log = { users: 0, prices: 0, sent: 0, gone: 0, errors: 0 };
+  const all = await st.list({ prefix: 'sg:' });
+  const need = new Map();
+  for (const d of all.values()) for (const g of d.sigs) need.set(sigKey(g), g);
+  const rows = {};
+  await Promise.all([...need].map(async ([key, g]) => {
+    try {
+      const r = await fetch(SIG_API + (g.k === 'fx' ? 'rates?currency=' : 'fuel?fuel_type=') + encodeURIComponent(g.c), { headers: { 'User-Agent': UA, 'Accept': 'application/json' }, signal: AbortSignal.timeout(15000) });
+      if (!r.ok) throw new Error('http ' + r.status);
+      rows[key] = await r.json(); log.prices++;
+    } catch (e) { log.errors++; }
+  }));
+  const now = Date.now();
+  let budget = 28; // бесплатный тариф: до 50 запросов за запуск
+  for (const key of all.keys()) {
+    const d = await st.get(key); // пока качали цены, человек мог изменить список
+    if (!d) continue;
+    log.users++;
+    const done = {}; let gone = false;
+    for (const g of d.sigs) {
+      const b = sigBest(g, rows[sigKey(g)], now); if (!b) continue;
+      const s = { ...(d.st[g.id] || {}) }, before = JSON.stringify(s), hit = sigStep(g, s, b.p, now);
+      if (hit) {
+        if (budget <= 0) continue; // дойдёт в следующий запуск
+        budget--;
+        const T = SIG_TXT[d.lang] || SIG_TXT.ru, f = v => sigFmt(g, v, d.lang);
+        const where = g.k === 'fuel' ? T.fuel + b.src : g.side === 'nbg' ? T.nbg : T[g.side] + b.src;
+        const r = await sendPush(d.sub, {
+          title: (g.n || g.c) + ': ' + f(b.p),
+          body: where + '. ' + (g.m === 'drop' ? T.was + f(hit.was) : T[g.m] + f(g.v)),
+          tag: 'sig-' + g.id, url: './Kvela.html#sig=' + g.k + ':' + encodeURIComponent(g.c)
+        }, k);
+        if (r.status === 404 || r.status === 410) { gone = true; break; }
+        if (r.status < 200 || r.status >= 300) { log.errors++; continue; }
+        log.sent++; s.at = now; s.p = b.p; s.src = b.src;
+        if (g.m === 'drop') { s.base = b.p; delete s.upAt; } else s.on = true;
+      }
+      if (JSON.stringify(s) !== before) done[g.id] = s;
+    }
+    const cur = await st.get(key); if (!cur) continue;
+    if (gone) { if (cur.sub.endpoint === d.sub.endpoint) { await st.delete(key); log.gone++; } continue; }
+    let ch = false;
+    cur.sigs.forEach(g => { if (done[g.id]) { cur.st[g.id] = done[g.id]; ch = true; } });
+    if (ch) await st.put(key, cur);
+  }
+  return { ok: true, ...log };
+}
+
+// ---------- Сбор денег по общему счёту: кто сколько должен, отметки об оплате, напоминания ----------
+// Каждый сбор живёт в своём Durable Object «pay:ID» (класс Room), поэтому не зависит от того, закрыли ли комнату.
+const PAY_FROM = 10 - 4, PAY_TO = 23 - 4; // напоминаем с 10:00 до 23:00 по Тбилиси (UTC+4)
+const PAY_DAILY = 15; // 19:00 в Тбилиси
+const HOUR = 3600e3, DAY = 24 * HOUR;
+const PAY_TITLE = 'Чертила, ничего не забыл ? 🤨';
+const PAY_TXT = {
+  ru: { wait: (n, s) => n + ' ждёт ' + s, sent: 'Перевод отмечен', sentB: (n, s) => n + ': ' + s },
+  ka: { wait: (n, s) => n + ' გელოდება: ' + s, sent: 'გადარიცხვა მონიშნულია', sentB: (n, s) => n + ' — გადარიცხა ' + s },
+  en: { wait: (n, s) => n + ' is waiting for ' + s, sent: 'Transfer marked', sentB: (n, s) => n + ' marked a transfer: ' + s },
+  de: { wait: (n, s) => n + ' wartet auf ' + s, sent: 'Überweisung markiert', sentB: (n, s) => n + ' hat eine Überweisung markiert: ' + s }
+};
+const payKey = b => { const a = crypto.getRandomValues(new Uint8Array(b)); return Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); };
+const low = s => String(s == null ? '' : s).trim().toLowerCase();
+const gel = v => { const r = Math.round(v * 100) / 100; return (Number.isInteger(r) ? String(r) : r.toFixed(2)) + ' ₾'; };
+
+async function payRoute(req, env, url, json, origin) {
+  if (origin && !ORIGINS.includes(origin) && !(env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, e: 'origin' }, 403);
+  if (req.method !== 'POST') return json({ ok: false, e: 'method' }, 405);
+  const body = await req.text(); if (body.length > 60000) return json({ ok: false, e: 'big' }, 413);
+  let id = url.pathname.split('/')[2] || ''; const fresh = id === 'new';
+  if (fresh) id = payKey(10);
+  if (!/^[a-f0-9]{20}$/.test(id)) return json({ ok: false, e: 'nf' }, 404);
+  const r = await env.ROOMS.get(env.ROOMS.idFromName('pay:' + id)).fetch('https://pay/pay/' + (fresh ? 'create' : 'ops') + '?id=' + id, { method: 'POST', body });
+  return json(await r.json(), r.status);
+}
+
+class Pay {
+  constructor(ctx, env) { this.st = ctx.storage; this.ctx = ctx; this.env = env; this.p = null; }
+  async load() { if (!this.p) this.p = (await this.st.get('p')) || null; return this.p; }
+  save() { return this.st.put('p', this.p); }
+  view() { const p = this.p; return { id: p.id, host: p.host, payer: p.payer, phone: p.phone, place: p.place, made: p.made, rows: p.rows, push: Object.keys(p.subs) }; }
+  set(o) {
+    const p = this.p, num = v => Math.max(0, Math.min(1e6, Math.round(Number(v) * 100) / 100 || 0));
+    p.payer = cut(o.payer, 24) || p.host; p.phone = cut(o.phone, 40); p.place = cut(o.place, 60);
+    const old = p.rows || [];
+    p.rows = (Array.isArray(o.rows) ? o.rows : []).slice(0, 40).map(r => {
+      const n = cut(r.p, 24), t = num(r.t), was = old.find(x => low(x.p) === low(n));
+      // сумма изменилась после отметки: просим отметить заново
+      return was && Math.abs(was.t - t) < 0.011 ? { ...was, p: n, t } : { p: n, t, v: !was && r.v ? 1 : 0, w: '', at: 0 };
+    }).filter(r => r.p);
+  }
+  open() { const p = this.p; return p.rows.filter(r => !r.v && r.t > 0.004 && low(r.p) !== low(p.payer)); }
+  sub(name, b) { if (okSub(b.sub)) this.p.subs[low(name)] = { sub: { endpoint: String(b.sub.endpoint).slice(0, 1000), keys: { p256dh: String(b.sub.keys.p256dh).slice(0, 200), auth: String(b.sub.keys.auth).slice(0, 100) } }, lang: PAY_TXT[b.lang] ? b.lang : 'ru' }; }
+  async handle(req) {
+    const url = new URL(req.url), J = (o, s = 200) => Response.json(o, { status: s });
+    const b = await req.json().catch(() => null); if (!b || typeof b !== 'object') return J({ ok: false, e: 'bad' }, 400);
+    if (url.pathname === '/pay/create') {
+      if (await this.load()) return J({ ok: false, e: 'busy' }, 503);
+      const host = cut(b.name, 24); if (!host) return J({ ok: false, e: 'name' }, 400);
+      this.p = { id: url.searchParams.get('id'), key: payKey(16), host, made: Date.now(), rows: [], subs: {}, ng: {}, last: 0 };
+      this.set(b); await this.save(); await this.plan();
+      return J({ ok: true, key: this.p.key, v: this.view() });
+    }
+    if (!(await this.load())) return J({ ok: false, e: 'nf' }, 404);
+    if (url.pathname === '/payint/subs') { Object.entries(b.subs || {}).forEach(([n, x]) => this.sub(n, x)); await this.save(); return J({ ok: true }); }
+    const p = this.p, me = low(cut(b.name, 24)), host = b.key === p.key, boss = host || (me && me === low(p.payer)), res = [];
+    if (!host && !p.rows.some(r => low(r.p) === me) && !boss) return J({ ok: false, e: 'out' }, 403);
+    let told = 0;
+    for (const o of (Array.isArray(b.ops) ? b.ops : []).slice(0, 80)) {
+      if (o.t === 'set' && host) { this.set(o); res.push('ok'); }
+      else if (o.t === 'cancel' && host) { await this.st.deleteAlarm(); await this.st.deleteAll(); this.p = null; return J({ ok: true, gone: true }); }
+      else if (o.t === 'sub') { this.sub(me, o); res.push('ok'); }
+      else if (o.t === 'phone' && me === low(p.payer)) { p.phone = cut(o.phone, 40); res.push('ok'); }
+      else if (o.t === 'mark' && (boss || low(o.p) === me)) {
+        const r = p.rows.find(x => low(x.p) === low(o.p)), v = o.v ? 1 : 0;
+        if (r && r.v !== v) { r.v = v; r.w = me; r.at = Date.now(); if (v && me === low(r.p) && !boss) told += r.t; }
+        res.push('ok');
+      } else if (o.t === 'nudge' && boss) {
+        const r = this.open().find(x => low(x.p) === low(o.p)), k = low(o.p);
+        if (!r) res.push('none'); else if (!p.subs[k]) res.push('nosub'); else if (Date.now() - (p.ng[k] || 0) < HOUR) res.push('wait');
+        else { p.ng[k] = Date.now(); const ok = await this.remind(r); if (!ok) delete p.ng[k]; res.push(ok ? 'sent' : p.subs[k] ? 'fail' : 'nosub'); }
+      } else res.push('no');
+    }
+    if (res.length) { await this.save(); await this.plan(); }
+    if (told) this.ctx.waitUntil((async () => { const k = low(p.payer), s = p.subs[k]; if (!s) return; const T = PAY_TXT[s.lang], n = (p.rows.find(r => low(r.p) === me) || {}).p; await this.push(k, { title: T.sent, body: T.sentB(n, gel(told)), tag: 'sent-' + Date.now() }); })());
+    return J({ ok: true, res, v: this.view() });
+  }
+  async push(k, msg) {
+    const s = this.p && this.p.subs[k]; if (!s) return false;
+    const r = await pushStub(this.env).fetch('https://push/internal/push-send', { method: 'POST', body: JSON.stringify({ sub: s.sub, msg: { ...msg, url: './Kvela.html#pay=' + this.p.id } }) }).then(x => x.json()).catch(() => ({ status: 0 }));
+    if ((r.status === 404 || r.status === 410) && this.p && this.p.subs[k] === s) { delete this.p.subs[k]; await this.save(); }
+    return r.status >= 200 && r.status < 300;
+  }
+  remind(r) { const s = this.p.subs[low(r.p)], T = PAY_TXT[(s || {}).lang] || PAY_TXT.ru; return this.push(low(r.p), { title: PAY_TITLE, body: T.wait(this.p.payer, gel(r.t)) + (this.p.place ? ' · ' + this.p.place : ''), tag: 'debt-' + Date.now() }); }
+  // первый раз через час после итога (ночью ждём до 10:00), потом каждый день в 19:00, две недели
+  next() {
+    const p = this.p, now = Date.now(); if (!this.open().length || now > p.made + 14 * DAY) return p.made + 30 * DAY;
+    const d = new Date(p.last ? p.last + 12 * HOUR : p.made + HOUR);
+    if (p.last) { const h = new Date(d); h.setUTCHours(PAY_DAILY, 0, 0, 0); if (h < d) h.setTime(h.getTime() + DAY); return Math.max(h.getTime(), now + 60e3); }
+    if (d.getUTCHours() < PAY_FROM) d.setUTCHours(PAY_FROM, 0, 0, 0);
+    else if (d.getUTCHours() >= PAY_TO) { d.setTime(d.getTime() + DAY); d.setUTCHours(PAY_FROM, 0, 0, 0); }
+    return Math.max(d.getTime(), now + 60e3);
+  }
+  async plan() { await this.st.setAlarm(this.next()); }
+  async alarm() {
+    const p = await this.load(); if (!p) return;
+    if (Date.now() > p.made + 29 * DAY) { await this.st.deleteAll(); this.p = null; return; }
+    if (Date.now() < this.next() - 61e3) { await this.plan(); return; }
+    p.last = Date.now(); await this.save();
+    for (const r of this.open()) await this.remind(r);
+    await this.plan();
+  }
 }
