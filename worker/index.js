@@ -30,7 +30,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v11 rooms photos edit opts games barcode push pay wish', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v12 rooms photos edit opts games barcode push pay wish', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -137,7 +137,7 @@ async function wlBytes(r, max) {
   const out = new Uint8Array(n); let at = 0; parts.forEach(p => { out.set(p, at); at += p.length; }); return out;
 }
 function wlParse(html, page) {
-  const o = { title: '', price: null, cur: '', img: '', site: '' };
+  const o = { title: '', price: null, cur: '', img: '', site: '', op: null, v: '', vs: [], k: '' };
   const S = 'scr' + 'ipt', meta = {};
   for (const m of html.matchAll(/<meta\s[^>]*>/gi)) {
     const a = {}; for (const x of m[0].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) a[x[1].toLowerCase()] = x[2] || x[3] || x[4] || '';
@@ -161,9 +161,10 @@ function wlParse(html, page) {
     arr(list).map(res).forEach(x => {
       if (!x || typeof x !== 'object') return;
       // зачёркнутая старая цена и цена по карте клуба не нужны
-      const spec = arr(x.priceSpecification).filter(s => s && !/StrikethroughPrice|ListPrice|SRP|MSRP/i.test(String(s.priceType || '')) && !s.validForMemberTier)[0] || {};
+      const specs = arr(x.priceSpecification).filter(s => s && !s.validForMemberTier), old = s => /StrikethroughPrice|ListPrice|SRP|MSRP|RegularPrice/i.test(String(s.priceType || ''));
+      const spec = specs.find(s => !old(s)) || {}, was = wlNum((specs.find(old) || {}).price) || wlNum(x.highPrice && !x.lowPrice ? x.highPrice : null);
       const p = wlNum(x.price) || wlNum(x.lowPrice) || wlNum(spec.price);
-      if (p) all.push({ p, c: wlCur(x.priceCurrency || spec.priceCurrency) || wlCur(x.price), u: String(x.url || '') });
+      if (p) all.push({ p, w: was > p ? was : null, n: x._n || '', c: wlCur(x.priceCurrency || spec.priceCurrency) || wlCur(x.price), u: String(x.url || '') });
       else if (x.offers) { const y = offer(x.offers); if (y) all.push(y); }
     });
     if (!all.length) return null;
@@ -175,9 +176,16 @@ function wlParse(html, page) {
     const vars = arr(prod.hasVariant).map(res).filter(Boolean);
     o.title = wlText(prod.name || (vars[0] && vars[0].name));
     const f = offer(prod.offers) || offer(vars.flatMap(v => arr(v.offers).map(res).map(x => x && typeof x === 'object' ? { ...x, url: x.url || v.url } : x)));
-    if (f) { o.price = f.p; o.cur = f.c; }
+    if (f) { o.price = f.p; o.cur = f.c; o.op = f.w; }
+    // варианты: объём, размер, цвет, у каждого своя цена
+    const lab = v => { const a = [v.size, v.color].map(z => wlText(z && z.name || z)).filter(Boolean); if (a.length) return a.join(' / '); const n = wlText(v.name); return n && n !== o.title ? (n.startsWith(o.title) ? n.slice(o.title.length) : n).replace(/^[\s\-–—,/|(]+|[\s)]+$/g, '') : ''; };
+    const own = vars.length ? vars : arr(prod.offers).map(res).filter(x => x && x.name && x.price);
+    wlVars(o, own.map(v => { const y = offer(vars.length ? v.offers : v); return y ? { n: lab(v), p: y.p, op: y.w } : null; }));
+    o.k = arr(prod.category).map(c => wlText(c && c.name || c)).join(' ');
     o.img = image(prod.image) || image((vars.find(v => v.image) || {}).image);
   }
+  nodes.filter(n => is(n, 'BreadcrumbList')).forEach(n => { o.k += ' ' + arr(n.itemListElement).map(x => wlText(x && (x.name || x.item && x.item.name))).join(' '); });
+  o.k = (o.k + ' ' + pick('product:category', 'og:product:category')).trim().slice(0, 300);
   // 2. мета-теги для превью ссылок
   if (!o.price) {
     o.price = wlNum(pick('product:sale_price:amount', 'product:price:amount', 'og:price:amount', 'og:product:price:amount', 'price', 'twitter:data1:price'));
@@ -196,6 +204,13 @@ function wlParse(html, page) {
     if (!o.price && m) { o.price = wlNum(wlDec(m[1])); o.cur = wlCur(wlDec(m[1])); }
     const g = html.match(/data-old-hires="(https:[^"]+)"/) || html.match(/id="landingImage"[^>]*src="(https:[^"]+)"/); if (g) o.img = wlDec(g[1]);
   }
+  // обычные цены вариантов из данных страницы: Bagisto, Magento, WooCommerce
+  const was = wlPairs(html); o.vs.forEach(v => { if (!v.op && was[v.p]) v.op = was[v.p]; });
+  if (o.vs.every(v => /\d\s?(ml|мл|მლ|l|g|гр?|kg|oz)$/i.test(v.n))) o.vs.sort((a, b) => a.p - b.p);
+  if (o.price && !o.op) o.op = was[o.price] || null;
+  if (!o.v && prod) { const x = arr(prod.additionalProperty).map(y => wlText(y && y.value)).find(y => /^\d{1,4}([.,]\d+)?\s?(ml|мл|მლ)\b/i.test(y)); if (x) o.v = x.split('/')[0].trim(); }
+  if (o.price && !o.op) o.op = wlNum(pick('product:original_price:amount', 'og:price:standard_amount')) || (pick('product:sale_price:amount') && wlNum(pick('product:price:amount'))) || wlWas(html, o.price);
+  if (!(o.op > o.price * 1.005)) o.op = null;
   if (!o.title) o.title = wlText(pick('og:title', 'twitter:title')) || wlText((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]) || wlText((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]);
   if (!o.img) o.img = pick('og:image:secure_url', 'og:image', 'og:image:url', 'twitter:image', 'twitter:image:src', 'image');
   o.site = wlText(pick('og:site_name')).slice(0, 40);
@@ -203,8 +218,45 @@ function wlParse(html, page) {
   o.title = o.title.slice(0, 200); if (!o.price) o.cur = o.cur || '';
   return o;
 }
+// список вариантов без повторов; выбранный тот, чья цена показана на странице
+function wlVars(o, list) {
+  const seen = new Set(), vs = list.filter(x => x && x.p && x.n && x.n.length <= 40 && !seen.has(x.n.toLowerCase()) && seen.add(x.n.toLowerCase())).slice(0, 24).map(x => ({ n: x.n, p: x.p, op: x.op > x.p * 1.005 ? x.op : null }));
+  if (!vs.length) return; o.vs = vs;
+  const same = vs.filter(x => x.p === o.price); if (same.length === 1) { o.v = same[0].n; if (!o.op) o.op = same[0].op; }
+}
+// пары «цена сейчас → обычная». Если у одной цены нашлись разные обычные, не угадываем
+function wlPairs(html) {
+  const h = html.includes('display_regular_price') ? html.replace(/&quot;/g, '"') : html, out = {}, N = '"?([\\d.]+)"?';
+  const put = (a, b) => { const p = wlNum(a), w = wlNum(b); if (p && w > p * 1.005) out[p] = p in out && out[p] !== w ? 0 : w; };
+  for (const m of h.matchAll(new RegExp(`"regular":\\{"price":${N}[^{}]*\\},"final":\\{"price":${N}`, 'g'))) put(m[2], m[1]);
+  for (const m of h.matchAll(new RegExp(`"oldPrice":\\{"amount":${N}[^{}]*\\}(?:,"\\w+":\\{[^{}]*\\}){0,3}?,"finalPrice":\\{"amount":${N}`, 'g'))) put(m[2], m[1]);
+  for (const m of h.matchAll(new RegExp(`"display_price":${N},"display_regular_price":${N}`, 'g'))) put(m[1], m[2]);
+  return out;
+}
+// зачёркнутая цена рядом с текущей: теги <del>/<s> или классы вроде old-price, line-through
+function wlWas(html, p) {
+  const body = html.replace(/<(script|style|svg|noscript)\b[\s\S]*?<\/\1>/gi, m => ' '.repeat(Math.min(m.length, 1)));
+  const now = []; for (const m of body.matchAll(/>([^<>]{0,14}\d[\d\s.,\u00a0]*[^<>]{0,10})</g)) if (wlNum(wlDec(m[1])) === p) now.push(m.index);
+  if (!now.length) return null;
+  for (const m of body.matchAll(/<(del|s|strike)\b[^>]*>([\s\S]{0,300}?)<\/\1>|<\w+[^>]*class\s*=\s*["'][^"']*(?:line-through|old-?price|price-?old|price__old|compare-?at|was-?price|price-?was|regular-?price|crossed)[^"']*["'][^>]*>([\s\S]{0,300}?)<\//gi)) {
+    const n = wlNum(wlText(m[2] || m[3])); if (n > p * 1.005 && n < p * 12 && Math.abs(m.index - now[0]) < 2500) return n;
+  }
+  return null;
+}
+// магазины на Shopify отдают все варианты отдельным файлом
+async function wlShopify(o, u, html) {
+  const m = u.pathname.match(/^(.*\/products\/[^/]+?)\/?$/); if (!m || o.vs.length || !/cdn\.shopify\.com|\/cdn\/shop\//.test(html)) return;
+  const g = await wlFetch(new URL(m[1] + '.js', u), 'application/json', 'en'); if (!g || !g.r.ok) return;
+  let d; try { d = JSON.parse(new TextDecoder().decode(await wlBytes(g.r, 2e6))); } catch (e) { return; }
+  const id = u.searchParams.get('variant'), vs = (d.variants || []).map(v => ({ id: String(v.id), n: wlText(v.title), p: v.price / 100, op: v.compare_at_price ? v.compare_at_price / 100 : null })).filter(v => !/^default title$/i.test(v.n));
+  // цены должны совпасть со страницей, иначе это другая валюта
+  if (o.price && !(d.variants || []).some(v => v.price / 100 === o.price)) return;
+  wlVars(o, vs); const s = id && vs.find(v => v.id === id); if (s) { o.v = s.n; o.price = s.p; o.op = s.op > s.p ? s.op : null; }
+  o.k = (o.k + ' ' + wlText(d.type)).trim();
+}
 // страница «докажите, что вы не робот» вместо товара
 const wlWall = (title, html) => /^(just a moment|attention required|access denied|access to this page|robot check|are you a (human|robot)|pardon our interruption|security check|captcha|verify you are|403 forbidden|error|service unavailable|sorry[,!]? |доступ ограничен|один момент|amazon\.[a-z.]+$)/i.test(title) || (!title && /captcha|cf-chl|px-captcha|datadome/i.test(html.slice(0, 60000)));
+const wlPath = u => { const s = u.pathname + u.search; try { return decodeURIComponent(s); } catch (e) { return s; } };
 async function wishRoute(q, json, cors) {
   const pic = q.get('wli'), u = wlUrl(pic || q.get('wl')); if (!u) return json({ ok: false, err: 'bad' });
   try {
@@ -225,6 +277,8 @@ async function wishRoute(q, json, cors) {
     const o = wlParse(html, g.u);
     if (!o.price && wlWall(o.title, html)) return json({ ok: false, err: 'wall', url });
     if (!o.title && !o.img) return json({ ok: false, err: 'empty', url });
+    try { await wlShopify(o, g.u, html); } catch (e) {}
+    if (!o.v) { const m = (o.title + ' ' + wlPath(g.u).replace(/[-_]/g, ' ')).match(/(?:^|[^\d.,])(\d{1,4}(?:[.,]\d{1,2})?)\s?(ml|мл|მლ)(?![\p{L}])/iu); if (m) o.v = m[1] + ' ' + m[2]; }
     return json({ ok: true, url, ...o });
   } catch (e) { return json({ ok: false, err: e && e.name === 'TimeoutError' ? 'slow' : 'net' }); }
 }
