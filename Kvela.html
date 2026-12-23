@@ -3806,7 +3806,9 @@ var qrcode = function() {
     .ws-grid.c3 .ws-pic { border-radius: 16px; }
     .ws-grid.c3 .pr { font-size: 15px; margin-top: 7px; }
     .ws-grid.c3 .pr.no { font-size: 13px; }
-    .ws-grid.c3 .pr small { display: block; font-size: 11px; }
+    .ws-grid.c3 .pr small { font-size: 11px; }
+    .ws-grid.c3 .pr s { font-size: 11px; }
+    .ws-grid.c3 .ws-vol { left: 6px; bottom: 6px; padding: 2px 6px; font-size: 10.5px; border-radius: 7px; }
     .ws-grid.c3 .nm { font-size: 12.5px; }
     .ws-grid.c3 .sh { font-size: 11px; }
     .ws-grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
@@ -3815,21 +3817,48 @@ var qrcode = function() {
     .ws-grid.c4 .pr { font-size: 13px; margin-top: 6px; }
     .ws-grid.c4 .pr.no { font-size: 11px; }
     .ws-grid.c4 .pr small, .ws-grid.c4 .sh { display: none; }
+    .ws-grid.c4 .pr s { display: block; font-size: 10.5px; }
+    .ws-grid.c4 .ws-vol { left: 5px; bottom: 5px; padding: 1px 5px; font-size: 9.5px; border-radius: 6px; max-width: calc(100% - 10px); }
     .ws-grid.c4 .nm { font-size: 11px; margin-top: 2px; -webkit-line-clamp: 1; }
     .ws-card.wait .ws-pic, .ws-card.wait .ln { animation: wsWait 1.2s ease-in-out infinite alternate; }
     .ws-card .ln { display: block; height: 13px; border-radius: 7px; background: var(--fill-strong); margin-top: 10px; width: 45%; }
     .ws-card .ln + .ln { width: 80%; margin-top: 8px; }
     @keyframes wsWait { to { opacity: .45; } }
-    #wishItem .ws-pic { width: min(100%, 300px); margin: 0 auto 14px; border-radius: 26px; padding: 0; }
+    #wishItem .ws-pic { width: min(100%, 300px, 27dvh); margin: 0 auto 14px; border-radius: 26px; padding: 0; }
     #wishItem .ws-pic > svg { width: 48px; height: 48px; }
     .ws-cam { position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(20, 22, 28, .62); color: #fff; }
     .ws-cam svg { width: 20px; height: 20px; }
     #wsName { width: 100%; resize: none; font: inherit; font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--text); background: var(--fill); border: 0; outline: none; border-radius: var(--r-sm); padding: 12px 14px; display: block; }
     #wsName:focus { box-shadow: 0 0 0 2px var(--accent); }
-    .ws-pay { display: flex; gap: 8px; margin-top: 8px; }
-    .ws-pay input { flex: 1; min-width: 0; font-size: 20px; font-weight: 800; }
-    .ws-pay .fx-cur { flex: none; }
-    #wsGel { margin: 8px 2px 0; min-height: 18px; }
+    .ws-pay, .ws-two { display: flex; gap: 8px; margin-top: 10px; align-items: flex-end; }
+    :is(.ws-pay, .ws-two) > label:not(.fx-cur) { flex: 1 1 0; min-width: 0; }
+    :is(.ws-pay, .ws-two) > label > span:first-child:not(.fx-cur *) { font-size: 12px; font-weight: 500; color: var(--muted); }
+    :is(.ws-pay, .ws-two) > label:not(.fx-cur) > span { display: block; margin: 0 0 5px 4px; }
+    .ws-pay input { font-size: 18px; font-weight: 800; padding: 12px; height: 48px; }
+    #wsWas { font-weight: 600; color: var(--muted); }
+    .ws-pay .fx-cur { flex: none; height: 48px; }
+    .ws-pay .fx-cur > span { font-size: 16px !important; color: var(--text) !important; font-weight: 700 !important; }
+    .ws-two input, .ws-catb { height: 48px; width: 100%; font-size: 16px; font-weight: 600; }
+    .ws-catb { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 12px; border-radius: var(--r-sm); }
+    .ws-catb svg { width: 14px; height: 14px; opacity: .55; flex: none; }
+    .ws-vars { display: flex; gap: 8px; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px; scrollbar-width: none; }
+    .ws-vars::-webkit-scrollbar { display: none; }
+    .ws-vars:empty { display: none; }
+    .ws-vars .chip { flex: none; font-weight: 600; }
+    .ws-cats { margin-bottom: 14px; }
+    .ws-cats:empty { display: none; }
+    .ws-cats .chip small { opacity: .6; font-size: 13px; font-weight: 600; }
+    .ws-sec { display: flex; align-items: baseline; gap: 7px; margin: 4px 2px 10px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+    .ws-sec small { font-size: 14px; font-weight: 600; color: var(--muted); }
+    .ws-grid + .ws-sec { margin-top: 14px; }
+    .ws-card .pr s { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    .ws-card .pr small { display: block; margin-top: 1px; }
+    .ws-vol { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 3px 8px; border-radius: 9px; background: rgba(20, 22, 28, .66); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ws-crow { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 16px; font-weight: 600; }
+    .ws-crow + .ws-crow { border-top: .5px solid var(--hairline); }
+    .ws-crow small { color: var(--muted); font-size: 14px; font-weight: 500; }
+    #wsGel { margin: 8px 2px 0; }
+    #wsGel:empty { display: none; }
     .ws-btns { display: grid; gap: 8px; margin-top: 12px; }
     .ws-btns button { height: 52px; border-radius: 18px; font-size: 17px; font-weight: 700; }
     .ws-btns .btn-danger { height: 44px; font-size: 16px; font-weight: 600; }
@@ -4329,7 +4358,8 @@ var qrcode = function() {
           </div>
           <button class="btn-plain ws-man" data-action="ws-manual" data-i18n="ws_manual"></button>
         </div>
-        <div class="ws-grid" id="wsGrid"></div>
+        <div class="fu-chips ws-cats" id="wsCats"></div>
+        <div id="wsGrid"></div>
         <div class="empty hidden" id="wsEmpty"></div>
       </div>
     </div>
@@ -4340,9 +4370,22 @@ var qrcode = function() {
       <div class="sheet-body">
         <label class="ws-pic" id="wsPic"></label>
         <textarea id="wsName" rows="2" maxlength="200" enterkeyhint="done" data-i18n-ph="ws_name"></textarea>
-        <div class="ws-pay"><input id="wsPrice" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-i18n-ph="ws_price" /><label class="fx-cur" id="wsCur"></label></div>
+        <div class="ws-vars" id="wsVars"></div>
+        <div class="ws-pay"><label><span data-i18n="ws_now"></span><input id="wsPrice" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" /></label><label><span data-i18n="ws_was"></span><input id="wsWas" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="—" /></label><label class="fx-cur" id="wsCur"></label></div>
         <div class="muted" id="wsGel"></div>
+        <div class="ws-two"><label><span data-i18n="ws_vol"></span><input id="wsVol" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" data-i18n-ph="ws_volph" /></label><label><span data-i18n="ws_cat"></span><button class="ws-catb" id="wsCat" data-action="ws-cat"></button></label></div>
         <div class="ws-btns"><button class="btn-primary" id="wsOpen" data-action="ws-open"></button><button class="btn-danger" data-action="ws-del" data-i18n="ws_del"></button></div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet" id="wishCats">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 data-i18n="ws_cats"></h2></div></div>
+      <div class="sheet-body">
+        <div class="dl-in" style="margin-bottom:12px;"><input id="wsNew" maxlength="24" autocomplete="off" enterkeyhint="done" data-i18n-ph="ws_catnew" /><button class="btn-paste" data-action="ws-cat-add" data-i18n="ws_add"></button></div>
+        <div class="card" id="wsCatList" style="padding-top:2px; padding-bottom:2px;"></div>
+        <div class="faint" style="margin:4px 4px 8px; line-height:1.45;" data-i18n="ws_cathint"></div>
+        <button class="btn-plain btn-block" id="wsCatBack" data-action="ws-cat-back" data-i18n="ws_catback"></button>
       </div>
     </div>
   </div>
@@ -9051,7 +9094,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '5.7', APP_DATE = '23.12.2026';
+    const APP_VER = '5.8', APP_DATE = '23.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -10123,10 +10166,10 @@ var qrcode = function() {
     /* ===== WishList: товары из любых магазинов. Карточку по ссылке заполняет Worker (/?wl=), уменьшенное фото хранится на телефоне ===== */
     {
       const L = {
-        ru: { title: 'WishList', sub: 'Всё, что хочется купить', help: 'Нашёл вещь в любом магазине мира: «Поделиться» → «Скопировать», потом здесь «Вставить». Название, фото и цена подставятся сами. Если магазин их не отдаёт, впиши вручную.', ph: 'Ссылка на товар', paste: 'Вставить', add: 'Добавить', manual: 'Добавить без ссылки', name: 'Название', price: 'Цена', noprice: 'Указать цену', open: 'Открыть в магазине', del: 'Удалить', deleted: 'Удалено из WishList', empty: 'Скопируй ссылку на товар из любого магазина и нажми «Вставить»', nolink: 'В буфере нет ссылки, вставь её в поле', bad: 'Это не похоже на ссылку', dup: 'Уже в списке', fill: 'Магазин не отдал данные, впиши название и цену', fillp: 'Цену магазин не отдал, впиши её', off: 'Нет связи. Ссылка сохранена, карточка заполнится позже', old: 'Сервер ещё не обновлён. Пока впиши данные вручную', full: 'Память телефона заполнена, не сохранилось', want: 'В списке: {n}', find: 'Ищу товар…', photo: 'Фото не открылось', neu: 'Новая вещь', cols: 'По {n} в ряд' },
-        ka: { title: 'WishList', sub: 'ყველაფერი, რისი ყიდვაც გინდა', help: 'ნახე ნივთი მსოფლიოს ნებისმიერ მაღაზიაში: „გაზიარება“ → „კოპირება“, მერე აქ „ჩასმა“. სახელი, ფოტო და ფასი თავად შეივსება. თუ მაღაზია არ იძლევა, ჩაწერე ხელით.', ph: 'ნივთის ბმული', paste: 'ჩასმა', add: 'დამატება', manual: 'ბმულის გარეშე დამატება', name: 'სახელი', price: 'ფასი', noprice: 'მიუთითე ფასი', open: 'მაღაზიაში გახსნა', del: 'წაშლა', deleted: 'წაიშალა WishList-იდან', empty: 'დააკოპირე ნივთის ბმული ნებისმიერი მაღაზიიდან და დააჭირე „ჩასმას“', nolink: 'ბუფერში ბმული არ არის, ჩასვი ველში', bad: 'ეს ბმულს არ ჰგავს', dup: 'უკვე სიაშია', fill: 'მაღაზიამ მონაცემები არ მოგვცა, ჩაწერე სახელი და ფასი', fillp: 'მაღაზიამ ფასი არ მოგვცა, ჩაწერე', off: 'კავშირი არ არის. ბმული შენახულია, ბარათი მოგვიანებით შეივსება', old: 'სერვერი ჯერ არ განახლებულა. ჩაწერე ხელით', full: 'ტელეფონის მეხსიერება სავსეა, ვერ შეინახა', want: 'სიაშია: {n}', find: 'ვეძებ ნივთს…', photo: 'ფოტო ვერ გაიხსნა', neu: 'ახალი ნივთი', cols: 'რიგში {n}' },
-        en: { title: 'WishList', sub: 'Everything you want to buy', help: 'Found something in any store in the world? Share → Copy, then tap “Paste” here. The name, photo and price fill in by themselves. If the store does not give them, type them in.', ph: 'Product link', paste: 'Paste', add: 'Add', manual: 'Add without a link', name: 'Name', price: 'Price', noprice: 'Set the price', open: 'Open in the store', del: 'Delete', deleted: 'Removed from WishList', empty: 'Copy a product link from any store and tap “Paste”', nolink: 'No link on the clipboard, paste it into the field', bad: 'That does not look like a link', dup: 'Already on the list', fill: 'The store gave no details, type the name and price', fillp: 'The store gave no price, type it in', off: 'No connection. The link is saved, the card will fill in later', old: 'The server is not updated yet. Type the details for now', full: 'Phone storage is full, not saved', want: 'On the list: {n}', find: 'Looking up…', photo: 'Could not open the photo', neu: 'New item', cols: '{n} per row' },
-        de: { title: 'WishList', sub: 'Alles, was du kaufen möchtest', help: 'Etwas in irgendeinem Shop gefunden? Teilen → Kopieren, dann hier „Einfügen“. Name, Foto und Preis füllen sich selbst aus. Gibt der Shop nichts her, trag es von Hand ein.', ph: 'Produktlink', paste: 'Einfügen', add: 'Hinzufügen', manual: 'Ohne Link hinzufügen', name: 'Name', price: 'Preis', noprice: 'Preis angeben', open: 'Im Shop öffnen', del: 'Löschen', deleted: 'Aus der WishList gelöscht', empty: 'Kopiere einen Produktlink aus einem beliebigen Shop und tippe auf „Einfügen“', nolink: 'Kein Link in der Zwischenablage, füge ihn ins Feld ein', bad: 'Das sieht nicht nach einem Link aus', dup: 'Schon auf der Liste', fill: 'Der Shop gibt keine Daten her, trag Name und Preis ein', fillp: 'Der Shop gibt keinen Preis her, trag ihn ein', off: 'Keine Verbindung. Der Link ist gespeichert, die Karte füllt sich später', old: 'Der Server ist noch nicht aktualisiert. Trag die Daten von Hand ein', full: 'Speicher voll, nicht gesichert', want: 'Auf der Liste: {n}', find: 'Suche Artikel…', photo: 'Foto ließ sich nicht öffnen', neu: 'Neuer Artikel', cols: '{n} pro Reihe' }
+        ru: { title: 'WishList', sub: 'Всё, что хочется купить', help: 'Нашёл вещь в любом магазине мира: «Поделиться» → «Скопировать», потом здесь «Вставить». Название, фото и цена подставятся сами. Если магазин их не отдаёт, впиши вручную.', ph: 'Ссылка на товар', paste: 'Вставить', add: 'Добавить', manual: 'Добавить без ссылки', name: 'Название', price: 'Цена', noprice: 'Указать цену', open: 'Открыть в магазине', del: 'Удалить', deleted: 'Удалено из WishList', empty: 'Скопируй ссылку на товар из любого магазина и нажми «Вставить»', nolink: 'В буфере нет ссылки, вставь её в поле', bad: 'Это не похоже на ссылку', dup: 'Уже в списке', fill: 'Магазин не отдал данные, впиши название и цену', fillp: 'Цену магазин не отдал, впиши её', off: 'Нет связи. Ссылка сохранена, карточка заполнится позже', old: 'Сервер ещё не обновлён. Пока впиши данные вручную', full: 'Память телефона заполнена, не сохранилось', want: 'В списке: {n}', find: 'Ищу товар…', photo: 'Фото не открылось', neu: 'Новая вещь', cols: 'По {n} в ряд', now: 'Цена сейчас', was: 'Обычная цена', vol: 'Объём, размер', volph: '75 мл', cat: 'Категория', cats: 'Категории', all: 'Все', catnew: 'Новая категория', cathint: 'Товары раскладываются сами. Категория видна в списке, пока в ней есть хотя бы один товар. Если убрать категорию, её товары перейдут в другую.', catback: 'Вернуть стандартные', catmore: 'Настроить категории…', catdup: 'Такая категория уже есть' },
+        ka: { title: 'WishList', sub: 'ყველაფერი, რისი ყიდვაც გინდა', help: 'ნახე ნივთი მსოფლიოს ნებისმიერ მაღაზიაში: „გაზიარება“ → „კოპირება“, მერე აქ „ჩასმა“. სახელი, ფოტო და ფასი თავად შეივსება. თუ მაღაზია არ იძლევა, ჩაწერე ხელით.', ph: 'ნივთის ბმული', paste: 'ჩასმა', add: 'დამატება', manual: 'ბმულის გარეშე დამატება', name: 'სახელი', price: 'ფასი', noprice: 'მიუთითე ფასი', open: 'მაღაზიაში გახსნა', del: 'წაშლა', deleted: 'წაიშალა WishList-იდან', empty: 'დააკოპირე ნივთის ბმული ნებისმიერი მაღაზიიდან და დააჭირე „ჩასმას“', nolink: 'ბუფერში ბმული არ არის, ჩასვი ველში', bad: 'ეს ბმულს არ ჰგავს', dup: 'უკვე სიაშია', fill: 'მაღაზიამ მონაცემები არ მოგვცა, ჩაწერე სახელი და ფასი', fillp: 'მაღაზიამ ფასი არ მოგვცა, ჩაწერე', off: 'კავშირი არ არის. ბმული შენახულია, ბარათი მოგვიანებით შეივსება', old: 'სერვერი ჯერ არ განახლებულა. ჩაწერე ხელით', full: 'ტელეფონის მეხსიერება სავსეა, ვერ შეინახა', want: 'სიაშია: {n}', find: 'ვეძებ ნივთს…', photo: 'ფოტო ვერ გაიხსნა', neu: 'ახალი ნივთი', cols: 'რიგში {n}', now: 'ფასი ახლა', was: 'ჩვეული ფასი', vol: 'მოცულობა, ზომა', volph: '75 მლ', cat: 'კატეგორია', cats: 'კატეგორიები', all: 'ყველა', catnew: 'ახალი კატეგორია', cathint: 'ნივთები თავად ნაწილდება. კატეგორია სიაში ჩანს, სანამ მასში ერთი ნივთი მაინც არის. თუ კატეგორიას წაშლი, მისი ნივთები სხვაში გადავა.', catback: 'სტანდარტულის დაბრუნება', catmore: 'კატეგორიების მართვა…', catdup: 'ასეთი კატეგორია უკვე არის' },
+        en: { title: 'WishList', sub: 'Everything you want to buy', help: 'Found something in any store in the world? Share → Copy, then tap “Paste” here. The name, photo and price fill in by themselves. If the store does not give them, type them in.', ph: 'Product link', paste: 'Paste', add: 'Add', manual: 'Add without a link', name: 'Name', price: 'Price', noprice: 'Set the price', open: 'Open in the store', del: 'Delete', deleted: 'Removed from WishList', empty: 'Copy a product link from any store and tap “Paste”', nolink: 'No link on the clipboard, paste it into the field', bad: 'That does not look like a link', dup: 'Already on the list', fill: 'The store gave no details, type the name and price', fillp: 'The store gave no price, type it in', off: 'No connection. The link is saved, the card will fill in later', old: 'The server is not updated yet. Type the details for now', full: 'Phone storage is full, not saved', want: 'On the list: {n}', find: 'Looking up…', photo: 'Could not open the photo', neu: 'New item', cols: '{n} per row', now: 'Price now', was: 'Regular price', vol: 'Volume, size', volph: '75 ml', cat: 'Category', cats: 'Categories', all: 'All', catnew: 'New category', cathint: 'Items sort themselves. A category shows in the list while it has at least one item. If you remove a category, its items move to another one.', catback: 'Restore the standard ones', catmore: 'Edit categories…', catdup: 'You already have this category' },
+        de: { title: 'WishList', sub: 'Alles, was du kaufen möchtest', help: 'Etwas in irgendeinem Shop gefunden? Teilen → Kopieren, dann hier „Einfügen“. Name, Foto und Preis füllen sich selbst aus. Gibt der Shop nichts her, trag es von Hand ein.', ph: 'Produktlink', paste: 'Einfügen', add: 'Hinzufügen', manual: 'Ohne Link hinzufügen', name: 'Name', price: 'Preis', noprice: 'Preis angeben', open: 'Im Shop öffnen', del: 'Löschen', deleted: 'Aus der WishList gelöscht', empty: 'Kopiere einen Produktlink aus einem beliebigen Shop und tippe auf „Einfügen“', nolink: 'Kein Link in der Zwischenablage, füge ihn ins Feld ein', bad: 'Das sieht nicht nach einem Link aus', dup: 'Schon auf der Liste', fill: 'Der Shop gibt keine Daten her, trag Name und Preis ein', fillp: 'Der Shop gibt keinen Preis her, trag ihn ein', off: 'Keine Verbindung. Der Link ist gespeichert, die Karte füllt sich später', old: 'Der Server ist noch nicht aktualisiert. Trag die Daten von Hand ein', full: 'Speicher voll, nicht gesichert', want: 'Auf der Liste: {n}', find: 'Suche Artikel…', photo: 'Foto ließ sich nicht öffnen', neu: 'Neuer Artikel', cols: '{n} pro Reihe', now: 'Preis jetzt', was: 'Normalpreis', vol: 'Inhalt, Größe', volph: '75 ml', cat: 'Kategorie', cats: 'Kategorien', all: 'Alle', catnew: 'Neue Kategorie', cathint: 'Artikel sortieren sich selbst. Eine Kategorie erscheint, solange etwas darin liegt. Entfernst du sie, wandern ihre Artikel in eine andere.', catback: 'Standard wiederherstellen', catmore: 'Kategorien bearbeiten…', catdup: 'Diese Kategorie gibt es schon' }
       };
       Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['ws_' + n] = L[k][n]; }); });
 
@@ -10140,6 +10183,34 @@ var qrcode = function() {
       const find = id => items.find(x => x.id === id);
       const COLS = 'kvela_wish_cols'; let cols = 2; try { const n = Number(localStorage.getItem(COLS)); if (n === 3 || n === 4) cols = n; } catch (e) {}
       const nextCols = () => cols === 4 ? 2 : cols + 1; // 2 → 3 → 4 → 2
+      // категории: стандартные узнаются по словам в названии, ссылке и разделе магазина; слово с точкой ищется целиком, остальные по началу
+      const CATS = [
+        ['perf', '🧴', ['Духи', 'სუნამოები', 'Perfume', 'Parfum'], 'парфюм туалетная.вода духи. одеколон perfum parfum fragranc cologne edp. edt. eau.de extrait სუნამო პარფიუმ duft'],
+        ['watch', '⌚️', ['Часы', 'საათები', 'Watches', 'Uhren'], 'часы часов. watch smartwatch chronograph საათ armbanduhr uhr. uhren casio seiko tissot rolex garmin g-shock'],
+        ['tech', '🎧', ['Техника', 'ტექნიკა', 'Tech', 'Technik'], 'техник электроник смартфон телефон ноутбук наушник колонк планшет монитор клавиатур мышь зарядк камер консол приставк tech. electronic phone smartphone iphone ipad ipod airpods macbook laptop notebook headphone earbud earphone speaker tablet monitor keyboard mouse. charger camera drone console playstation xbox nintendo gpu. ssd. tv. wh-1000 ტექნიკა ტელეფონ ყურსასმენ ლეპტოპ kopfhörer handy lautsprecher'],
+        ['tool', '🔧', ['Инструменты', 'ხელსაწყოები', 'Tools', 'Werkzeug'], 'инструмент отвёртк отвертк набор.ключей ключей. гаечн шестигранн дрель шуруповёрт шуруповерт пассатиж плоскогубц мультитул паяльник бит. tool. tools. toolkit multitool screwdriver wrench spanner drill plier hex.key torx socket.set ratchet ifixit soldering leatherman ხელსაწყო სახრახნის ქანჩის ბურღ werkzeug schraubendreher bohr zange'],
+        ['home', '🏠', ['Для дома', 'სახლისთვის', 'Home', 'Zuhause'], 'для.дома лампа ламп. светильник чайник пылесос подушк одеял посуд сковород кастрюл кухон кухн стул стол. полк органайзер увлажнитель блендер кофемашин home. kitchen lamp. lamps. light. kettle vacuum pillow blanket cookware pan. pans. knife mug. chair desk. shelf organizer humidifier blender coffee.machine espresso.machine furniture სახლ სამზარეულო ნათურ ჩაიდან მტვერსასრუტ სკამ haushalt küche leuchte'],
+        ['glass', '🕶', ['Очки', 'სათვალეები', 'Glasses', 'Brillen'], 'очки очков. sunglass eyewear glasses. eyeglass ray-ban oakley სათვალ brille sonnenbrille'],
+        ['shoe', '👟', ['Обувь', 'ფეხსაცმელი', 'Shoes', 'Schuhe'], 'обувь кроссов ботинк кеды туфл сапог сандал тапк sneaker shoe boot. boots. runners. trainers. loafer sandal air.max ფეხსაცმელ კედებ ბოტას schuh stiefel'],
+        ['wear', '👕', ['Одежда', 'ტანსაცმელი', 'Clothes', 'Kleidung'], 'одежд футболк рубашк худи свитер свитшот куртк пальто джинс брюк штаны шорт плать юбк носк кепк шапк cloth apparel shirt t-shirt tshirt tee. hoodie sweater sweatshirt jacket coat. jeans pants. trousers shorts. legging dress. dresses. skirt sock cap. beanie hat. ტანსაცმელ მაისურ პერანგ ქურთუკ შარვალ კაბა kleid hemd jacke hose.'],
+        ['food', '🍜', ['Еда', 'საჭმელი', 'Food', 'Essen'], 'еда. продукты шоколад конфет соус. соусы чай. кофе. лапша рамен снек чипс сыр. специи food. snack chocolate candy sauce. sauces. tea. coffee. ramen noodle chips. cheese spice cookie honey საჭმელ შოკოლად სოუს ჩაი. ყავა ნუდლ lebensmittel schokolade'],
+        ['etc', '🎁', ['Другое', 'სხვა', 'Other', 'Sonstiges'], '']
+      ];
+      const RX = {}; CATS.forEach(([id, , , w]) => { if (w) RX[id] = w.split(' ').map(s => { const all = s.endsWith('.'), q = (all ? s.slice(0, -1) : s).replace(/[-.]/g, '[\\s\\-_]*'); return new RegExp('(?:^|[^\\p{L}\\p{N}])' + q + (all ? '(?![\\p{L}\\p{N}])' : ''), 'iu'); }); });
+      const CKEY = 'kvela_wish_cats'; let cc = { own: [], off: [] }; try { const r = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; cc = { own: Array.isArray(r.own) ? r.own : [], off: Array.isArray(r.off) ? r.off : [] }; } catch (e) {}
+      const ccSave = () => { try { localStorage.setItem(CKEY, JSON.stringify(cc)); } catch (e) {} };
+      const LI = ['ru', 'ka', 'en', 'de'];
+      const catList = () => [...cc.own.map(c => ({ id: c.id, ic: '🏷', n: c.n, own: 1 })), ...CATS.filter(c => c[0] === 'etc' || !cc.off.includes(c[0])).map(c => ({ id: c[0], ic: c[1], n: c[2][Math.max(0, LI.indexOf(state.lang))] }))];
+      // раздел магазина и название важнее, чем слова из ссылки
+      const guessCat = x => {
+        const path = (() => { try { return decodeURIComponent(new URL(x.u).pathname); } catch (e) { return ''; } })(); let best = 'etc', top = 0;
+        cc.own.forEach(c => { if (c.n.length > 2 && ` ${x.t} ${x.k || ''} `.toLowerCase().includes(c.n.toLowerCase())) { best = c.id; top = 99; } });
+        CATS.forEach(([id]) => { if (!RX[id] || cc.off.includes(id)) return; let s = 0; RX[id].forEach(r => { if (r.test(x.t || '')) s += 3; if (r.test(x.k || '')) s += 2; if (r.test(path)) s += 1; }); if (s > top) { top = s; best = id; } });
+        return best;
+      };
+      let catMemo = {};
+      const catOf = x => { const l = catList(); if (x.cat && l.some(c => c.id === x.cat)) return x.cat; const k = [x.t, x.k, x.u].join('|'), m = catMemo[x.id]; if (m && m.k === k) return m.c; const c = guessCat(x); catMemo[x.id] = { k, c }; return c; };
+      let only = '';
       const busy = new Set(), pics = {}; let cur = '';
       const isOpen = id => $(id).classList.contains('open');
       const host = u => { try { return new URL(u).hostname.replace(/^(www|m)\./, ''); } catch (e) { return ''; } };
@@ -10178,13 +10249,19 @@ var qrcode = function() {
 
       const card = x => {
         const wait = busy.has(x.id), g = gel(x);
-        return `<button class="ws-card ${wait ? 'wait' : ''}" data-action="ws-item" data-id="${esc(x.id)}"><span class="ws-pic ${picOf(x) ? 'has' : ''}">${NOPIC}${img(x)}</span>${wait ? '<span class="ln"></span><span class="ln"></span>'
-          : `<span class="pr ${x.p ? '' : 'no'}">${x.p ? esc(money(x.p, x.c)) + (g ? ` <small>${esc(g)}</small>` : '') : esc(t('ws_noprice'))}</span><span class="nm">${esc(x.t || t('ws_neu'))}</span>`}${x.h ? `<span class="sh">${esc(x.h)}</span>` : ''}</button>`;
+        return `<button class="ws-card ${wait ? 'wait' : ''}" data-action="ws-item" data-id="${esc(x.id)}"><span class="ws-pic ${picOf(x) ? 'has' : ''}">${NOPIC}${img(x)}${x.v && !wait ? `<span class="ws-vol">${esc(x.v)}</span>` : ''}</span>${wait ? '<span class="ln"></span><span class="ln"></span>'
+          : `<span class="pr ${x.p ? '' : 'no'}">${x.p ? esc(money(x.p, x.c)) + (x.op > x.p ? ` <s>${esc(money(x.op, x.c))}</s>` : '') + (g ? ` <small>${esc(g)}</small>` : '') : esc(t('ws_noprice'))}</span><span class="nm">${esc(x.t || t('ws_neu'))}</span>`}${x.h ? `<span class="sh">${esc(x.h)}</span>` : ''}</button>`;
       };
       const drawAdd = () => { $('wsPaste').textContent = t($('wsUrl').value.trim() ? 'ws_add' : 'ws_paste'); };
       function drawList() {
         if (!isOpen('wishSheet')) return;
-        drawAdd(); $('wsGrid').className = 'ws-grid c' + cols; $('wsCols').innerHTML = colsIcon(nextCols()); $('wsCols').classList.toggle('hidden', !items.length); $('wsCols').setAttribute('aria-label', t('ws_cols', { n: nextCols() })); $('wsGrid').softHTML = items.map(card).join('');
+        drawAdd(); $('wsCols').innerHTML = colsIcon(nextCols()); $('wsCols').classList.toggle('hidden', !items.length); $('wsCols').setAttribute('aria-label', t('ws_cols', { n: nextCols() })); 
+        const grid = l => `<div class="ws-grid c${cols}">${l.map(card).join('')}</div>`, wait = items.filter(x => busy.has(x.id)), rest = items.filter(x => !busy.has(x.id));
+        const secs = catList().map(c => ({ ...c, l: rest.filter(x => catOf(x) === c.id) })).filter(c => c.l.length); if (!secs.some(c => c.id === only)) only = '';
+        const chip = (id, s, n) => `<button class="chip ${only === id ? 'on' : ''}" data-action="ws-only" data-v="${esc(id)}">${esc(s)}${n ? ` <small>${n}</small>` : ''}</button>`;
+        $('wsCats').softHTML = items.length ? (secs.length > 1 ? chip('', t('ws_all')) + secs.map(c => chip(c.id, c.n, c.l.length)).join('') : '') + `<button class="chip" data-action="ws-cats" aria-label="${esc(t('ws_cats'))}">${secs.length > 1 ? '✎' : '✎ ' + esc(t('ws_cats'))}</button>` : '';
+        const show = only ? secs.filter(c => c.id === only) : secs;
+        $('wsGrid').softHTML = !items.length ? '' : (wait.length ? grid(wait) : '') + show.map(c => (secs.length > 1 && !only ? `<div class="ws-sec">${c.ic} ${esc(c.n)} <small>${c.l.length}</small></div>` : '') + grid(c.l)).join('');
         $('wsEmpty').classList.toggle('hidden', items.length > 0); $('wsEmpty').softHTML = `<span class="em">🎁</span>${esc(t('ws_empty'))}`;
       }
       function drawItem() {
@@ -10192,12 +10269,22 @@ var qrcode = function() {
         $('wsHead').textContent = x.h || t('ws_title');
         $('wsPic').classList.toggle('has', !!picOf(x)); $('wsPic').softHTML = NOPIC + img(x) + CAM;
         if (document.activeElement !== $('wsName')) $('wsName').value = x.t || '';
-        if (document.activeElement !== $('wsPrice')) $('wsPrice').value = x.p ? String(x.p).replace('.', state.lang === 'en' ? '.' : ',') : '';
+        const num = v => v ? String(v).replace('.', state.lang === 'en' ? '.' : ',') : '';
+        if (document.activeElement !== $('wsPrice')) $('wsPrice').value = num(x.p);
+        if (document.activeElement !== $('wsWas')) $('wsWas').value = num(x.op);
+        if (document.activeElement !== $('wsVol')) $('wsVol').value = x.v || '';
+        const vs = x.vs || []; $('wsVars').softHTML = vs.length > 1 ? vs.map((v, i) => `<button class="chip ${v.n === x.v ? 'on' : ''}" data-action="ws-var" data-i="${i}">${esc(v.n)}</button>`).join('') : '';
+        const ct = catList().find(q => q.id === catOf(x)); $('wsCat').innerHTML = `<span class="ellipsis">${esc(ct.ic + ' ' + ct.n)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
         const c = x.c || 'GEL', list = CURS.includes(c) ? CURS : [c, ...CURS];
         $('wsCur').innerHTML = `<span>${esc(c)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><select aria-label="${esc(c)}">${list.map(v => `<option value="${esc(v)}" ${v === c ? 'selected' : ''}>${esc(v + ' · ' + fxName(v))}</option>`).join('')}</select>`;
         $('wsGel').textContent = gel(x); $('wsOpen').textContent = t('ws_open'); $('wsOpen').classList.toggle('hidden', !x.u);
       }
-      const draw = () => { drawList(); drawItem(); if (window.tilesRefresh) tilesRefresh(); };
+      function drawCats() {
+        if (!isOpen('wishCats')) return;
+        $('wsCatList').softHTML = catList().map(c => { const n = items.filter(x => catOf(x) === c.id).length; return `<div class="ws-crow"><span>${c.ic}</span><span class="grow ellipsis">${esc(c.n)}</span>${n ? `<small>${n}</small>` : ''}${c.id === 'etc' ? '' : `<button class="close-btn" data-action="ws-cat-del" data-v="${esc(c.id)}" aria-label="✕">✕</button>`}</div>`; }).join('');
+        $('wsCatBack').classList.toggle('hidden', !cc.off.length);
+      }
+      const draw = () => { drawList(); drawItem(); drawCats(); if (window.tilesRefresh) tilesRefresh(); };
       const openItem = id => { cur = id; openSheet('wishItem'); drawItem(); };
 
       // название из самой ссылки, если магазин ничего не отдал: /nike-air-max-90.html → Nike air max 90
@@ -10205,6 +10292,17 @@ var qrcode = function() {
         const l = decodeURIComponent(new URL(u).pathname).split('/').map(s => s.replace(/\.\w{2,5}$/, '').replace(/[-_+]+/g, ' ').trim()).filter(s => /\p{L}{3}/u.test(s) && s.includes(' '));
         const s = l.sort((a, b) => b.length - a.length)[0] || ''; return s ? (s[0].toUpperCase() + s.slice(1)).slice(0, 120) : '';
       } catch (e) { return ''; } };
+      // обычная цена, объём и варианты (их отдаёт сервер начиная с v12)
+      const more = (y, d) => {
+        y.f = 2; y.vs = d.vs || []; if (!y.v) y.v = d.v || '';
+        if (!y.op && d.op && y.c === d.cur && d.op > y.p) y.op = d.op;
+      };
+      // карточки, добавленные раньше, тихо дополняем: цену и название не трогаем
+      async function upgrade(x) {
+        x.f = 1; try { const r = await fetch(`${API}?wl=${encodeURIComponent(x.u)}&l=${state.lang}`, { cache: 'no-store' }), d = await r.json(), y = find(x.id); if (!y) return; if (!d || !('vs' in d)) { if (d && d.ok === false) y.f = 2; return; } y.k = d.k || ''; more(y, d); save(); draw(); } catch (e) {}
+      }
+      // объём из ссылки: ?size=100ml, …-75-ml
+      const volOf = u => { try { const l = new URL(u), m = decodeURIComponent(l.pathname + ' ' + l.search).match(/(?:^|[^\d.,])(\d{1,4})[\s_-]?(ml|мл)(?![\p{L}])/iu); return m ? m[1] + ' ' + m[2] : ''; } catch (e) { return ''; } };
       // later: карточка ждала связи, поэтому окно с вопросами само не открываем
       async function fill(id, later) {
         const x = find(id); if (!x || busy.has(id)) return;
@@ -10220,9 +10318,11 @@ var qrcode = function() {
         delete y.q;
         if (d && d.ok) {
           if (!y.t) y.t = d.title || ''; if (!y.p && d.price) { y.p = d.price; y.c = d.cur || y.c || ''; }
+          y.k = d.k || ''; if ('vs' in d) more(y, d);
           y.iu = y.im ? '' : d.img || ''; y.h = host(d.url) || y.h;
         }
         if (!y.t) y.t = guess(d && d.url || y.u) || guess(y.u);
+        if (!y.v) y.v = volOf(y.u);
         save(); draw();
         if (y.iu) grab(id);
         if (y.p && y.t) { haptic('success'); return; }
@@ -10240,13 +10340,13 @@ var qrcode = function() {
         $('wsUrl').value = ''; $('wsUrl').blur(); drawAdd();
         const was = items.find(x => x.u && key(x.u) === key(u));
         if (was) { toast(t('ws_dup')); haptic('light'); if (!busy.has(was.id)) openItem(was.id); return; }
-        const x = { id: uid(), u, h: host(u), t: '', p: null, c: '', q: 1, at: Date.now() };
+        const x = { id: uid(), u, h: host(u), t: '', p: null, c: '', q: 1, f: 0, at: Date.now() }; only = '';
         items.unshift(x); if (!save()) { items.shift(); return; }
         haptic('light'); fill(x.id);
       }
       window.wishInfo = () => ({ n: items.length, busy: busy.size, top: items.slice(0, 5).map(x => ({ id: x.id, src: picOf(x), t: x.t || x.h || '' })), sum: items[0] ? [items[0].t || items[0].h || t('ws_neu'), items[0].p ? money(items[0].p, items[0].c) : ''] : null });
 
-      const start = () => { openSheet('wishSheet'); draw(); loadPics(); items.filter(x => x.q && !busy.has(x.id)).slice(0, 5).forEach(x => fill(x.id, true)); items.filter(x => x.iu && !x.im && !x.q).slice(0, 5).forEach(x => grab(x.id)); };
+      const start = () => { openSheet('wishSheet'); draw(); loadPics(); items.filter(x => x.q && !busy.has(x.id)).slice(0, 5).forEach(x => fill(x.id, true)); items.filter(x => x.iu && !x.im && !x.q).slice(0, 5).forEach(x => grab(x.id)); items.filter(x => x.u && !x.q && x.f == null).slice(0, 8).forEach(upgrade); };
       const _oa = actions['open-app']; actions['open-app'] = el => { if (el.dataset.v === 'wishSheet') start(); else _oa(el); };
       Object.assign(actions, {
         'ws-paste': async () => {
@@ -10255,8 +10355,31 @@ var qrcode = function() {
           let u = ''; try { u = link(await navigator.clipboard.readText()); } catch (e) {}
           if (u) add(u); else { toast(t('ws_nolink')); haptic('warning'); $('wsUrl').focus(); }
         },
-        'ws-manual': () => { const x = { id: uid(), u: '', h: '', t: '', p: null, c: 'GEL', at: Date.now() }; items.unshift(x); if (!save()) { items.shift(); return; } draw(); openItem(x.id); },
+        'ws-manual': () => { const x = { id: uid(), u: '', h: '', t: '', p: null, c: 'GEL', cat: only, at: Date.now() }; items.unshift(x); if (!save()) { items.shift(); return; } draw(); openItem(x.id); },
         'ws-cols': () => { cols = nextCols(); try { localStorage.setItem(COLS, String(cols)); } catch (e) {} haptic('select'); drawList(); },
+        'ws-only': el => { only = el.dataset.v; haptic('select'); drawList(); },
+        'ws-var': el => { const x = find(cur), v = x && (x.vs || [])[el.dataset.i]; if (!v) return; x.v = v.n; x.p = v.p; x.op = v.op || null; save(); draw(); haptic('select'); },
+        'ws-cat': el => {
+          const x = find(cur); if (!x) return; const now = catOf(x);
+          akMenu(el, t('ws_cat'), [...catList().map(c => ({ v: c.id, label: c.ic + ' ' + c.n, on: c.id === now })), { v: '+', label: t('ws_catmore') }], v => { if (v === '+') { actions['ws-cats'](); return; } const y = find(x.id); if (y) { y.cat = v; save(); draw(); haptic('select'); } });
+        },
+        'ws-cats': () => { openSheet('wishCats'); drawCats(); },
+        'ws-cat-add': () => {
+          const n = $('wsNew').value.replace(/\s+/g, ' ').trim(); if (!n) { $('wsNew').focus(); return; }
+          if (catList().some(c => c.n.toLowerCase() === n.toLowerCase())) { toast(t('ws_catdup')); haptic('warning'); return; }
+          // удалённую стандартную возвращаем, а не заводим двойника
+          const std = CATS.find(c => cc.off.includes(c[0]) && c[2].some(z => z.toLowerCase() === n.toLowerCase())), c = std ? std[0] : 'c' + uid();
+          if (std) cc.off = cc.off.filter(z => z !== c); else cc.own.push({ id: c, n });
+          const x = isOpen('wishItem') && find(cur); if (x) x.cat = c;
+          catMemo = {}; ccSave(); save(); $('wsNew').value = ''; $('wsNew').blur(); haptic('success'); if (x) closeSheet('wishCats'); draw();
+        },
+        'ws-cat-del': el => {
+          const id = el.dataset.v, was = JSON.stringify(cc), moved = items.filter(x => x.cat === id), name = (catList().find(c => c.id === id) || {}).n;
+          if (cc.own.some(c => c.id === id)) cc.own = cc.own.filter(c => c.id !== id); else cc.off.push(id);
+          moved.forEach(x => { x.cat = ''; }); catMemo = {}; ccSave(); save(); draw(); haptic('medium');
+          toast(t('deleted_x', { x: name }), { label: t('undo'), fn: () => { cc = JSON.parse(was); moved.forEach(x => { x.cat = id; }); catMemo = {}; ccSave(); save(); draw(); } });
+        },
+        'ws-cat-back': () => { cc.off = []; catMemo = {}; ccSave(); draw(); haptic('success'); },
         'ws-item': el => { if (!busy.has(el.dataset.id)) openItem(el.dataset.id); },
         'ws-open': () => { const x = find(cur); if (x && x.u) openLink(x.u); },
         'ws-del': () => {
@@ -10283,6 +10406,10 @@ var qrcode = function() {
         const x = find(cur), v = e.target.value.replace(/[^\d.,]/g, '').slice(0, 12); if (v !== e.target.value) e.target.value = v; if (!x) return;
         const n = parseFloat(v.replace(',', '.')); x.p = n > 0 ? Math.round(n * 100) / 100 : null; if (!x.c) x.c = 'GEL'; save(); drawList(); $('wsGel').textContent = gel(x);
       });
+      $('wsWas').addEventListener('input', e => { const x = find(cur), v = e.target.value.replace(/[^\d.,]/g, '').slice(0, 12); if (v !== e.target.value) e.target.value = v; if (!x) return; const n = parseFloat(v.replace(',', '.')); x.op = n > 0 ? Math.round(n * 100) / 100 : null; save(); drawList(); });
+      $('wsVol').addEventListener('input', e => { const x = find(cur); if (x) { x.v = e.target.value.trim(); save(); drawList(); $('wsVars').querySelectorAll('.chip').forEach((b, i) => b.classList.toggle('on', x.vs[i].n === x.v)); } });
+      ['wsWas', 'wsVol'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }));
+      $('wsNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); actions['ws-cat-add'](); } });
       $('wsPrice').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
       $('wsCur').addEventListener('change', e => { const x = find(cur); if (!x) return; x.c = e.target.value; save(); draw(); haptic('select'); });
       { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.hidden = true; $('wsPic').after(f);
@@ -10290,8 +10417,8 @@ var qrcode = function() {
         f.addEventListener('change', async () => { const p = f.files && f.files[0], id = cur; f.value = ''; if (!p) return; try { await setPic(id, p); haptic('success'); } catch (e) { toast(t('ws_photo')); haptic('error'); } }); }
       { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); draw(); }; }
       if (items.length) loadPics();
-      document.querySelectorAll('#wishSheet [data-i18n], #wishItem [data-i18n], #appGrid [data-v="wishSheet"] [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
-      document.querySelectorAll('#wishSheet [data-i18n-ph], #wishItem [data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
+      document.querySelectorAll('#wishSheet [data-i18n], #wishItem [data-i18n], #wishCats [data-i18n], #appGrid [data-v="wishSheet"] [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+      document.querySelectorAll('#wishSheet [data-i18n-ph], #wishItem [data-i18n-ph], #wishCats [data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
     }
 
     /* ===== 4.5: окна закрываются вниз; если внутри что-то идёт, оно продолжается, а на карточке виден индикатор ===== */
