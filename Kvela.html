@@ -3787,6 +3787,54 @@ var qrcode = function() {
     body.locked .tabbar { transform: translateX(-50%) translateY(22px) scale(.94) !important; opacity: 0; visibility: hidden; pointer-events: none; }
     body.locked .order-bar { transform: translate(-50%, 26px) scale(.96); opacity: 0; }
 
+    /* ===== WishList ===== */
+    #wishSheet .dl-in input { height: 50px; }
+    #wishSheet .btn-paste { min-width: 104px; background: var(--accent); color: #fff; }
+    .ws-man { display: block; margin: 6px auto 0; font-size: 15px; }
+    .ws-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; align-items: start; padding-bottom: 12px; }
+    .ws-card { padding: 0; background: transparent; border-radius: 0; text-align: left; font-weight: 500; min-width: 0; display: block; }
+    .ws-pic { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--fill); color: var(--faint); box-shadow: inset 0 0 0 .5px var(--hairline); }
+    .ws-pic.has { background: #fff; }
+    .ws-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .ws-pic > svg { width: 34px; height: 34px; }
+    .ws-card .pr { display: block; margin-top: 9px; font-size: 17px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ws-card .pr small { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    .ws-card .pr.no { color: var(--accent); font-size: 15px; font-weight: 600; }
+    .ws-card .nm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.3; margin-top: 3px; overflow-wrap: anywhere; }
+    .ws-card .sh { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ws-grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+    .ws-grid.c3 .ws-pic { border-radius: 16px; }
+    .ws-grid.c3 .pr { font-size: 15px; margin-top: 7px; }
+    .ws-grid.c3 .pr.no { font-size: 13px; }
+    .ws-grid.c3 .pr small { display: block; font-size: 11px; }
+    .ws-grid.c3 .nm { font-size: 12.5px; }
+    .ws-grid.c3 .sh { font-size: 11px; }
+    .ws-grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
+    .ws-grid.c4 .ws-pic { border-radius: 13px; }
+    .ws-grid.c4 .ws-pic > svg { width: 26px; height: 26px; }
+    .ws-grid.c4 .pr { font-size: 13px; margin-top: 6px; }
+    .ws-grid.c4 .pr.no { font-size: 11px; }
+    .ws-grid.c4 .pr small, .ws-grid.c4 .sh { display: none; }
+    .ws-grid.c4 .nm { font-size: 11px; margin-top: 2px; -webkit-line-clamp: 1; }
+    .ws-card.wait .ws-pic, .ws-card.wait .ln { animation: wsWait 1.2s ease-in-out infinite alternate; }
+    .ws-card .ln { display: block; height: 13px; border-radius: 7px; background: var(--fill-strong); margin-top: 10px; width: 45%; }
+    .ws-card .ln + .ln { width: 80%; margin-top: 8px; }
+    @keyframes wsWait { to { opacity: .45; } }
+    #wishItem .ws-pic { width: min(100%, 300px); margin: 0 auto 14px; border-radius: 26px; padding: 0; }
+    #wishItem .ws-pic > svg { width: 48px; height: 48px; }
+    .ws-cam { position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(20, 22, 28, .62); color: #fff; }
+    .ws-cam svg { width: 20px; height: 20px; }
+    #wsName { width: 100%; resize: none; font: inherit; font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--text); background: var(--fill); border: 0; outline: none; border-radius: var(--r-sm); padding: 12px 14px; display: block; }
+    #wsName:focus { box-shadow: 0 0 0 2px var(--accent); }
+    .ws-pay { display: flex; gap: 8px; margin-top: 8px; }
+    .ws-pay input { flex: 1; min-width: 0; font-size: 20px; font-weight: 800; }
+    .ws-pay .fx-cur { flex: none; }
+    #wsGel { margin: 8px 2px 0; min-height: 18px; }
+    .ws-btns { display: grid; gap: 8px; margin-top: 12px; }
+    .ws-btns button { height: 52px; border-radius: 18px; font-size: 17px; font-weight: 700; }
+    .ws-btns .btn-danger { height: 44px; font-size: 16px; font-weight: 600; }
+    /* высота окна постоянная, чтобы кнопка размера не уезжала из-под пальца */
+    #wishSheet:has(.ws-card) .sheet-panel { height: calc(100dvh - var(--safe-t) - 28px - max(8px, calc(var(--safe-b, env(safe-area-inset-bottom)) - 20px))); }
     /* плитки: 2×2, строка под названием и полезное содержимое */
     :is(#appGrid, #gameGrid) .game-tile { --q: 0; --dl: 0; --d2: 0; }
     :is(#appGrid, #gameGrid) .game-tile.big { --q: 1; grid-row: span 2; }
@@ -3827,6 +3875,9 @@ var qrcode = function() {
     .tw-ps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: auto 0; }
     .tw-ps .mv-poster { width: 100%; aspect-ratio: auto; height: 122px; border-radius: 12px; }
     .tw-cv { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; flex: 1; min-height: 0; }
+    .tw-ws { grid-template-columns: repeat(4, 1fr); }
+    .tw-ws span { position: relative; display: grid; place-items: center; min-height: 0; border-radius: 12px; overflow: hidden; background: var(--fill); font-size: 20px; font-weight: 700; color: var(--muted); }
+    .tw-ws img { position: absolute; inset: 0; object-fit: contain; background: #fff; }
     .tw-cv img, .tw-cv i { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 12px; background: var(--fill); display: block; }
     .tw-vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; text-align: center; margin: auto 0; }
     .tw-vs span { font-weight: 700; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -4120,6 +4171,10 @@ var qrcode = function() {
           <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.800 5.800a2 2 0 0 1 2-2h5.800a2 2 0 0 1 1.400.6l7 7a2 2 0 0 1 0 2.800l-5.800 5.800a2 2 0 0 1-2.800 0l-7-7a2 2 0 0 1-.6-1.400z" fill="currentColor" fill-opacity=".16"/><circle cx="8.300" cy="8.300" r="1.250" fill="currentColor" stroke="none"/><path d="m10.800 14.600 3.800-3.800"/></svg></div>
           <div><div class="gt" data-i18n="sl_title"></div><div class="gs ellipsis" data-i18n="sl_sub"></div></div><span class="tile-q" data-action="tile-help" data-v="help_sl" role="button" aria-label="?">!</span>
         </button>
+        <button class="game-tile wide" data-action="open-app" data-v="wishSheet" style="animation-delay:240ms">
+          <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.800 4.900 12.900a4.700 4.700 0 0 1 0-6.700 4.700 4.700 0 0 1 6.600 0l.5.5.5-.5a4.700 4.700 0 0 1 6.600 6.700z" fill="currentColor" fill-opacity=".16"/></svg></div>
+          <div><div class="gt" data-i18n="ws_title"></div><div class="gs ellipsis" data-i18n="ws_sub"></div></div><span class="tile-q" data-action="tile-help" data-v="ws_help" role="button" aria-label="?">!</span>
+        </button>
       </div>
     </section>
   </div>
@@ -4258,6 +4313,36 @@ var qrcode = function() {
           <div class="muted" style="font-size:14px; line-height:1.45; margin-bottom:12px;" data-i18n="dl_other_text"></div>
           <button class="btn-plain" data-action="dl-cobalt" style="padding:4px 0;"><span data-i18n="dl_open_cobalt"></span> ↗</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WishList -->
+  <div class="sheet" id="wishSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.800 4.900 12.900a4.700 4.700 0 0 1 0-6.700 4.700 4.700 0 0 1 6.600 0l.5.5.5-.5a4.700 4.700 0 0 1 6.600 6.700z" fill="currentColor" fill-opacity=".16"/></svg></span><span data-i18n="ws_title"></span></h2><button class="view-btn hidden" id="wsCols" data-action="ws-cols"></button></div></div>
+      <div class="sheet-body">
+        <div class="card">
+          <div class="dl-in">
+            <input id="wsUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="ws_ph" />
+            <button class="btn-paste" id="wsPaste" data-action="ws-paste"></button>
+          </div>
+          <button class="btn-plain ws-man" data-action="ws-manual" data-i18n="ws_manual"></button>
+        </div>
+        <div class="ws-grid" id="wsGrid"></div>
+        <div class="empty hidden" id="wsEmpty"></div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet" id="wishItem">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="wsHead" class="ellipsis"></h2></div></div>
+      <div class="sheet-body">
+        <label class="ws-pic" id="wsPic"></label>
+        <textarea id="wsName" rows="2" maxlength="200" enterkeyhint="done" data-i18n-ph="ws_name"></textarea>
+        <div class="ws-pay"><input id="wsPrice" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-i18n-ph="ws_price" /><label class="fx-cur" id="wsCur"></label></div>
+        <div class="muted" id="wsGel"></div>
+        <div class="ws-btns"><button class="btn-primary" id="wsOpen" data-action="ws-open"></button><button class="btn-danger" data-action="ws-del" data-i18n="ws_del"></button></div>
       </div>
     </div>
   </div>
@@ -8966,7 +9051,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '5.5', APP_DATE = '23.12.2026';
+    const APP_VER = '5.7', APP_DATE = '23.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -10035,6 +10120,180 @@ var qrcode = function() {
       const _al44 = applyLang; applyLang = function () { _al44.apply(this, arguments); doneBtn.textContent = t('ap_done'); document.querySelectorAll('.rz').forEach(x => x.setAttribute('aria-label', t('ap_size'))); };
     }
 
+    /* ===== WishList: товары из любых магазинов. Карточку по ссылке заполняет Worker (/?wl=), уменьшенное фото хранится на телефоне ===== */
+    {
+      const L = {
+        ru: { title: 'WishList', sub: 'Всё, что хочется купить', help: 'Нашёл вещь в любом магазине мира: «Поделиться» → «Скопировать», потом здесь «Вставить». Название, фото и цена подставятся сами. Если магазин их не отдаёт, впиши вручную.', ph: 'Ссылка на товар', paste: 'Вставить', add: 'Добавить', manual: 'Добавить без ссылки', name: 'Название', price: 'Цена', noprice: 'Указать цену', open: 'Открыть в магазине', del: 'Удалить', deleted: 'Удалено из WishList', empty: 'Скопируй ссылку на товар из любого магазина и нажми «Вставить»', nolink: 'В буфере нет ссылки, вставь её в поле', bad: 'Это не похоже на ссылку', dup: 'Уже в списке', fill: 'Магазин не отдал данные, впиши название и цену', fillp: 'Цену магазин не отдал, впиши её', off: 'Нет связи. Ссылка сохранена, карточка заполнится позже', old: 'Сервер ещё не обновлён. Пока впиши данные вручную', full: 'Память телефона заполнена, не сохранилось', want: 'В списке: {n}', find: 'Ищу товар…', photo: 'Фото не открылось', neu: 'Новая вещь', cols: 'По {n} в ряд' },
+        ka: { title: 'WishList', sub: 'ყველაფერი, რისი ყიდვაც გინდა', help: 'ნახე ნივთი მსოფლიოს ნებისმიერ მაღაზიაში: „გაზიარება“ → „კოპირება“, მერე აქ „ჩასმა“. სახელი, ფოტო და ფასი თავად შეივსება. თუ მაღაზია არ იძლევა, ჩაწერე ხელით.', ph: 'ნივთის ბმული', paste: 'ჩასმა', add: 'დამატება', manual: 'ბმულის გარეშე დამატება', name: 'სახელი', price: 'ფასი', noprice: 'მიუთითე ფასი', open: 'მაღაზიაში გახსნა', del: 'წაშლა', deleted: 'წაიშალა WishList-იდან', empty: 'დააკოპირე ნივთის ბმული ნებისმიერი მაღაზიიდან და დააჭირე „ჩასმას“', nolink: 'ბუფერში ბმული არ არის, ჩასვი ველში', bad: 'ეს ბმულს არ ჰგავს', dup: 'უკვე სიაშია', fill: 'მაღაზიამ მონაცემები არ მოგვცა, ჩაწერე სახელი და ფასი', fillp: 'მაღაზიამ ფასი არ მოგვცა, ჩაწერე', off: 'კავშირი არ არის. ბმული შენახულია, ბარათი მოგვიანებით შეივსება', old: 'სერვერი ჯერ არ განახლებულა. ჩაწერე ხელით', full: 'ტელეფონის მეხსიერება სავსეა, ვერ შეინახა', want: 'სიაშია: {n}', find: 'ვეძებ ნივთს…', photo: 'ფოტო ვერ გაიხსნა', neu: 'ახალი ნივთი', cols: 'რიგში {n}' },
+        en: { title: 'WishList', sub: 'Everything you want to buy', help: 'Found something in any store in the world? Share → Copy, then tap “Paste” here. The name, photo and price fill in by themselves. If the store does not give them, type them in.', ph: 'Product link', paste: 'Paste', add: 'Add', manual: 'Add without a link', name: 'Name', price: 'Price', noprice: 'Set the price', open: 'Open in the store', del: 'Delete', deleted: 'Removed from WishList', empty: 'Copy a product link from any store and tap “Paste”', nolink: 'No link on the clipboard, paste it into the field', bad: 'That does not look like a link', dup: 'Already on the list', fill: 'The store gave no details, type the name and price', fillp: 'The store gave no price, type it in', off: 'No connection. The link is saved, the card will fill in later', old: 'The server is not updated yet. Type the details for now', full: 'Phone storage is full, not saved', want: 'On the list: {n}', find: 'Looking up…', photo: 'Could not open the photo', neu: 'New item', cols: '{n} per row' },
+        de: { title: 'WishList', sub: 'Alles, was du kaufen möchtest', help: 'Etwas in irgendeinem Shop gefunden? Teilen → Kopieren, dann hier „Einfügen“. Name, Foto und Preis füllen sich selbst aus. Gibt der Shop nichts her, trag es von Hand ein.', ph: 'Produktlink', paste: 'Einfügen', add: 'Hinzufügen', manual: 'Ohne Link hinzufügen', name: 'Name', price: 'Preis', noprice: 'Preis angeben', open: 'Im Shop öffnen', del: 'Löschen', deleted: 'Aus der WishList gelöscht', empty: 'Kopiere einen Produktlink aus einem beliebigen Shop und tippe auf „Einfügen“', nolink: 'Kein Link in der Zwischenablage, füge ihn ins Feld ein', bad: 'Das sieht nicht nach einem Link aus', dup: 'Schon auf der Liste', fill: 'Der Shop gibt keine Daten her, trag Name und Preis ein', fillp: 'Der Shop gibt keinen Preis her, trag ihn ein', off: 'Keine Verbindung. Der Link ist gespeichert, die Karte füllt sich später', old: 'Der Server ist noch nicht aktualisiert. Trag die Daten von Hand ein', full: 'Speicher voll, nicht gesichert', want: 'Auf der Liste: {n}', find: 'Suche Artikel…', photo: 'Foto ließ sich nicht öffnen', neu: 'Neuer Artikel', cols: '{n} pro Reihe' }
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['ws_' + n] = L[k][n]; }); });
+
+      // запись: {id, u ссылка, h магазин, t название, p цена, c валюта, im ключ фото в IndexedDB, iu адрес фото, q ждёт заполнения, at}
+      const KEY = 'kvela_wish', API = PROXY.split('?')[0];
+      const CURS = ['GEL', 'USD', 'EUR', 'GBP', 'TRY', 'RUB', 'CNY', 'JPY', 'AED', 'PLN', 'UAH', 'AMD', 'AZN', 'ILS', 'KZT', 'CHF'];
+      const NOPIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 8h13l.9 10.200a2.200 2.200 0 0 1-2.200 2.300H6.800a2.200 2.200 0 0 1-2.200-2.300z"/><path d="M8.700 10.500V7a3.300 3.300 0 0 1 6.600 0v3.500"/></svg>';
+      const CAM = '<span class="ws-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6H8l1.600-2h4.800L16 6h1.500A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z"/><circle cx="12" cy="12.500" r="3.400"/></svg></span>';
+      let items = []; try { const r = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(r)) items = r.filter(x => x && x.id); } catch (e) {}
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); return true; } catch (e) { toast(t('ws_full')); return false; } };
+      const find = id => items.find(x => x.id === id);
+      const COLS = 'kvela_wish_cols'; let cols = 2; try { const n = Number(localStorage.getItem(COLS)); if (n === 3 || n === 4) cols = n; } catch (e) {}
+      const nextCols = () => cols === 4 ? 2 : cols + 1; // 2 → 3 → 4 → 2
+      const busy = new Set(), pics = {}; let cur = '';
+      const isOpen = id => $(id).classList.contains('open');
+      const host = u => { try { return new URL(u).hostname.replace(/^(www|m)\./, ''); } catch (e) { return ''; } };
+      const money = (p, c) => {
+        const n = p.toLocaleString(LOCALES[state.lang] || 'ru-RU', { minimumFractionDigits: p % 1 ? 2 : 0, maximumFractionDigits: 2 });
+        const s = { GEL: '₾', USD: '$', EUR: '€', GBP: '£', TRY: '₺', RUB: '₽', JPY: '¥', UAH: '₴', ILS: '₪', PLN: 'zł', KZT: '₸' }[c] || c || ''; return s ? `${n} ${s}` : n;
+      };
+      const gel = x => { const r = x.p && x.c && x.c !== 'GEL' && fxNbgRate(x.c); return r ? '≈ ' + money(Math.round(x.p * r), 'GEL') : ''; };
+
+      // фото: адреса в памяти, сами картинки в IndexedDB
+      const picOf = x => x.im ? pics[x.im] || '' : x.iu || '';
+      const img = x => { const s = picOf(x); return s ? `<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''; };
+      let loading = null;
+      const loadPics = () => loading || (loading = (async () => {
+        const need = items.filter(x => x.im && !pics[x.im]); let n = 0;
+        await Promise.all(need.map(async x => { try { const b = await IDB.get(x.im); if (b) { pics[x.im] = URL.createObjectURL(b); n++; } } catch (e) {} }));
+        loading = null; if (n) draw();
+      })());
+      const shrink = blob => new Promise((res, rej) => {
+        const url = URL.createObjectURL(blob), im = new Image(), end = f => a => { URL.revokeObjectURL(url); f(a); };
+        im.onload = () => {
+          const k = Math.min(1, 800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          c.toBlob(b => b ? end(res)(b) : end(rej)(new Error('blob')), 'image/jpeg', .82);
+        };
+        im.onerror = () => end(rej)(new Error('img')); im.src = url;
+      });
+      const dropPic = k => { if (!k) return; IDB.del(k).catch(() => {}); if (pics[k]) { URL.revokeObjectURL(pics[k]); delete pics[k]; } };
+      const setPic = async (id, blob) => {
+        const b = await shrink(blob), k = 'w' + uid(); await IDB.put(k, b);
+        const x = find(id); if (!x) { IDB.del(k).catch(() => {}); return; }
+        const old = x.im; x.im = k; pics[k] = URL.createObjectURL(b);
+        if (save()) dropPic(old); draw();
+      };
+
+      const card = x => {
+        const wait = busy.has(x.id), g = gel(x);
+        return `<button class="ws-card ${wait ? 'wait' : ''}" data-action="ws-item" data-id="${esc(x.id)}"><span class="ws-pic ${picOf(x) ? 'has' : ''}">${NOPIC}${img(x)}</span>${wait ? '<span class="ln"></span><span class="ln"></span>'
+          : `<span class="pr ${x.p ? '' : 'no'}">${x.p ? esc(money(x.p, x.c)) + (g ? ` <small>${esc(g)}</small>` : '') : esc(t('ws_noprice'))}</span><span class="nm">${esc(x.t || t('ws_neu'))}</span>`}${x.h ? `<span class="sh">${esc(x.h)}</span>` : ''}</button>`;
+      };
+      const drawAdd = () => { $('wsPaste').textContent = t($('wsUrl').value.trim() ? 'ws_add' : 'ws_paste'); };
+      function drawList() {
+        if (!isOpen('wishSheet')) return;
+        drawAdd(); $('wsGrid').className = 'ws-grid c' + cols; $('wsCols').innerHTML = colsIcon(nextCols()); $('wsCols').classList.toggle('hidden', !items.length); $('wsCols').setAttribute('aria-label', t('ws_cols', { n: nextCols() })); $('wsGrid').softHTML = items.map(card).join('');
+        $('wsEmpty').classList.toggle('hidden', items.length > 0); $('wsEmpty').softHTML = `<span class="em">🎁</span>${esc(t('ws_empty'))}`;
+      }
+      function drawItem() {
+        const x = find(cur); if (!x || !isOpen('wishItem')) return;
+        $('wsHead').textContent = x.h || t('ws_title');
+        $('wsPic').classList.toggle('has', !!picOf(x)); $('wsPic').softHTML = NOPIC + img(x) + CAM;
+        if (document.activeElement !== $('wsName')) $('wsName').value = x.t || '';
+        if (document.activeElement !== $('wsPrice')) $('wsPrice').value = x.p ? String(x.p).replace('.', state.lang === 'en' ? '.' : ',') : '';
+        const c = x.c || 'GEL', list = CURS.includes(c) ? CURS : [c, ...CURS];
+        $('wsCur').innerHTML = `<span>${esc(c)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><select aria-label="${esc(c)}">${list.map(v => `<option value="${esc(v)}" ${v === c ? 'selected' : ''}>${esc(v + ' · ' + fxName(v))}</option>`).join('')}</select>`;
+        $('wsGel').textContent = gel(x); $('wsOpen').textContent = t('ws_open'); $('wsOpen').classList.toggle('hidden', !x.u);
+      }
+      const draw = () => { drawList(); drawItem(); if (window.tilesRefresh) tilesRefresh(); };
+      const openItem = id => { cur = id; openSheet('wishItem'); drawItem(); };
+
+      // название из самой ссылки, если магазин ничего не отдал: /nike-air-max-90.html → Nike air max 90
+      const guess = u => { try {
+        const l = decodeURIComponent(new URL(u).pathname).split('/').map(s => s.replace(/\.\w{2,5}$/, '').replace(/[-_+]+/g, ' ').trim()).filter(s => /\p{L}{3}/u.test(s) && s.includes(' '));
+        const s = l.sort((a, b) => b.length - a.length)[0] || ''; return s ? (s[0].toUpperCase() + s.slice(1)).slice(0, 120) : '';
+      } catch (e) { return ''; } };
+      // later: карточка ждала связи, поэтому окно с вопросами само не открываем
+      async function fill(id, later) {
+        const x = find(id); if (!x || busy.has(id)) return;
+        busy.add(id); draw();
+        let d = null, old = false;
+        try {
+          const r = await fetch(`${API}?wl=${encodeURIComponent(x.u)}&l=${state.lang}`, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined }), s = await r.text();
+          try { d = JSON.parse(s); } catch (e) { old = r.ok; }
+        } catch (e) {}
+        busy.delete(id);
+        const y = find(id); if (!y) { draw(); return; }
+        if (!d && !old) { save(); draw(); if (!later) toast(t('ws_off')); return; } // нет связи: попробуем при следующем открытии
+        delete y.q;
+        if (d && d.ok) {
+          if (!y.t) y.t = d.title || ''; if (!y.p && d.price) { y.p = d.price; y.c = d.cur || y.c || ''; }
+          y.iu = y.im ? '' : d.img || ''; y.h = host(d.url) || y.h;
+        }
+        if (!y.t) y.t = guess(d && d.url || y.u) || guess(y.u);
+        save(); draw();
+        if (y.iu) grab(id);
+        if (y.p && y.t) { haptic('success'); return; }
+        if (later || !isOpen('wishSheet') || isOpen('wishItem')) return;
+        toast(t(old ? 'ws_old' : d && d.ok && y.t ? 'ws_fillp' : 'ws_fill')); haptic('warning'); openItem(id);
+      }
+      // уменьшенная копия фото, чтобы карточка жила без интернета и после удаления товара из магазина
+      async function grab(id) {
+        const x = find(id); if (!x || !x.iu || x.im) return;
+        try { const r = await fetch(API + '?wli=' + encodeURIComponent(x.iu)); if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return; const b = await r.blob(); const y = find(id); if (y && !y.im) await setPic(id, b); } catch (e) {}
+      }
+      const key = u => { try { const x = new URL(u); [...x.searchParams.keys()].forEach(k => { if (/^(utm_|fbclid|gclid|srsltid|igsh|spm$|ref_?$)/i.test(k)) x.searchParams.delete(k); }); return x.hostname.replace(/^(www|m)\./, '') + x.pathname.replace(/\/$/, '') + x.search; } catch (e) { return u; } };
+      const link = s => { s = String(s || '').trim(); const m = s.match(/https?:\/\/[^\s"'<>]+/i); if (m) return m[0]; return /^[\w-]+(\.[\w-]+)+\/\S+$/.test(s) ? 'https://' + s : ''; };
+      function add(u) {
+        $('wsUrl').value = ''; $('wsUrl').blur(); drawAdd();
+        const was = items.find(x => x.u && key(x.u) === key(u));
+        if (was) { toast(t('ws_dup')); haptic('light'); if (!busy.has(was.id)) openItem(was.id); return; }
+        const x = { id: uid(), u, h: host(u), t: '', p: null, c: '', q: 1, at: Date.now() };
+        items.unshift(x); if (!save()) { items.shift(); return; }
+        haptic('light'); fill(x.id);
+      }
+      window.wishInfo = () => ({ n: items.length, busy: busy.size, top: items.slice(0, 5).map(x => ({ id: x.id, src: picOf(x), t: x.t || x.h || '' })), sum: items[0] ? [items[0].t || items[0].h || t('ws_neu'), items[0].p ? money(items[0].p, items[0].c) : ''] : null });
+
+      const start = () => { openSheet('wishSheet'); draw(); loadPics(); items.filter(x => x.q && !busy.has(x.id)).slice(0, 5).forEach(x => fill(x.id, true)); items.filter(x => x.iu && !x.im && !x.q).slice(0, 5).forEach(x => grab(x.id)); };
+      const _oa = actions['open-app']; actions['open-app'] = el => { if (el.dataset.v === 'wishSheet') start(); else _oa(el); };
+      Object.assign(actions, {
+        'ws-paste': async () => {
+          const v = $('wsUrl').value.trim();
+          if (v) { const u = link(v); if (u) add(u); else { toast(t('ws_bad')); haptic('warning'); } return; }
+          let u = ''; try { u = link(await navigator.clipboard.readText()); } catch (e) {}
+          if (u) add(u); else { toast(t('ws_nolink')); haptic('warning'); $('wsUrl').focus(); }
+        },
+        'ws-manual': () => { const x = { id: uid(), u: '', h: '', t: '', p: null, c: 'GEL', at: Date.now() }; items.unshift(x); if (!save()) { items.shift(); return; } draw(); openItem(x.id); },
+        'ws-cols': () => { cols = nextCols(); try { localStorage.setItem(COLS, String(cols)); } catch (e) {} haptic('select'); drawList(); },
+        'ws-item': el => { if (!busy.has(el.dataset.id)) openItem(el.dataset.id); },
+        'ws-open': () => { const x = find(cur); if (x && x.u) openLink(x.u); },
+        'ws-del': () => {
+          const i = items.findIndex(x => x.id === cur); if (i < 0) return; const x = items[i];
+          items.splice(i, 1); save(); closeSheet('wishItem'); haptic('medium'); draw();
+          // фото стираем, когда вернуть уже нельзя
+          const tm = setTimeout(() => dropPic(x.im), 6000);
+          toast(t('ws_deleted'), { label: t('undo'), fn: () => { clearTimeout(tm); items.splice(Math.min(i, items.length), 0, x); save(); draw(); } });
+        },
+        'tw-wish': el => { start(); if (find(el.dataset.id)) setTimeout(() => openItem(el.dataset.id), 380); },
+        'tw-wish-add': () => { start(); actions['ws-paste'](); }
+      });
+      // пустую карточку «без ссылки» не оставляем
+      { const _cs = closeSheet; closeSheet = function (id) {
+          const r = _cs.apply(this, arguments);
+          if (id === 'wishItem') { const x = find(cur); if (x && !x.u && !x.t && !x.p && !x.im) { items = items.filter(y => y !== x); save(); } cur = ''; draw(); }
+          return r; }; }
+      $('wsUrl').addEventListener('input', drawAdd);
+      $('wsUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (e.target.value.trim()) actions['ws-paste'](); } });
+      $('wsUrl').addEventListener('paste', e => { const u = link(e.clipboardData && e.clipboardData.getData('text')); if (u) { e.preventDefault(); add(u); } });
+      $('wsName').addEventListener('input', e => { const x = find(cur); if (x) { x.t = e.target.value.replace(/\s+/g, ' ').trimStart(); save(); drawList(); } });
+      $('wsName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+      $('wsPrice').addEventListener('input', e => {
+        const x = find(cur), v = e.target.value.replace(/[^\d.,]/g, '').slice(0, 12); if (v !== e.target.value) e.target.value = v; if (!x) return;
+        const n = parseFloat(v.replace(',', '.')); x.p = n > 0 ? Math.round(n * 100) / 100 : null; if (!x.c) x.c = 'GEL'; save(); drawList(); $('wsGel').textContent = gel(x);
+      });
+      $('wsPrice').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+      $('wsCur').addEventListener('change', e => { const x = find(cur); if (!x) return; x.c = e.target.value; save(); draw(); haptic('select'); });
+      { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.hidden = true; $('wsPic').after(f);
+        $('wsPic').addEventListener('click', e => { e.preventDefault(); f.click(); });
+        f.addEventListener('change', async () => { const p = f.files && f.files[0], id = cur; f.value = ''; if (!p) return; try { await setPic(id, p); haptic('success'); } catch (e) { toast(t('ws_photo')); haptic('error'); } }); }
+      { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); draw(); }; }
+      if (items.length) loadPics();
+      document.querySelectorAll('#wishSheet [data-i18n], #wishItem [data-i18n], #appGrid [data-v="wishSheet"] [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+      document.querySelectorAll('#wishSheet [data-i18n-ph], #wishItem [data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
+    }
+
     /* ===== 4.5: окна закрываются вниз; если внутри что-то идёт, оно продолжается, а на карточке виден индикатор ===== */
     const GAME_SHEET = { billiard: 'billiardSheet', impostor: 'impSheet', croc: 'crocSheet', joker: 'jokerSheet', ttt: 'duelSheet', chk: 'duelSheet', sea: 'duelSheet' };
     const tileLive = {};
@@ -10056,6 +10315,7 @@ var qrcode = function() {
         dlSheet: () => dl.busy ? up(t('bg_dl_find')) : dl.prep ? up(t('bg_dl_n', { p: dl.prepP || '' })) : !seen.dlSheet && dl.file && !dl.file.failed ? up(t('bg_ready'), 'done') : null,
         mvSheet: () => { const q = $('mvQ').value.trim(); return q ? up(t('bg_q', { x: q }), 'done') : null; },
         salesSheet: () => { let b = ''; try { const w = salesWin(); b = w && w.akBusy ? w.akBusy() : ''; } catch (e) {} return b ? up(t('bg_open_x', { x: b }), 'done') : null; },
+        wishSheet: () => wishInfo().busy ? up(t('ws_find')) : null,
         billiard: () => { const b = state.billiard, c = Number(b.cur1) || Number(b.cur2); return c || BC().run ? up(`${t('g_live')} · ${Number(b.cur1) || 0} : ${Number(b.cur2) || 0}`) : null; },
         impostor: () => imp.phase !== 'setup' ? up(t('g_live')) : null,
         joker: () => { if (!jkIsLive()) return null; const g = state.joker.current; return up(`${t('g_live')} · ${g.deals.length}/${jkPlan(g.type).length}`); },
@@ -10168,6 +10428,13 @@ var qrcode = function() {
           big: () => {
             const l = list().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)).slice(0, 4);
             return l.length ? `<div class="tw-rows">${l.map(x => `<div class="tw-r ${x.done ? 'off' : ''}" role="button" data-action="tw-list"><i class="tw-ck ${x.done ? 'on' : ''}" role="button" data-action="tw-chk" data-id="${esc(x.id)}" aria-label="✓">${x.done ? '✓' : ''}</i><span>${esc(x.name)}</span><em>${esc(x.store || t('tw_any'))}</em></div>`).join('')}</div>` : hint(t('tw_none_sl'));
+          } },
+        wishSheet: {
+          small: () => { const w = wishInfo(); return w.n ? esc(t('ws_want', { n: '\u0001' })).replace('\u0001', `<b>${w.n}</b>`) : esc(t('ws_sub')); },
+          line: big => { const w = wishInfo(); return !w.n ? t('ws_sub') : big ? t('ws_want', { n: w.n }) : w.sum.filter(Boolean).join(' · '); },
+          big: () => {
+            const l = wishInfo().top.slice(0, 4);
+            return (l.length ? `<div class="tw-cv tw-ws">${l.map(x => `<span role="button" data-action="tw-wish" data-id="${esc(x.id)}">${x.src ? `<img src="${esc(x.src)}" referrerpolicy="no-referrer" alt="" onerror="this.remove()">` : esc(initial(x.t || '·'))}</span>`).join('')}</div>` : hint(t('ws_empty'))) + btn('tw-wish-add', t('tw_paste'));
           } },
         billiard: {
           small: () => {
