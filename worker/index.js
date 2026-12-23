@@ -20,13 +20,17 @@ export default {
       const r = await pushStub(env).fetch('https://push' + url.pathname, { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'POST' ? await req.text() : undefined });
       return new Response(r.body, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
     }
+    if (q.get('wl') || q.get('wli')) {
+      if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
+      return wishRoute(q, json, cors);
+    }
     try {
       if (q.get('tt')) return json(await tiktokInfo(q.get('tt'), new URL(req.url).origin));
       if (q.get('ttv')) return await tiktokFile(q.get('ttv'), q.get('ck') || '', cors);
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v10 rooms photos edit opts games barcode push pay', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v11 rooms photos edit opts games barcode push pay wish', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -78,6 +82,151 @@ async function tiktokFile(src, ck, cors) {
   const h = new Headers(cors);
   ['Content-Type', 'Content-Length'].forEach(k => { const v = r.headers.get(k); if (v) h.set(k, v); });
   return new Response(r.body, { status: r.status, headers: h });
+}
+
+// ---------- WishList: по ссылке на товар из любого магазина вернуть название, фото и цену ----------
+// Наружу уходит только разобранная карточка (и картинка через ?wli=), сама страница не отдаётся: это не открытый прокси
+const WL_ENT = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', euro: '€', pound: '£', yen: '¥', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', reg: '®', trade: '™', copy: '©', deg: '°', eacute: 'é', uuml: 'ü', ouml: 'ö', auml: 'ä', szlig: 'ß' };
+const wlDec = s => String(s == null ? '' : s).replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
+  if (e[0] !== '#') return WL_ENT[e.toLowerCase()] || m;
+  const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); try { return String.fromCodePoint(n); } catch (x) { return ''; }
+});
+const wlText = s => wlDec(wlDec(String(s == null ? '' : s).replace(/<[^>]*>/g, ' '))).replace(/\s+/g, ' ').trim();
+const WL_SYM = [['US$', 'USD'], ['zł', 'PLN'], ['руб', 'RUB'], ['лв', 'BGN'], ['Kč', 'CZK'], ['TL', 'TRY'], ['₾', 'GEL'], ['€', 'EUR'], ['£', 'GBP'], ['₽', 'RUB'], ['₺', 'TRY'], ['₴', 'UAH'], ['₪', 'ILS'], ['₸', 'KZT'], ['₩', 'KRW'], ['₹', 'INR'], ['¥', 'JPY'], ['$', 'USD']];
+const wlCur = s => { s = String(s || '').trim(); const m = s.match(/\b[A-Z]{3}\b/); if (m) return m[0] === 'RUR' ? 'RUB' : m[0]; const x = WL_SYM.find(y => s.includes(y[0])); return x ? x[1] : ''; };
+// «1.299,00», «1,299.00», «1 299 ₾», 1299 → число
+function wlNum(v) {
+  if (typeof v === 'number') return isFinite(v) && v > 0 ? v : null;
+  let s = String(v == null ? '' : v).trim();
+  if (/^\d+(\.\d+)?$/.test(s)) { const n = parseFloat(s); return n > 0 ? n : null; }
+  const m = s.match(/\d[\d.,'’\s\u00a0\u202f]*/); if (!m) return null;
+  s = m[0].replace(/['’\s\u00a0\u202f]/g, '').replace(/[.,]+$/, '');
+  const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+  if (c >= 0 && d >= 0) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else { const k = c >= 0 ? ',' : '.', p = s.split(k); if (p.length > 2 || (p.length === 2 && p[1].length === 3)) s = p.join(''); else s = s.replace(',', '.'); }
+  const n = parseFloat(s); return n > 0 && n < 1e9 ? n : null;
+}
+// только обычные адреса сайтов: без IP, портов и внутренних имён
+function wlUrl(s, base) {
+  let u; try { u = new URL(s, base); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.port) return null;
+  const h = u.hostname.toLowerCase();
+  if (!/^[a-z0-9.-]+\.[a-z][a-z0-9-]*[a-z0-9]$/.test(h) || /\.(local|localhost|internal|lan|home|arpa|test|invalid|onion)$/.test(h) || /(^|\.)workers\.dev$/.test(h)) return null;
+  return u;
+}
+async function wlFetch(u, accept, lang) {
+  const jar = new Map(); let ref = '';
+  const stop = AbortSignal.timeout(12000);
+  for (let i = 0; i < 7; i++) {
+    const h = { 'User-Agent': UA, 'Accept': accept, 'Accept-Language': lang };
+    if (jar.size) h.Cookie = [...jar].map(([k, v]) => k + '=' + v).join('; ');
+    if (ref) h.Referer = ref;
+    const r = await fetch(u.toString(), { headers: h, redirect: 'manual', signal: stop });
+    if (r.status < 300 || r.status > 399 || !r.headers.get('location')) return { r, u };
+    const n = wlUrl(r.headers.get('location'), u); if (!n) return null;
+    // куки одного магазина другому не передаём
+    if (n.hostname !== u.hostname) jar.clear();
+    else (r.headers.getSetCookie ? r.headers.getSetCookie() : []).forEach(c => { const m = c.match(/^([^=;\s]+)=([^;]*)/); if (m) jar.set(m[1], m[2]); });
+    ref = n.origin === u.origin ? u.toString() : ''; u = n;
+  }
+  return null;
+}
+async function wlBytes(r, max) {
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; if (n >= max) { rd.cancel().catch(() => {}); break; } }
+  const out = new Uint8Array(n); let at = 0; parts.forEach(p => { out.set(p, at); at += p.length; }); return out;
+}
+function wlParse(html, page) {
+  const o = { title: '', price: null, cur: '', img: '', site: '' };
+  const S = 'scr' + 'ipt', meta = {};
+  for (const m of html.matchAll(/<meta\s[^>]*>/gi)) {
+    const a = {}; for (const x of m[0].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) a[x[1].toLowerCase()] = x[2] || x[3] || x[4] || '';
+    const k = (a.property || a.name || a.itemprop || '').toLowerCase(); if (k && a.content && !(k in meta)) meta[k] = wlDec(a.content).trim();
+  }
+  const pick = (...k) => { for (const x of k) if (meta[x]) return meta[x]; return ''; };
+  // 1. разметка schema.org: её почти все магазины делают для Google
+  const nodes = [], byId = {}, arr = v => Array.isArray(v) ? v : v == null ? [] : [v];
+  const walk = (n, d) => { if (!n || typeof n !== 'object' || d > 6) return; if (Array.isArray(n)) { n.forEach(x => walk(x, d + 1)); return; } if (n['@type']) nodes.push(n); if (n['@id'] && Object.keys(n).length > 2) byId[n['@id']] = n; ['@graph', 'mainEntity', 'mainEntityOfPage', 'itemOffered'].forEach(k => walk(n[k], d + 1)); };
+  for (const m of html.matchAll(new RegExp('<' + S + '[^>]*type\\s*=\\s*["\']?application/ld\\+json["\']?[^>]*>([\\s\\S]*?)</' + S + '>', 'gi'))) {
+    const raw = m[1].replace(/^\s*(<!--|\/\*<!\[CDATA\[\*\/|<!\[CDATA\[)|(-->|\/\*\]\]>\*\/|\]\]>)\s*;?\s*$/g, '').trim().replace(/;$/, '');
+    try { walk(JSON.parse(raw), 0); } catch (e) { try { walk(JSON.parse(raw.replace(/[\u0000-\u001f]+/g, ' ')), 0); } catch (x) {} }
+  }
+  const is = (n, ...t) => arr(n['@type']).some(x => t.includes(String(x).replace(/^.*[/#:]/, '')));
+  const products = nodes.filter(n => is(n, 'Product', 'ProductGroup', 'IndividualProduct', 'ProductModel', 'Book', 'Car', 'Vehicle', 'SoftwareApplication', 'VideoGame', 'Course') && (n.name || n.offers));
+  const prod = products.find(n => n.offers || n.hasVariant) || products[0];
+  const image = v => { const x = arr(v)[0]; return !x ? '' : typeof x === 'string' ? x : image(x.url || x.contentUrl || x.thumbnailUrl); };
+  const res = x => x && x['@id'] && byId[x['@id']] && !x.price ? byId[x['@id']] : x;
+  const offer = list => {
+    const all = [];
+    arr(list).map(res).forEach(x => {
+      if (!x || typeof x !== 'object') return;
+      // зачёркнутая старая цена и цена по карте клуба не нужны
+      const spec = arr(x.priceSpecification).filter(s => s && !/StrikethroughPrice|ListPrice|SRP|MSRP/i.test(String(s.priceType || '')) && !s.validForMemberTier)[0] || {};
+      const p = wlNum(x.price) || wlNum(x.lowPrice) || wlNum(spec.price);
+      if (p) all.push({ p, c: wlCur(x.priceCurrency || spec.priceCurrency) || wlCur(x.price), u: String(x.url || '') });
+      else if (x.offers) { const y = offer(x.offers); if (y) all.push(y); }
+    });
+    if (!all.length) return null;
+    // у ссылки на конкретный цвет или размер своя цена; иначе самая низкая
+    const same = all.find(x => { const y = x.u && wlUrl(x.u, page); return y && y.search.length > 1 && y.pathname === page.pathname && [...y.searchParams].every(([k, v]) => page.searchParams.get(k) === v); });
+    return same || all.reduce((a, b) => b.p < a.p ? b : a);
+  };
+  if (prod) {
+    const vars = arr(prod.hasVariant).map(res).filter(Boolean);
+    o.title = wlText(prod.name || (vars[0] && vars[0].name));
+    const f = offer(prod.offers) || offer(vars.flatMap(v => arr(v.offers).map(res).map(x => x && typeof x === 'object' ? { ...x, url: x.url || v.url } : x)));
+    if (f) { o.price = f.p; o.cur = f.c; }
+    o.img = image(prod.image) || image((vars.find(v => v.image) || {}).image);
+  }
+  // 2. мета-теги для превью ссылок
+  if (!o.price) {
+    o.price = wlNum(pick('product:sale_price:amount', 'product:price:amount', 'og:price:amount', 'og:product:price:amount', 'price', 'twitter:data1:price'));
+    if (o.price) o.cur = wlCur(pick('product:sale_price:currency', 'product:price:currency', 'og:price:currency', 'og:product:price:currency', 'pricecurrency'));
+    else if (/price|цена|preis|prix|ფასი/i.test(pick('twitter:label1')) && /\d/.test(pick('twitter:data1'))) { o.price = wlNum(pick('twitter:data1')); o.cur = wlCur(pick('twitter:data1')); }
+  }
+  // 3. микроразметка прямо в тегах
+  if (!o.price) {
+    const m = html.match(/<[^>]+itemprop\s*=\s*["']?(?:price|lowPrice)["'\s>][^>]*>\s*([^<]{0,40})/i);
+    if (m) { const c = (m[0].match(/\scontent\s*=\s*["']([^"']+)/i) || [])[1]; o.price = wlNum(wlDec(c || m[1])); o.cur = wlCur((html.match(/itemprop\s*=\s*["']?priceCurrency["'\s][^>]*content\s*=\s*["']([^"']+)/i) || [])[1]) || wlCur(wlDec(m[1])); }
+  }
+  // 4. Amazon: разметки для Google у него нет
+  if (/(^|\.)amazon\.[a-z.]+$/.test(page.hostname)) {
+    const t = html.match(/id="productTitle"[^>]*>([\s\S]*?)</); if (t) o.title = wlText(t[1]);
+    const at = html.search(/id="(corePrice|corePriceDisplay|apex)[^"]*"/), m = at >= 0 && html.slice(at, at + 12000).match(/class="a-offscreen">([^<]+)</);
+    if (!o.price && m) { o.price = wlNum(wlDec(m[1])); o.cur = wlCur(wlDec(m[1])); }
+    const g = html.match(/data-old-hires="(https:[^"]+)"/) || html.match(/id="landingImage"[^>]*src="(https:[^"]+)"/); if (g) o.img = wlDec(g[1]);
+  }
+  if (!o.title) o.title = wlText(pick('og:title', 'twitter:title')) || wlText((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]) || wlText((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]);
+  if (!o.img) o.img = pick('og:image:secure_url', 'og:image', 'og:image:url', 'twitter:image', 'twitter:image:src', 'image');
+  o.site = wlText(pick('og:site_name')).slice(0, 40);
+  const g = o.img && wlUrl(wlDec(o.img), page); if (g) g.protocol = 'https:'; o.img = g ? g.toString() : '';
+  o.title = o.title.slice(0, 200); if (!o.price) o.cur = o.cur || '';
+  return o;
+}
+// страница «докажите, что вы не робот» вместо товара
+const wlWall = (title, html) => /^(just a moment|attention required|access denied|access to this page|robot check|are you a (human|robot)|pardon our interruption|security check|captcha|verify you are|403 forbidden|error|service unavailable|sorry[,!]? |доступ ограничен|один момент|amazon\.[a-z.]+$)/i.test(title) || (!title && /captcha|cf-chl|px-captcha|datadome/i.test(html.slice(0, 60000)));
+async function wishRoute(q, json, cors) {
+  const pic = q.get('wli'), u = wlUrl(pic || q.get('wl')); if (!u) return json({ ok: false, err: 'bad' });
+  try {
+    if (pic) {
+      const g = await wlFetch(u, 'image/avif,image/webp,image/*;q=0.8', 'en;q=0.8');
+      const type = g && (g.r.headers.get('content-type') || '').split(';')[0].trim();
+      if (!g || !g.r.ok || !/^image\/(jpeg|jpg|png|webp|avif|gif)$/.test(type) || +(g.r.headers.get('content-length') || 0) > 12e6) return json({ ok: false, err: 'img' }, 404);
+      return new Response(await wlBytes(g.r, 12e6), { headers: { ...cors, 'Content-Type': type, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' } });
+    }
+    const lang = /^(ka|ru|en|de)$/.test(q.get('l') || '') ? q.get('l') : 'en';
+    const g = await wlFetch(u, 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5', lang === 'en' ? 'en-US,en;q=0.9' : `${lang},en;q=0.8`);
+    if (!g) return json({ ok: false, err: 'redirect' });
+    const type = g.r.headers.get('content-type') || '', url = g.u.toString();
+    if (!g.r.ok || !/html/i.test(type)) return json({ ok: false, err: 'http' + g.r.status, url });
+    const buf = await wlBytes(g.r, 4e6);
+    const cs = (type.match(/charset=["']?([\w-]+)/i) || new TextDecoder('latin1').decode(buf.slice(0, 3000)).match(/<meta[^>]+charset=["']?([\w-]+)/i) || [])[1] || 'utf-8';
+    let html; try { html = new TextDecoder(cs).decode(buf); } catch (e) { html = new TextDecoder().decode(buf); }
+    const o = wlParse(html, g.u);
+    if (!o.price && wlWall(o.title, html)) return json({ ok: false, err: 'wall', url });
+    if (!o.title && !o.img) return json({ ok: false, err: 'empty', url });
+    return json({ ok: true, url, ...o });
+  } catch (e) { return json({ ok: false, err: e && e.name === 'TimeoutError' ? 'slow' : 'net' }); }
 }
 
 // ---------- Комнаты: общий заказ в реальном времени ----------
