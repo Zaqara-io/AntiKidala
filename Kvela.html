@@ -779,6 +779,10 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     #gameGrid.no-anim .game-tile, #appGrid.no-anim .game-tile { animation: none !important; }
     
     /* версия */
+    #meSheet .site-row { display: flex; align-items: center; gap: 3px; padding: 7px 7px 7px 13px; }
+    .site-row .su { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: min(13px, 2.95vw); font-weight: 600; letter-spacing: -.01em; }
+    .site-row button { flex: none; width: 34px; height: 38px; padding: 0; border-radius: 12px; display: grid; place-items: center; background: var(--fill); color: var(--accent); } .site-row svg { width: 20px; height: 20px; }
+    .qr-url { margin: 12px 0 14px; font-size: 13px; font-weight: 600; text-align: center; color: var(--muted); overflow-wrap: anywhere; }
     .app-ver { text-align: center; font-size: 12px; color: var(--faint); margin: 4px 0 8px; }
     /* бильярд: таймер стола */
     .bclock { padding: 10px 12px !important; }
@@ -9246,7 +9250,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '6.6', APP_DATE = '24.12.2026';
+    const APP_VER = '6.7', APP_DATE = '24.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -9715,6 +9719,23 @@ var qrcode = function() {
       const v = document.createElement('div'); v.className = 'app-ver'; v.id = 'appVer';
       v.textContent = `${t('app_version')} ${APP_VER} · ${APP_DATE}`;
       box.closest('.card').before(v);
+      // адрес сайта: скопировать, переслать, показать QR-код
+      const URL_ = 'https://zaqara-io.github.io/Kvela/Kvela.html', T = { ru: ['Скопировать', 'Переслать', 'QR-код', 'Наведите камеру'], ka: ['კოპირება', 'გაზიარება', 'QR კოდი', 'მიუშვირეთ კამერა'], en: ['Copy', 'Share', 'QR code', 'Scan with a camera'], de: ['Kopieren', 'Teilen', 'QR-Code', 'Mit der Kamera scannen'] }, tx = i => (T[state.lang] || T.ru)[i];
+      const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      const row = document.createElement('div'); row.className = 'card site-row';
+      row.innerHTML = `<span class="su">${URL_.replace('https://', '')}</span><button data-action="site-copy">${ic('<rect x="8.500" y="8.500" width="12" height="12" rx="3"/><path d="M15.500 5.500a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>')}</button><button data-action="site-share">${ic('<path d="M12 15V3.500M7.800 7.500 12 3.500l4.200 4M7 11H6a2 2 0 0 0-2 2v5.500a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-1"/>')}</button><button data-action="site-qr">${ic('<rect x="3.500" y="3.500" width="6.500" height="6.500" rx="1.500"/><rect x="14" y="3.500" width="6.500" height="6.500" rx="1.500"/><rect x="3.500" y="14" width="6.500" height="6.500" rx="1.500"/><path d="M14 14h2.500v2.500H14zM18 18h2.500v2.500H18zM18 14h2.500M14 18v2.500"/>')}</button>`;
+      const label = () => row.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-label', tx(i))); label(); v.before(row);
+      const copy = async () => { if (await copyText(URL_)) { toast(t('room_copied')); haptic('success'); } };
+      Object.assign(actions, {
+        'site-copy': copy,
+        'site-share': async () => { if (!navigator.share) return copy(); try { await navigator.share({ title: 'Kvela', url: URL_ }); } catch (e) { if (!e || e.name !== 'AbortError') copy(); } },
+        'site-qr': () => {
+          const q = qrcode(0, 'M'); q.addData(URL_); q.make(); const n = q.getModuleCount(), m = 2; let p = '';
+          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c + m} ${r + m}h1v1h-1z`;
+          popCard(`<div class="qr-t">${esc(tx(3))}</div><div class="qr-box"><svg viewBox="0 0 ${n + m * 2} ${n + m * 2}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="#000"/></svg></div><div class="qr-url">${URL_.replace('https://', '')}</div><button class="btn-plain btn-block" data-pop-close>OK</button>`, 'qr-card');
+        }
+      });
+      { const _ar = applyLang; applyLang = function () { _ar(); label(); }; }
       const _al = applyLang; applyLang = function () { _al(); const e = $('appVer'); if (e) e.textContent = `${t('app_version')} ${APP_VER} · ${APP_DATE}`; };
     })();
 
