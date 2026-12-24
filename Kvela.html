@@ -3865,7 +3865,7 @@ var qrcode = function() {
     /* высота окна постоянная, чтобы кнопка размера не уезжала из-под пальца */
     #wishSheet:has(.ws-card) .sheet-panel { height: calc(100dvh - var(--safe-t) - 28px - max(8px, calc(var(--safe-b, env(safe-area-inset-bottom)) - 20px))); }
     /* ===== UFC ===== */
-    #ufcSheet, #ufcCard, #ufcFight { --red: #ff453a; --blue: #0a84ff; --cond: 'Avenir Next Condensed', 'HelveticaNeue-CondensedBold', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif; }
+    #ufcSheet, #ufcCard, #ufcFight, #ufcMan, #ufcPast { --red: #ff453a; --blue: #0a84ff; --cond: 'Avenir Next Condensed', 'HelveticaNeue-CondensedBold', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif; }
     .uf-tally { font-size: 13px; font-weight: 600; color: var(--muted); }
     .uf-ph { position: relative; display: block; aspect-ratio: 3 / 4; min-width: 0; overflow: hidden; border-radius: 6px; border: 1.5px solid rgba(255, 255, 255, .92); background: linear-gradient(180deg, #56b6f2, #2f8fe0); }
     .uf-ph > i { position: absolute; inset: 0; display: grid; place-items: center; font: 800 22px var(--cond); color: rgba(255, 255, 255, .75); }
@@ -3944,7 +3944,33 @@ var qrcode = function() {
     .uf-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
     .tw-uf { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; text-align: center; flex: 1; min-height: 0; }
     .tw-uf b { display: block; font-size: 14px; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tw-uf > * { min-width: 0; }
-    :is(#ufcCard, #ufcFight) .sheet-panel { height: calc(100dvh - var(--safe-t) - 28px - max(8px, calc(var(--safe-b, env(safe-area-inset-bottom)) - 20px))); }
+    :is(#ufcCard, #ufcFight, #ufcMan, #ufcPast, #ufcSheet.finding) .sheet-panel { height: calc(100dvh - var(--safe-t) - 28px - max(8px, calc(var(--safe-b, env(safe-area-inset-bottom)) - 20px))); }
+    .uf-hd { display: flex; align-items: center; gap: 10px; }
+    .uf-find { margin: 2px 0 12px; } .uf-find input { width: 100%; height: 46px; font-size: 17px; }
+    #ufcSheet.finding :is(#ufEvs, #ufBody) { display: none; }
+    #ufRes .uf-box { margin-bottom: 10px; }
+    .uf-hl { padding: 2px 12px; }
+    .uf-hr { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 0; background: none; border-radius: 0; color: inherit; text-align: left; font-weight: 500; }
+    .uf-hr + .uf-hr { border-top: .5px solid var(--hairline); }
+    .uf-hr .uf-ph { flex: 0 0 42px; border: 0; border-radius: 10px; aspect-ratio: 1; } .uf-hr .uf-ph > i { font-size: 15px; } .uf-hr.hd .uf-ph { flex-basis: 48px; }
+    .uf-hr .tx { flex: 1; min-width: 0; } .uf-hr b { display: block; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; } .uf-hr.hd b { font-size: 18px; font-weight: 800; } .uf-hr small { display: block; font-size: 13px; line-height: 1.35; color: var(--muted); }
+    .uf-hr.nx small:first-child { color: var(--accent); font-weight: 700; }
+    .uf-hr .go { font-style: normal; font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+    .uf-hr .wl { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 800; color: #fff; background: #d7263d; } .uf-hr .wl.w { background: #28a94a; } .uf-hr .wl.d { background: #8e8e93; }
+    .uf-sec { justify-content: space-between; align-items: baseline; } .uf-sec small { font-size: 15px; font-weight: 700; color: var(--muted); }
+    .uf-card .uf-who { display: block; height: auto; padding: 0; border-radius: 0; background: none; color: inherit; } .uf-card .hs { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--accent); }
+    .uf-card .uf-od { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; } .uf-card .uf-od small { font-size: 13px; font-weight: 600; opacity: .7; }
+    .uf-open { width: 100%; height: 46px; margin-top: 14px; border-radius: 15px; font-size: 16px; font-weight: 700; }
+    .uf-inf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .uf-inf > div { min-width: 0; border-radius: 18px; background: var(--fill); padding: 11px 13px; } .uf-inf > .w { grid-column: 1 / -1; }
+    .uf-inf small { display: block; font-size: 12px; color: var(--muted); } .uf-inf b { display: block; margin-top: 2px; font-size: 17px; line-height: 1.22; font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; } .uf-inf em { font-style: normal; font-size: 13px; color: var(--muted); }
+    .uf-inf > .w { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .uf-inf > .w small { flex: 0 0 100%; } .uf-inf > .w em { color: var(--accent); font-weight: 700; }
+    .uf-slip { margin-top: 10px; border-radius: 20px; padding: 10px 14px 12px; background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+    .uf-slip .hd { display: flex; justify-content: space-between; align-items: center; } .uf-slip .hd b { font-size: 16px; font-weight: 800; } .uf-slip .hd button { padding: 6px 0; background: none; color: var(--accent); font-size: 14px; font-weight: 600; }
+    .uf-slip .it { display: flex; align-items: center; gap: 8px; min-height: 36px; border-top: .5px solid var(--hairline); font-size: 15px; } .uf-slip .it span { flex: 1; min-width: 0; } .uf-slip .it small { color: var(--muted); font-size: 13px; } .uf-slip em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .uf-slip .it button { width: 30px; height: 30px; padding: 0; border-radius: 50%; background: var(--fill); color: var(--muted); font-size: 12px; } .uf-slip .tot { font-weight: 700; } .uf-slip .tot em { font-size: 18px; padding-right: 38px; }
+    .uf-slip .mn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; } .uf-slip .mn small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; } .uf-slip .mn label span { display: flex; align-items: center; gap: 6px; font-weight: 700; } .uf-slip input { min-width: 0; width: 100%; height: 42px; font-size: 18px; font-weight: 800; } .uf-get { display: block; font-size: 22px; line-height: 42px; font-weight: 800; color: var(--ok); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .uf-slip .ft { margin-top: 8px; font-size: 12px; line-height: 1.35; color: var(--muted); }
     /* плитки: 2×2, строка под названием и полезное содержимое */
     :is(#appGrid, #gameGrid) .game-tile { --q: 0; --dl: 0; --d2: 0; }
     :is(#appGrid, #gameGrid) .game-tile.big { --q: 1; grid-row: span 2; }
@@ -4478,8 +4504,8 @@ var qrcode = function() {
   <!-- UFC -->
   <div class="sheet" id="ufcSheet">
     <div class="sheet-panel">
-      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.300 3h7.400L21 8.300v7.400L15.700 21H8.300L3 15.700V8.300z"/><path d="M10.200 7.600h3.600l2.600 2.600v3.600l-2.600 2.600h-3.600l-2.600-2.600v-3.600z" fill="currentColor" fill-opacity=".16"/></svg></span><span data-i18n="uf_title"></span></h2><span class="uf-tally" id="ufTally"></span></div></div>
-      <div class="sheet-body"><div class="uf-evs" id="ufEvs"></div><div id="ufBody"></div></div>
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.300 3h7.400L21 8.300v7.400L15.700 21H8.300L3 15.700V8.300z"/><path d="M10.200 7.600h3.600l2.600 2.600v3.600l-2.600 2.600h-3.600l-2.600-2.600v-3.600z" fill="currentColor" fill-opacity=".16"/></svg></span><span data-i18n="uf_title"></span></h2><div class="uf-hd"><span class="uf-tally" id="ufTally"></span><button class="view-btn" data-action="uf-find" aria-label="🔍"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></button></div></div></div>
+      <div class="sheet-body"><div class="uf-find hidden" id="ufFind"><input id="ufQ" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" /></div><div id="ufRes"></div><div class="uf-evs" id="ufEvs"></div><div id="ufBody"></div></div>
     </div>
   </div>
   <div class="sheet" id="ufcCard">
@@ -4492,6 +4518,18 @@ var qrcode = function() {
     <div class="sheet-panel">
       <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ufHead" class="ellipsis"></h2></div></div>
       <div class="sheet-body" id="ufFight"></div>
+    </div>
+  </div>
+  <div class="sheet" id="ufcMan">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ufManH" class="ellipsis"></h2></div></div>
+      <div class="sheet-body" id="ufManB"></div>
+    </div>
+  </div>
+  <div class="sheet" id="ufcPast">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ufPastH" class="ellipsis"></h2></div></div>
+      <div class="sheet-body" id="ufPastB"></div>
     </div>
   </div>
 
@@ -9199,7 +9237,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '6.1', APP_DATE = '24.12.2026';
+    const APP_VER = '6.2', APP_DATE = '24.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -10529,10 +10567,10 @@ var qrcode = function() {
     /* ===== UFC: турниры, карды, сравнение бойцов. Данные ESPN напрямую; если сайт не пускает, через Worker ===== */
     {
       const L = {
-        ru: { title: 'UFC', now: 'Ближайший', soonv: 'Запланирован', exp: 'Опыт', fights: 'Боёв', last5: 'Последние бои', q_ge: 'Грузия', q_un: 'Без поражений', q_lo: 'Поражений {n}', q_st: 'Серия побед {n}', q_re: 'Руки +{n} см', q_he: 'Рост +{n} см', q_ag: 'Моложе на {n}', q_fi: 'Досрочно {n}%', q_sl: 'Бьёт чаще', q_td: 'Борьба сильнее', q_ex: 'Опыт +{n}', sub: 'Карды, бойцы, время', help: 'Ближайшие турниры UFC: кто с кем, когда и где. Нажми на бой, чтобы сравнить бойцов и выбрать, за кого болеть.', num: 'Номерной турнир', fn: 'Fight Night', live: 'Идёт сейчас', over: 'Завершён', main: 'Основной кард', pre: 'Прелимы', early: 'Ранние прелимы', rounds: '{n} раунда', rounds5: '{n} раундов', belt: 'Титульный бой', upto: 'до {n} кг', in_d: 'Через {n} дн.', in_h: 'Через {n} ч', in_m: 'Через {n} мин', soon: 'Скоро начнётся', cheer: 'Болею', cheering: 'Болею ✓', plus: 'Сильные стороны', cmp: 'Сравнение', how: 'Как побеждает', form: 'Последние бои в UFC', age: 'Возраст', height: 'Рост', reach: 'Размах рук', stance: 'Стойка', gym: 'Зал', slpm: 'Ударов в минуту', sacc: 'Точность ударов', td: 'Тейкдаунов за 15 мин', tacc: 'Точность тейкдаунов', cm: '{n} см', s_o: 'Правша', s_s: 'Левша', s_sw: 'Меняет', ko: 'нокаут', sm: 'сдача', dec: 'решение', win: 'Победа', lose: 'Поражение', draw: 'Без победителя', r: 'раунд {n}', tally: 'Угадано {a} из {b}', none: 'Нет данных о турнирах. Проверь интернет и открой ещё раз', old: 'Нет связи, показаны данные от {d}', tba: 'Кард ещё не объявлен', nof: 'Подробных данных о бойцах пока нет', next: 'Ближайший турнир', src: 'Данные: ESPN. Время показано по часам телефона', ot: 'Нет боёв в UFC за два года' },
-        ka: { title: 'UFC', now: 'უახლოესი', soonv: 'დაგეგმილია', exp: 'გამოცდილება', fights: 'ბრძოლა', last5: 'ბოლო ბრძოლები', q_ge: 'საქართველო', q_un: 'დაუმარცხებელი', q_lo: 'მარცხი {n}', q_st: 'ზედიზედ {n} მოგება', q_re: 'ხელები +{n} სმ', q_he: 'სიმაღლე +{n} სმ', q_ag: '{n} წლით უმცროსი', q_fi: 'ვადამდე {n}%', q_sl: 'ხშირად ურტყამს', q_td: 'ძლიერი ჭიდაობა', q_ex: 'გამოცდილება +{n}', sub: 'ბრძოლები, მებრძოლები, დრო', help: 'UFC-ის უახლოესი ტურნირები: ვინ ვის ებრძვის, როდის და სად. დააჭირე ბრძოლას, შეადარე მებრძოლები და აირჩიე, ვის უგულშემატკივრო.', num: 'ნომრიანი ტურნირი', fn: 'Fight Night', live: 'ახლა მიდის', over: 'დასრულდა', main: 'მთავარი კარდი', pre: 'პრელიმები', early: 'ადრეული პრელიმები', rounds: '{n} რაუნდი', rounds5: '{n} რაუნდი', belt: 'სატიტულო ბრძოლა', upto: '{n} კგ-მდე', in_d: '{n} დღეში', in_h: '{n} საათში', in_m: '{n} წუთში', soon: 'მალე დაიწყება', cheer: 'ვგულშემატკივრობ', cheering: 'ჩემი რჩეული ✓', plus: 'ძლიერი მხარეები', cmp: 'შედარება', how: 'როგორ იგებს', form: 'ბოლო ბრძოლები UFC-ში', age: 'ასაკი', height: 'სიმაღლე', reach: 'ხელების შლილი', stance: 'დგომი', gym: 'დარბაზი', slpm: 'დარტყმა წუთში', sacc: 'დარტყმის სიზუსტე', td: 'ტეიკდაუნი 15 წუთში', tacc: 'ტეიკდაუნის სიზუსტე', cm: '{n} სმ', s_o: 'მემარჯვენე', s_s: 'მემარცხენე', s_sw: 'ცვლის', ko: 'ნოკაუტი', sm: 'დანებება', dec: 'გადაწყვეტილება', win: 'გამარჯვება', lose: 'მარცხი', draw: 'გამარჯვებულის გარეშე', r: 'რაუნდი {n}', tally: 'გამოცნობილია {a} / {b}', none: 'ტურნირების მონაცემები არ არის. შეამოწმე ინტერნეტი და თავიდან გახსენი', old: 'კავშირი არ არის, ნაჩვენებია {d}-ის მონაცემები', tba: 'კარდი ჯერ არ გამოცხადებულა', nof: 'მებრძოლების დეტალური მონაცემები ჯერ არ არის', next: 'უახლოესი ტურნირი', src: 'მონაცემები: ESPN. დრო ტელეფონის საათით', ot: 'ბოლო ორ წელში UFC-ში არ უბრძოლია' },
-        en: { title: 'UFC', now: 'Next', soonv: 'Scheduled', exp: 'Experience', fights: 'Fights', last5: 'Latest fights', q_ge: 'Georgia', q_un: 'Undefeated', q_lo: 'Losses {n}', q_st: 'Win streak {n}', q_re: 'Reach +{n} cm', q_he: 'Height +{n} cm', q_ag: 'Younger by {n}', q_fi: 'Finishes {n}%', q_sl: 'Strikes more', q_td: 'Better wrestling', q_ex: 'Experience +{n}', sub: 'Cards, fighters, times', help: 'Upcoming UFC events: who fights whom, when and where. Tap a fight to compare the fighters and pick who to root for.', num: 'Numbered event', fn: 'Fight Night', live: 'Live now', over: 'Finished', main: 'Main card', pre: 'Prelims', early: 'Early prelims', rounds: '{n} rounds', rounds5: '{n} rounds', belt: 'Title fight', upto: 'up to {n} kg', in_d: 'In {n} d', in_h: 'In {n} h', in_m: 'In {n} min', soon: 'Starting soon', cheer: 'Root for', cheering: 'My pick ✓', plus: 'Strong sides', cmp: 'Comparison', how: 'How they win', form: 'Latest UFC fights', age: 'Age', height: 'Height', reach: 'Reach', stance: 'Stance', gym: 'Gym', slpm: 'Strikes per minute', sacc: 'Striking accuracy', td: 'Takedowns per 15 min', tacc: 'Takedown accuracy', cm: '{n} cm', s_o: 'Orthodox', s_s: 'Southpaw', s_sw: 'Switch', ko: 'knockout', sm: 'submission', dec: 'decision', win: 'Win', lose: 'Loss', draw: 'No winner', r: 'round {n}', tally: '{a} of {b} picks right', none: 'No event data. Check the internet and open again', old: 'No connection, showing data from {d}', tba: 'The card is not announced yet', nof: 'No detailed fighter data yet', next: 'Next event', src: 'Data: ESPN. Times follow your phone clock', ot: 'No UFC fights in two years' },
-        de: { title: 'UFC', now: 'Nächstes', soonv: 'Geplant', exp: 'Erfahrung', fights: 'Kämpfe', last5: 'Letzte Kämpfe', q_ge: 'Georgien', q_un: 'Ungeschlagen', q_lo: 'Niederlagen {n}', q_st: 'Siegesserie {n}', q_re: 'Reichweite +{n} cm', q_he: 'Größe +{n} cm', q_ag: '{n} Jahre jünger', q_fi: 'Vorzeitig {n}%', q_sl: 'Trifft öfter', q_td: 'Ringt stärker', q_ex: 'Erfahrung +{n}', sub: 'Cards, Kämpfer, Zeiten', help: 'Die nächsten UFC-Events: wer gegen wen, wann und wo. Tippe auf einen Kampf, um die Kämpfer zu vergleichen und deinen Favoriten zu wählen.', num: 'Nummeriertes Event', fn: 'Fight Night', live: 'Läuft gerade', over: 'Beendet', main: 'Main Card', pre: 'Prelims', early: 'Frühe Prelims', rounds: '{n} Runden', rounds5: '{n} Runden', belt: 'Titelkampf', upto: 'bis {n} kg', in_d: 'In {n} Tagen', in_h: 'In {n} Std.', in_m: 'In {n} Min.', soon: 'Beginnt gleich', cheer: 'Mein Favorit', cheering: 'Favorit ✓', plus: 'Stärken', cmp: 'Vergleich', how: 'So wird gewonnen', form: 'Letzte UFC-Kämpfe', age: 'Alter', height: 'Größe', reach: 'Reichweite', stance: 'Auslage', gym: 'Gym', slpm: 'Treffer pro Minute', sacc: 'Trefferquote', td: 'Takedowns pro 15 Min.', tacc: 'Takedown-Quote', cm: '{n} cm', s_o: 'Rechts', s_s: 'Links', s_sw: 'Wechselt', ko: 'K. o.', sm: 'Aufgabe', dec: 'Entscheidung', win: 'Sieg', lose: 'Niederlage', draw: 'Kein Sieger', r: 'Runde {n}', tally: '{a} von {b} richtig', none: 'Keine Eventdaten. Prüfe das Internet und öffne erneut', old: 'Keine Verbindung, Daten vom {d}', tba: 'Die Card steht noch nicht fest', nof: 'Noch keine genauen Kämpferdaten', next: 'Nächstes Event', src: 'Daten: ESPN. Zeiten nach deiner Telefonuhr', ot: 'Keine UFC-Kämpfe in zwei Jahren' }
+        ru: { find: 'Боец или турнир', nothing: 'Никого не нашёл', f_next: 'Будущий бой', f_live: 'Идёт сейчас', f_last: 'Прошлый бой', hist: 'История', hist2: 'Бои в UFC', more: 'Ищу более ранние бои…', vs: 'против', when: 'Дата', first: 'Первый бой', mainb: 'Основной кард', arena: 'Арена', place: 'Место', cap: 'Вместимость', cap_n: 'около {n}', stat: 'Статистика боя', st_sig: 'Точные удары', st_tot: 'Все удары', st_kd: 'Нокдауны', st_td: 'Тейкдауны', st_sub: 'Попытки сдачи', st_ctl: 'Контроль', st_no: 'Статистики этого боя нет', odds: 'Коэф.', noodds: 'Нет коэф.', slip: 'Мой выбор', total: 'Общий коэф.', stake: 'Ставка', get: 'Можно получить', slipn: 'Только расчёт по коэффициентам Crocobet, ставка здесь не делается', slipc: 'Очистить', opens: 'Открыть карточку', title: 'UFC', now: 'Ближайший', soonv: 'Запланирован', exp: 'Опыт', fights: 'Боёв', last5: 'Последние бои', q_ge: 'Грузия', q_un: 'Без поражений', q_lo: 'Поражений {n}', q_st: 'Серия побед {n}', q_re: 'Руки +{n} см', q_he: 'Рост +{n} см', q_ag: 'Моложе на {n}', q_fi: 'Досрочно {n}%', q_sl: 'Бьёт чаще', q_td: 'Борьба сильнее', q_ex: 'Опыт +{n}', sub: 'Карды, бойцы, время', help: 'Ближайшие турниры UFC: кто с кем, когда и где. Нажми на бой, чтобы сравнить бойцов и выбрать, за кого болеть.', num: 'Номерной турнир', fn: 'Fight Night', live: 'Идёт сейчас', over: 'Завершён', main: 'Основной кард', pre: 'Прелимы', early: 'Ранние прелимы', rounds: '{n} раунда', rounds5: '{n} раундов', belt: 'Титульный бой', upto: 'до {n} кг', in_d: 'Через {n} дн.', in_h: 'Через {n} ч', in_m: 'Через {n} мин', soon: 'Скоро начнётся', cheer: 'Болею', cheering: 'Болею ✓', plus: 'Сильные стороны', cmp: 'Сравнение', how: 'Как побеждает', form: 'Последние бои в UFC', age: 'Возраст', height: 'Рост', reach: 'Размах рук', stance: 'Стойка', gym: 'Зал', slpm: 'Ударов в минуту', sacc: 'Точность ударов', td: 'Тейкдаунов за 15 мин', tacc: 'Точность тейкдаунов', cm: '{n} см', s_o: 'Правша', s_s: 'Левша', s_sw: 'Меняет', ko: 'нокаут', sm: 'сдача', dec: 'решение', win: 'Победа', lose: 'Поражение', draw: 'Без победителя', r: 'раунд {n}', tally: 'Угадано {a} из {b}', none: 'Нет данных о турнирах. Проверь интернет и открой ещё раз', old: 'Нет связи, показаны данные от {d}', tba: 'Кард ещё не объявлен', nof: 'Подробных данных о бойцах пока нет', next: 'Ближайший турнир', src: 'Данные: ESPN. Время показано по часам телефона', ot: 'Нет боёв в UFC за два года' },
+        ka: { find: 'მებრძოლი ან ტურნირი', nothing: 'ვერავინ ვიპოვე', f_next: 'მომავალი ბრძოლა', f_live: 'ახლა მიდის', f_last: 'წინა ბრძოლა', hist: 'ისტორია', hist2: 'ბრძოლები UFC-ში', more: 'ვეძებ უფრო ძველ ბრძოლებს…', vs: 'მეტოქე', when: 'თარიღი', first: 'პირველი ბრძოლა', mainb: 'მთავარი კარდი', arena: 'არენა', place: 'ადგილი', cap: 'ტევადობა', cap_n: 'დაახლ. {n}', stat: 'ბრძოლის სტატისტიკა', st_sig: 'ზუსტი დარტყმები', st_tot: 'ყველა დარტყმა', st_kd: 'ნოკდაუნი', st_td: 'ტეიკდაუნი', st_sub: 'დანებების ცდა', st_ctl: 'კონტროლი', st_no: 'ამ ბრძოლის სტატისტიკა არ არის', odds: 'კოეფ.', noodds: 'კოეფ. არ არის', slip: 'ჩემი არჩევანი', total: 'საერთო კოეფ.', stake: 'ფსონი', get: 'შესაძლო მოგება', slipn: 'მხოლოდ გათვლაა Crocobet-ის კოეფიციენტებით, ფსონი აქ არ იდება', slipc: 'გასუფთავება', opens: 'ბარათის გახსნა', title: 'UFC', now: 'უახლოესი', soonv: 'დაგეგმილია', exp: 'გამოცდილება', fights: 'ბრძოლა', last5: 'ბოლო ბრძოლები', q_ge: 'საქართველო', q_un: 'დაუმარცხებელი', q_lo: 'მარცხი {n}', q_st: 'ზედიზედ {n} მოგება', q_re: 'ხელები +{n} სმ', q_he: 'სიმაღლე +{n} სმ', q_ag: '{n} წლით უმცროსი', q_fi: 'ვადამდე {n}%', q_sl: 'ხშირად ურტყამს', q_td: 'ძლიერი ჭიდაობა', q_ex: 'გამოცდილება +{n}', sub: 'ბრძოლები, მებრძოლები, დრო', help: 'UFC-ის უახლოესი ტურნირები: ვინ ვის ებრძვის, როდის და სად. დააჭირე ბრძოლას, შეადარე მებრძოლები და აირჩიე, ვის უგულშემატკივრო.', num: 'ნომრიანი ტურნირი', fn: 'Fight Night', live: 'ახლა მიდის', over: 'დასრულდა', main: 'მთავარი კარდი', pre: 'პრელიმები', early: 'ადრეული პრელიმები', rounds: '{n} რაუნდი', rounds5: '{n} რაუნდი', belt: 'სატიტულო ბრძოლა', upto: '{n} კგ-მდე', in_d: '{n} დღეში', in_h: '{n} საათში', in_m: '{n} წუთში', soon: 'მალე დაიწყება', cheer: 'ვგულშემატკივრობ', cheering: 'ჩემი რჩეული ✓', plus: 'ძლიერი მხარეები', cmp: 'შედარება', how: 'როგორ იგებს', form: 'ბოლო ბრძოლები UFC-ში', age: 'ასაკი', height: 'სიმაღლე', reach: 'ხელების შლილი', stance: 'დგომი', gym: 'დარბაზი', slpm: 'დარტყმა წუთში', sacc: 'დარტყმის სიზუსტე', td: 'ტეიკდაუნი 15 წუთში', tacc: 'ტეიკდაუნის სიზუსტე', cm: '{n} სმ', s_o: 'მემარჯვენე', s_s: 'მემარცხენე', s_sw: 'ცვლის', ko: 'ნოკაუტი', sm: 'დანებება', dec: 'გადაწყვეტილება', win: 'გამარჯვება', lose: 'მარცხი', draw: 'გამარჯვებულის გარეშე', r: 'რაუნდი {n}', tally: 'გამოცნობილია {a} / {b}', none: 'ტურნირების მონაცემები არ არის. შეამოწმე ინტერნეტი და თავიდან გახსენი', old: 'კავშირი არ არის, ნაჩვენებია {d}-ის მონაცემები', tba: 'კარდი ჯერ არ გამოცხადებულა', nof: 'მებრძოლების დეტალური მონაცემები ჯერ არ არის', next: 'უახლოესი ტურნირი', src: 'მონაცემები: ESPN. დრო ტელეფონის საათით', ot: 'ბოლო ორ წელში UFC-ში არ უბრძოლია' },
+        en: { find: 'Fighter or event', nothing: 'Nobody found', f_next: 'Next fight', f_live: 'Live now', f_last: 'Last fight', hist: 'History', hist2: 'UFC fights', more: 'Looking for earlier fights…', vs: 'vs', when: 'Date', first: 'First fight', mainb: 'Main card', arena: 'Arena', place: 'Place', cap: 'Capacity', cap_n: 'about {n}', stat: 'Fight stats', st_sig: 'Significant strikes', st_tot: 'Total strikes', st_kd: 'Knockdowns', st_td: 'Takedowns', st_sub: 'Submission attempts', st_ctl: 'Control', st_no: 'No stats for this fight', odds: 'Odds', noodds: 'No odds', slip: 'My picks', total: 'Total odds', stake: 'Stake', get: 'Possible payout', slipn: 'Only a calculation with Crocobet odds, no bet is placed here', slipc: 'Clear', opens: 'Open the card', title: 'UFC', now: 'Next', soonv: 'Scheduled', exp: 'Experience', fights: 'Fights', last5: 'Latest fights', q_ge: 'Georgia', q_un: 'Undefeated', q_lo: 'Losses {n}', q_st: 'Win streak {n}', q_re: 'Reach +{n} cm', q_he: 'Height +{n} cm', q_ag: 'Younger by {n}', q_fi: 'Finishes {n}%', q_sl: 'Strikes more', q_td: 'Better wrestling', q_ex: 'Experience +{n}', sub: 'Cards, fighters, times', help: 'Upcoming UFC events: who fights whom, when and where. Tap a fight to compare the fighters and pick who to root for.', num: 'Numbered event', fn: 'Fight Night', live: 'Live now', over: 'Finished', main: 'Main card', pre: 'Prelims', early: 'Early prelims', rounds: '{n} rounds', rounds5: '{n} rounds', belt: 'Title fight', upto: 'up to {n} kg', in_d: 'In {n} d', in_h: 'In {n} h', in_m: 'In {n} min', soon: 'Starting soon', cheer: 'Root for', cheering: 'My pick ✓', plus: 'Strong sides', cmp: 'Comparison', how: 'How they win', form: 'Latest UFC fights', age: 'Age', height: 'Height', reach: 'Reach', stance: 'Stance', gym: 'Gym', slpm: 'Strikes per minute', sacc: 'Striking accuracy', td: 'Takedowns per 15 min', tacc: 'Takedown accuracy', cm: '{n} cm', s_o: 'Orthodox', s_s: 'Southpaw', s_sw: 'Switch', ko: 'knockout', sm: 'submission', dec: 'decision', win: 'Win', lose: 'Loss', draw: 'No winner', r: 'round {n}', tally: '{a} of {b} picks right', none: 'No event data. Check the internet and open again', old: 'No connection, showing data from {d}', tba: 'The card is not announced yet', nof: 'No detailed fighter data yet', next: 'Next event', src: 'Data: ESPN. Times follow your phone clock', ot: 'No UFC fights in two years' },
+        de: { find: 'Kämpfer oder Event', nothing: 'Niemand gefunden', f_next: 'Nächster Kampf', f_live: 'Läuft gerade', f_last: 'Letzter Kampf', hist: 'Verlauf', hist2: 'Kämpfe in der UFC', more: 'Suche frühere Kämpfe…', vs: 'gegen', when: 'Datum', first: 'Erster Kampf', mainb: 'Main Card', arena: 'Arena', place: 'Ort', cap: 'Plätze', cap_n: 'etwa {n}', stat: 'Kampfstatistik', st_sig: 'Wirkungstreffer', st_tot: 'Alle Schläge', st_kd: 'Niederschläge', st_td: 'Takedowns', st_sub: 'Aufgabeversuche', st_ctl: 'Kontrolle', st_no: 'Keine Statistik zu diesem Kampf', odds: 'Quote', noodds: 'Keine Quote', slip: 'Meine Auswahl', total: 'Gesamtquote', stake: 'Einsatz', get: 'Möglicher Gewinn', slipn: 'Nur eine Rechnung mit Crocobet-Quoten, hier wird nicht gewettet', slipc: 'Leeren', opens: 'Card öffnen', title: 'UFC', now: 'Nächstes', soonv: 'Geplant', exp: 'Erfahrung', fights: 'Kämpfe', last5: 'Letzte Kämpfe', q_ge: 'Georgien', q_un: 'Ungeschlagen', q_lo: 'Niederlagen {n}', q_st: 'Siegesserie {n}', q_re: 'Reichweite +{n} cm', q_he: 'Größe +{n} cm', q_ag: '{n} Jahre jünger', q_fi: 'Vorzeitig {n}%', q_sl: 'Trifft öfter', q_td: 'Ringt stärker', q_ex: 'Erfahrung +{n}', sub: 'Cards, Kämpfer, Zeiten', help: 'Die nächsten UFC-Events: wer gegen wen, wann und wo. Tippe auf einen Kampf, um die Kämpfer zu vergleichen und deinen Favoriten zu wählen.', num: 'Nummeriertes Event', fn: 'Fight Night', live: 'Läuft gerade', over: 'Beendet', main: 'Main Card', pre: 'Prelims', early: 'Frühe Prelims', rounds: '{n} Runden', rounds5: '{n} Runden', belt: 'Titelkampf', upto: 'bis {n} kg', in_d: 'In {n} Tagen', in_h: 'In {n} Std.', in_m: 'In {n} Min.', soon: 'Beginnt gleich', cheer: 'Mein Favorit', cheering: 'Favorit ✓', plus: 'Stärken', cmp: 'Vergleich', how: 'So wird gewonnen', form: 'Letzte UFC-Kämpfe', age: 'Alter', height: 'Größe', reach: 'Reichweite', stance: 'Auslage', gym: 'Gym', slpm: 'Treffer pro Minute', sacc: 'Trefferquote', td: 'Takedowns pro 15 Min.', tacc: 'Takedown-Quote', cm: '{n} cm', s_o: 'Rechts', s_s: 'Links', s_sw: 'Wechselt', ko: 'K. o.', sm: 'Aufgabe', dec: 'Entscheidung', win: 'Sieg', lose: 'Niederlage', draw: 'Kein Sieger', r: 'Runde {n}', tally: '{a} von {b} richtig', none: 'Keine Eventdaten. Prüfe das Internet und öffne erneut', old: 'Keine Verbindung, Daten vom {d}', tba: 'Die Card steht noch nicht fest', nof: 'Noch keine genauen Kämpferdaten', next: 'Nächstes Event', src: 'Daten: ESPN. Zeiten nach deiner Telefonuhr', ot: 'Keine UFC-Kämpfe in zwei Jahren' }
       };
       Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['uf_' + n] = L[k][n]; }); });
       const WC = { // вес: кг и названия
@@ -10545,7 +10583,8 @@ var qrcode = function() {
       // кэш общий для всех профилей и не попадает в резервную копию: это открытые данные, их всегда можно загрузить снова
       const CK = 'kv_ufc', PK = 'kvela_ufc_picks', DAY = 864e5;
       const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-      let C = Object.assign({ at: 0, ev: [], ix: {}, f: {} }, read(CK, {})), picks = read(PK, {}), sel = '', cur = '', loading = null, failed = false, ixRun = false;
+      const X = {}; // турниры, открытые из истории и поиска
+      let C = Object.assign({ at: 0, ev: [], ix: {}, f: {}, s: {}, o: { at: 0, l: [] }, cap: {} }, read(CK, {})), picks = read(PK, {}), sel = '', cur = '', loading = null, failed = false, ixRun = false;
       const save = () => { try { localStorage.setItem(CK, JSON.stringify(C)); } catch (e) { C.ix = {}; try { localStorage.setItem(CK, JSON.stringify(C)); } catch (e2) {} } };
       const savePicks = () => { try { localStorage.setItem(PK, JSON.stringify(picks)); } catch (e) {} };
       const isOpen = id => $(id).classList.contains('open');
@@ -10596,7 +10635,8 @@ var qrcode = function() {
       const hot = () => C.ev.some(e => !isOver(e) && Date.now() > startAt(e) - 18e5 && Date.now() < startAt(e) + 10 * 36e5);
       const nextEv = () => C.ev.find(e => !isOver(e)) || C.ev[C.ev.length - 1];
       const shortName = n => (n.match(/^UFC \d+/) || [])[0] || (/fight night/i.test(n) ? 'Fight Night' : n.split(':')[0]);
-      const findFight = id => { for (const e of C.ev) { const f = e.f.find(x => x.id === id); if (f) return [e, f]; } return null; };
+      const evs = () => C.ev.concat(Object.values(X)), findEv = id => evs().find(e => e.id === id);
+      const findFight = id => { for (const e of evs()) { const f = e.f.find(x => x.id === id); if (f) return [e, f]; } return null; };
 
       const load = force => {
         if (loading) return loading;
@@ -10612,27 +10652,32 @@ var qrcode = function() {
         })();
         return loading;
       };
-      // история боёв за два года: по кварталам, прошедшие кварталы больше не запрашиваются
-      const loadIx = async () => {
-        if (ixRun) return; ixRun = true;
+      // история боёв по кварталам: сразу два года, для истории бойца и поиска пять лет. Прошедшие кварталы больше не запрашиваются
+      let ixTo = 8;
+      const loadIx = async deep => {
+        if (deep) ixTo = 20; if (ixRun) return; ixRun = true;
         const now = new Date(), y = now.getUTCFullYear(), q = Math.floor(now.getUTCMonth() / 3), keep = {};
-        for (let i = 0; i <= 8; i++) {
+        for (let i = 0; i <= 20; i++) {
           const a = new Date(Date.UTC(y, (q - i) * 3, 1)), b = new Date(Date.UTC(y, (q - i) * 3 + 3, 0)), k = ymd(+a), h = C.ix[k]; keep[k] = 1;
-          if (h && (h.end || Date.now() - h.at < DAY / 2)) continue;
+          if (i > ixTo || (h && h.v === 2 && (h.end || Date.now() - h.at < DAY / 2))) continue;
           try {
-            const j = await get(BOARD + k + '-' + ymd(+b)), l = [];
-            arr(j.events).forEach(e => arr(e.competitions).forEach(c => { const f = parseFight(c); if (f && f.st === 'post') l.push([(f.d || e.date).slice(0, 10), f.a.id, f.a.n, f.b.id, f.b.n, f.a.w ? 1 : f.b.w ? 2 : 0, f.m, f.p]); }));
-            C.ix[k] = { at: Date.now(), end: Date.now() - b > 10 * DAY ? 1 : 0, l }; settle(); save(); drawFight();
+            const j = await get(BOARD + k + '-' + ymd(+b)), l = [], ev = [];
+            arr(j.events).forEach(e => { let n = 0; arr(e.competitions).forEach(c => { const f = parseFight(c); if (f && f.st === 'post') { n++; l.push([(f.d || e.date).slice(0, 10), f.a.id, f.a.n, f.b.id, f.b.n, f.a.w ? 1 : f.b.w ? 2 : 0, f.m, f.p, String(e.id), f.id, f.m === 'dec' ? '' : f.k]); } }); if (n) ev.push([String(e.id), e.name || 'UFC', e.date]); });
+            C.ix[k] = { v: 2, at: Date.now(), end: Date.now() - b > 10 * DAY ? 1 : 0, l, ev }; settle(); save(); again();
           } catch (e) { break; }
         }
-        Object.keys(C.ix).forEach(k => { if (!keep[k]) delete C.ix[k]; }); ixRun = false; drawFight();
+        Object.keys(C.ix).forEach(k => { if (!keep[k]) delete C.ix[k]; }); ixRun = false; again();
       };
-      const form = (id, before) => {
-        const out = [], seen = {}, add = (d, ai, an, bi, bn, w, m, r) => { if ((ai !== id && bi !== id) || (before && d >= before)) return; const me = ai === id ? 1 : 2, k = d.slice(0, 7) + (me === 1 ? bi : ai); if (seen[k]) return; seen[k] = 1; out.push({ d, o: me === 1 ? bn : an, w: w === 0 ? 'd' : w === me ? 'w' : 'l', m, r }); };
-        Object.values(C.ix).forEach(q => arr(q.l).forEach(x => add(...x)));
-        C.ev.forEach(e => e.f.forEach(f => { if (f.st === 'post') add(f.d.slice(0, 10), f.a.id, f.a.n, f.b.id, f.b.n, f.a.w ? 1 : f.b.w ? 2 : 0, f.m, f.p); }));
-        return out.sort((a, b) => a.d < b.d ? 1 : -1);
+      const again = () => { drawFight(); drawMan(); drawSearch(); };
+      // все прошедшие бои одним списком, без повторов
+      let pastL = null, pastK = '';
+      const allPast = () => {
+        const key = C.at + ':' + Object.keys(X).length + ':' + Object.values(C.ix).map(q => q.at).join(); if (pastL && key === pastK) return pastL; pastK = key;
+        const m = new Map(); Object.values(C.ix).forEach(q => arr(q.l).forEach(x => m.set(x[9] || x[0] + x[1] + x[3], x)));
+        evs().forEach(e => e.f.forEach(f => { if (f.st === 'post') m.set(f.id, [f.d.slice(0, 10), f.a.id, f.a.n, f.b.id, f.b.n, f.a.w ? 1 : f.b.w ? 2 : 0, f.m, f.p, e.id, f.id, f.m === 'dec' ? '' : f.k]); }));
+        return pastL = [...m.values()].sort((a, b) => a[0] < b[0] ? 1 : -1);
       };
+      const form = (id, before) => allPast().filter(x => (x[1] === id || x[3] === id) && !(before && x[0] >= before)).map(x => { const me = x[1] === id ? 1 : 2; return { d: x[0], o: me === 1 ? x[4] : x[2], oid: me === 1 ? x[3] : x[1], w: !x[5] ? 'd' : x[5] === me ? 'w' : 'l', m: x[6], r: x[7], ei: x[8], ci: x[9], k: x[10], x }; });
       const settle = () => {
         let ch = false;
         Object.keys(picks).forEach(id => {
@@ -10661,6 +10706,121 @@ var qrcode = function() {
         const ks = Object.keys(C.f); if (ks.length > 120) ks.sort((x, y) => C.f[x].at - C.f[y].at).slice(0, ks.length - 120).forEach(k => delete C.f[k]);
         save();
       };
+
+      // имена на трёх алфавитах сводятся к одной записи по звучанию: Перейра = პერეირა = Pereira
+      const KA = { ა: 'a', ბ: 'b', გ: 'g', დ: 'd', ე: 'e', ვ: 'v', ზ: 'z', თ: 't', ი: 'i', კ: 'k', ლ: 'l', მ: 'm', ნ: 'n', ო: 'o', პ: 'p', ჟ: 'j', რ: 'r', ს: 's', ტ: 't', უ: 'u', ფ: 'f', ქ: 'k', ღ: 'g', ყ: 'k', შ: 'S', ჩ: 'C', ც: 'ts', ძ: 'dz', წ: 'ts', ჭ: 'C', ხ: 'h', ჯ: 'j', ჰ: 'h' };
+      const RU = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'j', з: 'z', и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'C', ш: 'S', щ: 'S', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'iu', я: 'ia' };
+      const SAME = { კეიპი: 'kape', кейп: 'kape', сен: 'saint', სენ: 'saint', дю: 'du', დიუ: 'du', гейджи: 'gaethje', გეიჯი: 'gaethje', ჯონსი: 'jones', ганэ: 'gane', ганн: 'gane', რუ: 'rua', ниндзя: 'ninja', юфс: 'ufc', უფს: 'ufc', იუეფსი: 'ufc' };
+      const word = w => {
+        w = SAME[w] || w; const ka = /[ა-ჰ]/.test(w), cy = /[а-яё]/.test(w);
+        if (ka || cy) w = [...w].map(c => (ka ? KA : RU)[c] != null ? (ka ? KA : RU)[c] : c).join('').replace(/dj/g, 'j').replace(/^u(?=[ieao])/, 'v');
+        else w = w.normalize('NFD').replace(/[^a-z0-9]/g, '').replace(/igh/g, 'ai').replace(/sch|sh/g, 'S').replace(/tch|ch|cz/g, 'C').replace(/kh/g, 'h').replace(/zh|dj/g, 'j').replace(/ph/g, 'f').replace(/th/g, 't').replace(/gh/g, 'g').replace(/wh|w/g, 'v').replace(/ck/g, 'k').replace(/qu|q/g, 'k').replace(/x/g, 'ks').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/oo/g, 'u').replace(/ee/g, 'i').replace(/y/g, 'i');
+        w = w.replace(/(.)\1+/g, (m, c) => /\d/.test(c) ? m : c).replace(/o/g, 'a');
+        return ka && w.length > 3 && /[^aeu]i$/.test(w) ? w.slice(0, -1) : w;
+      };
+      const words = s => String(s).toLowerCase().normalize('NFC').split(/[^0-9a-z\u00c0-\u024fа-яёა-ჰ']+/).map(x => word(x.replace(/'/g, ''))).filter(Boolean);
+      const bones = w => w.replace(/(?!^)[aeiu]/g, '').replace(/(.)\1+/g, '$1');
+      const near = (a, b) => { if (a === b) return 1; const n = a.length, m = b.length; if (!n || !m) return 0; let p = Array.from({ length: m + 1 }, (_, i) => i); for (let i = 1; i <= n; i++) { const q = [i]; for (let j = 1; j <= m; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : /[aeiu]/.test(a[i - 1]) && /[aeiu]/.test(b[j - 1]) ? .5 : 1)); p = q; } return 1 - p[m] / Math.max(n, m); };
+      const hit = (q, w) => { if (/^\d+$/.test(q)) return w === q ? 1 : 0; if (w.startsWith(q)) return q.length < 2 ? .5 : 1; if (q.length > 3 && /[ksCSthj]$/.test(q) && w.startsWith(q.slice(0, -1))) return .85; const n = near(q, w), cut = near(q, w.slice(0, q.length)), z = bones(q); return Math.max(n >= .7 && q.length > 2 ? n : 0, cut >= .8 && q.length > 3 ? cut * .95 : 0, z.length > 2 && z === bones(w) ? .75 : 0); };
+      const find = (qs, ws) => { let s = 0; for (const q of qs) { const m = Math.max(0, ...ws.map(w => hit(q, w))); if (!m) return 0; s += m; } return s / qs.length; };
+      const alike = (a, b) => { const x = words(a).filter(w => w.length > 1).join(''), y = words(b).join(''); return Math.max(near(x, y), near(bones(x), bones(y)) * .95); };
+
+      // коэффициенты Crocobet через Worker: имена там грузинские, пара ищется по звучанию фамилий и дате
+      const oddsOf = (f, id) => {
+        if (f.st === 'post') return null; let best = null, top = .62; const t0 = +new Date(f.d);
+        C.o.l.forEach(o => { if (Math.abs(o.s - t0) > 2 * DAY) return; const p = [alike(o.a, f.a.s), alike(o.b, f.b.s)], q = [alike(o.a, f.b.s), alike(o.b, f.a.s)];
+          [[p, 0], [q, 1]].forEach(([z, sw]) => { const v = (z[0] + z[1]) / 2; if (Math.min(...z) > .45 && v > top) { top = v; best = { [f.a.id]: sw ? o.y : o.x, [f.b.id]: sw ? o.x : o.y }; } }); });
+        return best ? best[id] : null;
+      };
+      let oRun = false;
+      const loadOdds = async () => {
+        if (oRun || Date.now() - C.o.at < 12e4) return; oRun = true;
+        try { const j = await (await fetch(PROXY.replace('?u=', '?croco=1'), { credentials: 'omit' })).json(); if (j && Array.isArray(j.l)) { C.o = { at: Date.now(), l: j.l }; save(); draw(); } } catch (e) {}
+        oRun = false; if (Date.now() - C.o.at > 6 * 36e5 && C.o.l.length) { C.o = { at: 0, l: [] }; draw(); } // старые коэффициенты не показываем
+      };
+      const k2 = v => v.toFixed(2);
+      const active = () => Object.entries(picks).filter(([, p]) => p.r == null).map(([id, p]) => { const z = findFight(id), now = z ? oddsOf(z[1], p.id) : null; if (now) p.c = now; const me = z && (z[1].a.id === p.id ? z[1].a : z[1].b), op = z && (z[1].a.id === p.id ? z[1].b : z[1].a); return { id, c: p.c, n: me ? me.s : p.n, v: op ? op.s : p.v, d: p.d }; }).filter(p => p.c && p.n).sort((a, b) => a.d < b.d ? -1 : 1);
+      const stake = () => localStorage.getItem('kvela_ufc_stake') || '', cash = (v, c) => { const n = parseFloat(String(v).replace(',', '.')); return n > 0 ? (n * c).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₾' : '— ₾'; };
+      const slip = () => {
+        const l = active(); if (!l.length) return ''; const c = l.reduce((a, p) => a * p.c, 1);
+        return `<div class="uf-slip" data-c="${c}"><div class="hd"><b>${esc(tr('slip'))}</b><button data-action="uf-slipc">${esc(tr('slipc'))}</button></div>${l.map(p => `<div class="it"><span><b>${esc(p.n)}</b> <small>${esc(tr('vs'))} ${esc(p.v)}</small></span><em>${k2(p.c)}</em><button data-action="uf-unpick" data-id="${esc(p.id)}" aria-label="✕">✕</button></div>`).join('')}<div class="it tot"><span>${esc(tr('total'))}</span><em>${k2(c)}</em></div><div class="mn"><label><small>${esc(tr('stake'))}</small><span><input class="uf-stake" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" value="${esc(stake())}">₾</span></label><div><small>${esc(tr('get'))}</small><b class="uf-get">${esc(cash(stake(), c))}</b></div></div><div class="ft">${esc(tr('slipn'))}</div></div>`;
+      };
+      document.addEventListener('input', e => {
+        if (!e.target.classList || !e.target.classList.contains('uf-stake')) return; const v = e.target.value.replace(/[^\d.,]/g, '').slice(0, 9); if (v !== e.target.value) e.target.value = v;
+        try { localStorage.setItem('kvela_ufc_stake', v); } catch (x) {}
+        document.querySelectorAll('.uf-slip').forEach(b => { b.querySelector('.uf-get').textContent = cash(v, +b.dataset.c); const i = b.querySelector('.uf-stake'); if (i !== e.target) i.value = v; });
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && (e.target.classList.contains('uf-stake') || e.target.id === 'ufQ')) e.target.blur(); });
+
+      // вместимость: частые арены UFC, остальные из Wikidata
+      const CAP = [[/apex/i, 1200], [/t-mobile arena/i, 20000], [/madison square/i, 20800], [/scotiabank arena/i, 19800], [/kaseya/i, 19600], [/prudential center/i, 18700], [/toyota center/i, 18000], [/american airlines center/i, 20000], [/honda center/i, 18300], [/crypto\.com/i, 20000], [/kia center/i, 20000], [/etihad arena/i, 18000], [/o2 arena/i, 20000], [/accor/i, 20300], [/qudos/i, 21000], [/united center/i, 23500], [/td garden/i, 19600], [/bell cent/i, 22100], [/rogers arena/i, 19700], [/rogers place/i, 20700], [/farmasi/i, 15500], [/cdmx/i, 22300], [/saitama super/i, 36500]];
+      const capRun = {};
+      const capOf = v => {
+        if (!v) return null; const h = CAP.find(x => x[0].test(v)); if (h) return h[1]; if (v in C.cap) return C.cap[v]; if (capRun[v]) return null; capRun[v] = 1;
+        (async () => { try {
+          const W = 'https://www.wikidata.org/w/api.php?origin=*&format=json&action=', q = async u => (await fetch(W + u, { credentials: 'omit' })).json();
+          const ids = arr((await q('wbsearchentities&language=en&limit=4&search=' + encodeURIComponent(v))).search).map(x => x.id); let n = 0;
+          if (ids.length) { const en = (await q('wbgetentities&props=claims&ids=' + ids.join('|'))).entities || {}; for (const i of ids) { const a = arr(((en[i] || {}).claims || {}).P1083).map(c => Math.abs(+((((c.mainsnak || {}).datavalue || {}).value || {}).amount))).filter(x => x > 300 && x < 2e5); if (a.length) { n = Math.max(...a); break; } } }
+          C.cap[v] = n || null; save(); if (n) draw();
+        } catch (e) {} })();
+        return null;
+      };
+
+      // статистика прошедшего боя
+      const loadS = async (ei, ci, ids) => {
+        if (!ei || !ci || C.s[ci]) return; const o = {};
+        const rs = await Promise.allSettled(ids.map(id => get(`https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/${ei}/competitions/${ci}/competitors/${id}/statistics?lang=en&region=us`)));
+        rs.forEach((x, i) => {
+          if (x.status !== 'fulfilled') return; const m = {}; const walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if (v.name && (v.value != null || v.displayValue != null)) { const k = String(v.name).toLowerCase(); if (!(k in m)) m[k] = v; } Object.values(v).forEach(z => { if (z && typeof z === 'object') walk(z); }); } }; walk(x.value);
+          const g = (...k) => { for (const z of k) if (m[z]) return num(m[z].value != null ? m[z].value : m[z].displayValue); return null; }, c = m.timeincontrol || m.controltime, cd = c && /\d+:\d\d/.test(c.displayValue || '') ? c.displayValue.match(/(\d+):(\d\d)/) : null;
+          const r = { sl: g('sigstrikeslanded', 'significantstrikeslanded'), sa: g('sigstrikesattempted', 'significantstrikesattempted'), tl: g('totalstrikeslanded'), ta: g('totalstrikesattempted'), kd: g('knockdowns'), dl: g('takedownslanded'), da: g('takedownsattempted'), su: g('submissions', 'submissionattempts', 'submissionsattempted'), ct: cd ? +cd[1] * 60 + +cd[2] : c ? num(c.value) : null };
+          if (Object.values(r).some(v => v != null)) o[ids[i]] = r;
+        });
+        if (rs.some(x => x.status === 'rejected' && x.reason && x.reason.st !== 404)) { if (!Object.keys(o).length) throw new Error('net'); }
+        C.s[ci] = o; const ks = Object.keys(C.s); if (ks.length > 80) delete C.s[ks[0]]; save();
+      };
+      const bar = (l, p, q, fp, fq, base) => {
+        if (p == null && q == null) return ''; const mx = Math.max(p || 0, q || 0) - base || 1, wd = v => v == null ? 0 : v - base <= 0 ? 0 : Math.max(6, Math.round((v - base) / mx * 100));
+        return `<div class="uf-b"><b class="${p > q ? 'best' : ''}">${esc(p == null ? '—' : fp)}</b><span>${esc(l)}</span><b class="${q > p ? 'best' : ''}">${esc(q == null ? '—' : fq)}</b><i class="l"><u style="width:${wd(p)}%"></u></i><i class="r"><u style="width:${wd(q)}%"></u></i></div>`;
+      };
+      const statBox = (ci, a, b) => {
+        const s = C.s[ci] || {}, A = s[a] || {}, B = s[b] || {}, of = (x, y) => y != null ? `${x} / ${y}` : x, mm = v => v == null ? '' : `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`;
+        return bar(tr('st_sig'), A.sl, B.sl, of(A.sl, A.sa), of(B.sl, B.sa), 0) + bar(tr('st_tot'), A.tl, B.tl, of(A.tl, A.ta), of(B.tl, B.ta), 0) + bar(tr('st_kd'), A.kd, B.kd, A.kd, B.kd, 0) + bar(tr('st_td'), A.dl, B.dl, of(A.dl, A.da), of(B.dl, B.da), 0) + bar(tr('st_sub'), A.su, B.su, A.su, B.su, 0) + bar(tr('st_ctl'), A.ct, B.ct, mm(A.ct), mm(B.ct), 0);
+      };
+
+      // боец: будущий бой и все прошедшие
+      let man = null, past = null, manBusy = false;
+      const futureOf = id => { for (const e of C.ev) for (const f of e.f) if (f.st !== 'post' && (f.a.id === id || f.b.id === id)) return [e, f]; return null; };
+      const other = (f, id) => f.a.id === id ? f.b : f.a;
+      const nextRow = (z, id) => `<button class="uf-hr nx" data-action="uf-fight" data-id="${esc(z[1].id)}">${ph(Object.assign({}, other(z[1], id), { fl: '' }))}<span class="tx"><small>${esc(tr(z[1].st === 'in' ? 'f_live' : 'f_next'))}</small><b>${esc(tr('vs'))} ${esc(other(z[1], id).n)}</b><small>${esc(shortName(z[0].n))} · ${esc(dayS(+new Date(z[1].d)))}, ${esc(hm(+new Date(z[1].d)))}</small></span><i class="go">›</i></button>`;
+      const pastRow = (q, id, lab) => `<button class="uf-hr" data-action="uf-past" data-id="${esc(id)}" data-c="${esc(q.ci)}">${ph({ id: q.oid, n: q.o, fl: '' })}<span class="tx">${lab ? `<small>${esc(lab)}</small>` : ''}<b>${esc(q.o)}</b><small>${esc([q.m && tr(q.m), q.r && tr('r', { n: q.r }), dt(new Date(q.d + 'T12:00:00'), { month: 'short', year: 'numeric' })].filter(Boolean).join(' · '))}</small></span><i class="wl ${q.w}">${q.w === 'w' ? '✓' : q.w === 'l' ? '✕' : '='}</i></button>`;
+      const drawMan = () => {
+        if (!man || !isOpen('ufcMan')) return; const l = form(man.id), z = futureOf(man.id), w = l.filter(x => x.w === 'w').length;
+        $('ufManH').textContent = man.n;
+        $('ufManB').softHTML = (z ? `<div class="uf-box uf-hl">${nextRow(z, man.id)}</div>` : '') + `<div class="uf-sec"><span>${esc(tr('hist2'))}</span>${l.length ? `<small>${w} – ${l.filter(x => x.w === 'l').length}</small>` : ''}</div>` + (l.length ? `<div class="uf-box uf-hl">${l.map(q => pastRow(q, man.id)).join('')}</div>` : '') + (ixRun ? `<div class="uf-note">${esc(tr('more'))}</div>` : l.length ? '' : `<div class="empty">${esc(tr('ot'))}</div>`);
+      };
+      const drawPast = () => {
+        if (!past || !isOpen('ufcPast')) return; const q = past.q, me = past.me, op = { id: q.oid, n: q.o }, ev = Object.values(C.ix).map(x => arr(x.ev).find(e => e[0] === q.ei)).find(Boolean) || (findEv(q.ei) ? [q.ei, findEv(q.ei).n] : null), box = statBox(q.ci, me.id, op.id);
+        $('ufPastH').textContent = ev ? ev[1] : 'UFC';
+        const side = (x, w, k) => `<div class="uf-card" style="--k:${k}">${ph(Object.assign({ fl: (C.f[x.id] || {}).fl || '' }, x), 'hero')}<b class="nm">${esc(x.n)}</b><div class="res ${w === 'w' ? 'w' : ''}">${esc(tr(w === 'w' ? 'win' : w === 'l' ? 'lose' : 'draw'))}</div></div>`;
+        $('ufPastB').softHTML = `<div class="uf-meta"><b>${esc([q.m && tr(q.m), q.r && tr('r', { n: q.r }), q.k].filter(Boolean).join(' · '))}</b><br>${esc(dt(new Date(q.d + 'T12:00:00'), { day: 'numeric', month: 'long', year: 'numeric' }))}</div><div class="uf-top">${side(me, q.w, 'var(--red)')}${side(op, q.w === 'w' ? 'l' : q.w === 'l' ? 'w' : 'd', 'var(--blue)')}</div><div class="uf-sec"><span>${esc(tr('stat'))}</span></div>` + (box ? `<div class="uf-box">${box}</div>` : past.busy ? '<div class="uf-sk"></div>' : `<div class="uf-note">${esc(tr('st_no'))}</div>`) + (q.ei ? `<button class="uf-open" data-action="uf-old" data-id="${esc(q.ei)}" data-d="${esc(q.d)}">${esc(tr('opens'))}</button>` : '');
+      };
+
+      // поиск
+      let query = '';
+      const drawSearch = () => {
+        const on = !$('ufFind').classList.contains('hidden'), qs = on ? words(query) : [];
+        $('ufcSheet').classList.toggle('finding', on && !!qs.length); if (!on || !isOpen('ufcSheet')) return; if (!qs.length) { $('ufRes').softHTML = ''; return; }
+        const P = new Map(), put = (id, n, t0) => { const h = P.get(id); if (!h || h.t < t0) P.set(id, { id, n, t: t0 }); };
+        allPast().forEach(x => { put(x[1], x[2], x[0]); put(x[3], x[4], x[0]); }); C.ev.forEach(e => e.f.forEach(f => { if (f.st !== 'post') { put(f.a.id, f.a.n, '9'); put(f.b.id, f.b.n, '9'); } }));
+        const F = [...P.values()].map(p => ({ p, s: find(qs, words(p.n).concat(words(p.n.replace(/['-]/g, ' ')))) })).filter(x => x.s).sort((a, b) => b.s - a.s || (a.p.t < b.p.t ? 1 : -1)), top = F.length ? F[0].s : 0, fs = F.filter(x => x.s >= top - .12).slice(0, 8);
+        const E = new Map(); C.ev.forEach(e => E.set(e.id, [e.id, e.n, e.d, e.c + ' ' + country(e.y) + ' ' + e.v])); Object.values(C.ix).forEach(q => arr(q.ev).forEach(e => { if (!E.has(e[0])) E.set(e[0], e.concat('')); }));
+        const now = Date.now(), es = [...E.values()].map(e => ({ e, s: find(qs, words(e[1].split(':')[0] + ' ' + (e[3] || ''))) })).filter(x => x.s >= .8).sort((a, b) => { const p = +new Date(a.e[2]), q = +new Date(b.e[2]), u = p > now - DAY / 2, v = q > now - DAY / 2; return u !== v ? (u ? -1 : 1) : u ? p - q : q - p; }).slice(0, 12);
+        let h = es.length ? `<div class="uf-box uf-hl">${es.map(({ e }) => `<button class="uf-hr ev" data-action="uf-old" data-id="${esc(e[0])}" data-d="${esc(String(e[2]).slice(0, 10))}"><span class="tx"><b>${esc(e[1])}</b><small>${esc(dt(new Date(e[2]), { day: 'numeric', month: 'long', year: 'numeric' }))}</small></span><i class="go">›</i></button>`).join('')}</div>` : '';
+        h += fs.map(({ p }) => { const z = futureOf(p.id), l = form(p.id)[0]; return `<div class="uf-box uf-hl"><button class="uf-hr hd" data-action="uf-man" data-id="${esc(p.id)}" data-n="${esc(p.n)}">${ph({ id: p.id, n: p.n, fl: '' })}<span class="tx"><b>${esc(p.n)}</b></span><i class="go">${esc(tr('hist'))} ›</i></button>${z ? nextRow(z, p.id) : ''}${l ? pastRow(l, p.id, tr('f_last')) : ''}</div>`; }).join('');
+        $('ufRes').softHTML = h ? h + (ixRun ? `<div class="uf-note">${esc(tr('more'))}</div>` : '') : `<div class="empty">${esc(tr(ixRun ? 'more' : 'nothing'))}</div>`;
+      };
+      $('ufQ').addEventListener('input', e => { query = e.target.value; drawSearch(); });
 
       let names = null, nl = '';
       const country = s => {
@@ -10697,24 +10857,27 @@ var qrcode = function() {
         return `<button class="uf-bt ${cls}" data-action="uf-fight" data-id="${esc(f.id)}"><span class="uf-two">${ph(f.a, c(f.a, f.b))}${ph(f.b, c(f.b, f.a))}</span><span class="uf-nm"><span class="${f.a.s.length > 9 ? 's' : ''}">${esc(f.a.s)}</span><span class="${f.b.s.length > 9 ? 's' : ''}"><em>vs</em>${esc(f.b.s)}</span></span>${note ? `<span class="uf-nt">${note}</span>` : ''}</button>`;
       };
       const drawEvent = e => {
-        const at = mainAt(e);
-        let h = `<div class="uf-post"><div class="uf-ttl"><span>${esc(dayL(at))}</span><small>${esc([e.v, e.c.split(',')[0], country(e.y)].filter(Boolean).join(', '))}</small></div>`;
+        const at = mainAt(e), over = isOver(e);
+        let h = '<div class="uf-post">';
         ['main', 'pre', 'early'].forEach(g => {
           const l = e.f.filter(x => x.g === g); if (!l.length) return;
           const s = Math.min(...l.map(x => +new Date(x.d))), big = g === 'main' && l.length !== 3 ? 2 : 0;
-          h += `<div class="uf-g ${g}"><div class="uf-bn"><b>${esc(state.lang === 'ka' ? tr(g) : tr(g).toUpperCase())}</b><span>${esc(hm(s))}</span></div><div class="uf-gr">${l.map((f, i) => bout(f, i < big ? 'xl' : (l.length - big) % 3 === 1 && l.length - big > 1 && i >= l.length - 4 ? 'q4' : '')).join('')}</div></div>`;
+          h += `<div class="uf-g ${g}"><div class="uf-bn"><b>${esc(state.lang === 'ka' ? tr(g) : tr(g).toUpperCase())}</b>${g === 'main' ? `<span>${esc(hm(s))}</span>` : ''}</div><div class="uf-gr">${l.map((f, i) => bout(f, i < big ? 'xl' : (l.length - big) % 3 === 1 && l.length - big > 1 && i >= l.length - 4 ? 'q4' : '')).join('')}</div></div>`;
         });
         if (!e.f.length) h += `<div class="uf-tba">${esc(tr('tba'))}</div>`;
-        return h + `</div><div class="uf-note">${failed && C.at ? esc(tr('old', { d: dt(C.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })) : esc(tr('src'))}</div>`;
+        h += '</div>';
+        const cap = capOf(e.v), cell = (l, v, sub, w) => v ? `<div class="${w ? 'w' : ''}"><small>${esc(l)}</small><b>${esc(v)}</b>${sub ? `<em>${esc(sub)}</em>` : ''}</div>` : '';
+        h += slip() + `<div class="uf-inf">${cell(tr('when'), dayL(at), over || isLive(e) ? '' : left(startAt(e)), 1)}${e.f.length ? cell(tr('first'), hm(startAt(e)), dayS(startAt(e))) + cell(tr('mainb'), hm(at), dayS(at)) : ''}${cell(tr('arena'), e.v)}${cell(tr('cap'), cap ? tr('cap_n', { n: cap.toLocaleString(loc()) }) : '')}${cell(tr('place'), [e.c, country(e.y)].filter(Boolean).join(', '), '', 1)}</div>`;
+        return h + `<div class="uf-note">${failed && C.at ? esc(tr('old', { d: dt(C.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })) : esc(tr('src'))}</div>`;
       };
       const draw = () => {
-        const done = Object.values(picks).filter(p => p.r != null); $('ufTally').textContent = done.length ? tr('tally', { a: done.filter(p => p.r).length, b: done.length }) : '';
+        const done = Object.values(picks).filter(p => p.r != null); const tl = done.length ? tr('tally', { a: done.filter(p => p.r).length, b: done.length }) : ''; $('ufTally').textContent = tl;
         if (isOpen('ufcSheet')) {
           $('ufEvs').softHTML = C.ev.length ? drawCards() : '';
           $('ufBody').softHTML = C.ev.length ? '' : failed ? `<div class="empty">${esc(tr('none'))}</div>` : '<div class="uf-sk big"></div>';
         }
-        const e = C.ev.find(x => x.id === sel); if (e && isOpen('ufcCard')) { $('ufCardH').textContent = shortName(e.n); $('ufCardB').softHTML = drawEvent(e); }
-        drawFight();
+        const e = findEv(sel); if (e && isOpen('ufcCard')) { $('ufCardH').textContent = shortName(e.n); $('ufCardB').softHTML = drawEvent(e); }
+        drawFight(); drawMan(); drawPast(); drawSearch();
       };
       const showNext = () => { const b = $('ufEvs'), c = b.querySelector('.next'); if (c) b.scrollLeft = c.offsetLeft - (b.clientWidth - c.offsetWidth) / 2; };
 
@@ -10742,14 +10905,12 @@ var qrcode = function() {
         let h = `<div class="uf-meta">${f.t ? esc(tr('belt')) + ' · ' : ''}${esc(weight(f))}${f.r ? ' · ' + esc(tr(f.r > 4 ? 'rounds5' : 'rounds', { n: f.r })) : ''}<br>${f.st === 'post' ? esc(outcome(f)) : f.st === 'in' ? esc(tr('live')) : `${esc(tr(f.g))}: ${esc(dayS(when))}, ${esc(hm(when))}`}</div><div class="uf-top">`;
         const duo = (l, p, q) => !p && !q ? '' : `<div class="uf-b"><b class="eq">${esc(p || '—')}</b><span>${esc(l)}</span><b class="eq">${esc(q || '—')}</b></div>`;
         h += ['a', 'b'].map(k => {
-          const x = f[k], y = f[k === 'a' ? 'b' : 'a'], i = C.f[x.id] || {}, r = rec(x, i), on = my === x.id, l5 = F[k].slice(0, 5);
-          return `<div class="uf-card" style="--k:${col[k]}">${ph(x, 'hero')}<b class="nm">${esc(x.n)}</b><div class="ct">${esc(country(x.c || i.c))}</div>${f.st === 'post' ? `<div class="res ${x.w ? 'w' : ''}">${esc(tr(x.w ? 'win' : y.w ? 'lose' : 'draw'))}</div>` : `<button class="${on ? 'on' : ''}" data-action="uf-pick" data-id="${esc(x.id)}">${esc(tr(on ? 'cheering' : 'cheer'))}</button>`}<div class="st"><div class="rc">${esc(r ? (r[2] ? r.join('-') : r[0] + '-' + r[1]) : '—')}</div>${l5.length ? `<div class="l5" role="img" aria-label="${esc(tr('last5'))}">${l5.map(q => `<i class="${q.w}">${q.w === 'w' ? '✓' : q.w === 'l' ? '✕' : '='}</i>`).join('')}</div>` : ''}</div></div>`;
+          const x = f[k], y = f[k === 'a' ? 'b' : 'a'], i = C.f[x.id] || {}, r = rec(x, i), on = my === x.id, od = oddsOf(f, x.id), l5 = F[k].slice(0, 5);
+          return `<div class="uf-card" style="--k:${col[k]}"><button class="uf-who" data-action="uf-man" data-id="${esc(x.id)}" data-n="${esc(x.n)}">${ph(x, 'hero')}<b class="nm">${esc(x.n)}</b><span class="hs">${esc(tr('hist'))} ›</span></button><div class="ct">${esc(country(x.c || i.c))}</div>${f.st === 'post' ? `<div class="res ${x.w ? 'w' : ''}">${esc(tr(x.w ? 'win' : y.w ? 'lose' : 'draw'))}</div>` : od ? `<button class="uf-od ${on ? 'on' : ''}" data-action="uf-pick" data-id="${esc(x.id)}"><small>${esc(tr('odds'))}</small> ${k2(od)}${on ? ' ✓' : ''}</button>` : `<div class="res">${esc(tr('noodds'))}</div>`}<div class="st"><div class="rc">${esc(r ? (r[2] ? r.join('-') : r[0] + '-' + r[1]) : '—')}</div>${l5.length ? `<div class="l5" role="img" aria-label="${esc(tr('last5'))}">${l5.map(q => `<i class="${q.w}">${q.w === 'w' ? '✓' : q.w === 'l' ? '✕' : '='}</i>`).join('')}</div>` : ''}</div></div>`;
         }).join('') + '</div>';
-        const n1 = v => v == null ? '—' : v, bar = (l, p, q, fmt, base) => {
-          if (p == null && q == null) return ''; const mx = Math.max(p || 0, q || 0) - base || 1, wd = v => v == null ? 0 : Math.max(6, Math.round((v - base) / mx * 100));
-          return `<div class="uf-b"><b class="${p > q ? 'best' : ''}">${esc(p == null ? '—' : fmt(p))}</b><span>${esc(l)}</span><b class="${q > p ? 'best' : ''}">${esc(q == null ? '—' : fmt(q))}</b><i class="l"><u style="width:${wd(p)}%"></u></i><i class="r"><u style="width:${wd(q)}%"></u></i></div>`;
-        };
-        const cmv = v => tr('cm', { n: v }), pcv = v => v + '%', cmp = duo(tr('age'), A.age, B.age) + duo(tr('stance'), STN(A.st || ''), STN(B.st || '')) + bar(tr('height'), A.h, B.h, cmv, 140) + bar(tr('reach'), A.re, B.re, cmv, 140) + bar(tr('slpm'), A.sl, B.sl, n1, 0) + bar(tr('sacc'), A.sa, B.sa, pcv, 0) + bar(tr('td'), A.td, B.td, n1, 0) + bar(tr('tacc'), A.ta, B.ta, pcv, 0);
+        const n1 = v => v == null ? '—' : v, br = (l, p, q, fmt, base) => bar(l, p, q, fmt(p), fmt(q), base);
+        if (f.st !== 'post') h += slip(); else { const b = statBox(f.id, f.a.id, f.b.id); if (b) h += `<div class="uf-sec"><span>${esc(tr('stat'))}</span></div><div class="uf-box">${b}</div>`; }
+        const cmv = v => tr('cm', { n: v }), pcv = v => v + '%', cmp = duo(tr('age'), A.age, B.age) + duo(tr('stance'), STN(A.st || ''), STN(B.st || '')) + br(tr('height'), A.h, B.h, cmv, 140) + br(tr('reach'), A.re, B.re, cmv, 140) + br(tr('slpm'), A.sl, B.sl, n1, 0) + br(tr('sacc'), A.sa, B.sa, pcv, 0) + br(tr('td'), A.td, B.td, n1, 0) + br(tr('tacc'), A.ta, B.ta, pcv, 0);
         if (cmp) h += `<div class="uf-sec"><span>${esc(tr('cmp'))}</span></div><div class="uf-box">${cmp}</div>`;
         const how = [[f.a, A], [f.b, B]].map(([x, i]) => { if (!i.wi || i.ko == null || i.sm == null) return ''; const v = [i.ko, i.sm, Math.max(0, i.wi - i.ko - i.sm)], n = ['ko', 'sm', 'dec'], c = ['#ff453a', '#ff9f0a', '#8e8e93']; return `<div class="uf-h"><b>${esc(x.s)}</b><div class="uf-bar">${v.map((q, z) => q ? `<i style="flex:${q};background:${c[z]}"></i>` : '').join('')}</div><small>${v.map((q, z) => q ? `<span style="color:${c[z]}">●</span> ${esc(tr(n[z]))} ${q}` : '').filter(Boolean).join(' &nbsp;')}</small></div>`; }).join('');
         if (how) h += `<div class="uf-sec"><span>${esc(tr('how'))}</span></div><div class="uf-box">${how}</div>`;
@@ -10760,25 +10921,39 @@ var qrcode = function() {
       };
 
       window.ufcInfo = () => { const e = nextEv(), f = e && (e.f.find(x => x.st === 'in') || e.f[0]); return e ? { live: isLive(e), over: isOver(e), n: e.n, s: shortName(e.n), when: `${dayS(mainAt(e))}, ${hm(mainAt(e))}`, a: f && f.a.s, b: f && f.b.s, pa: f && pic(f.a), pb: f && pic(f.b) } : null; };
-      { const _os = openSheet; openSheet = function (id) { const r = _os.apply(this, arguments); if (id === 'ufcSheet') { const had = C.ev.length; draw(); showNext(); load().then(() => { if (!had) showNext(); if (C.at) loadIx(); }); } return r; }; }
+      { const _os = openSheet; openSheet = function (id) { const r = _os.apply(this, arguments); if (/^ufc/.test(id)) $(id).style.zIndex = 100 + sheetStack.length; if (id === 'ufcSheet') { const had = C.ev.length; draw(); showNext(); load().then(() => { if (!had) showNext(); if (C.at) loadIx(); }); loadOdds(); } return r; }; }
       Object.assign(actions, {
         'uf-ev': el => { sel = el.dataset.id; $('ufCardB').innerHTML = ''; openSheet('ufcCard'); draw(); },
         'uf-fight': el => {
-          const z = findFight(el.dataset.id); if (!z) return; cur = z[1].id; openSheet('ufcFight'); $('ufFight').innerHTML = ''; const id = cur;
+          const z = findFight(el.dataset.id); if (!z) return; cur = z[1].id; if (isOpen('ufcFight')) window.userClose('ufcMan'); else openSheet('ufcFight'); $('ufFight').innerHTML = ''; $('ufFight').scrollTop = 0; const id = cur;
           drawFight.busy = !C.f[z[1].a.id] || !C.f[z[1].b.id]; drawFight(); loadIx();
-          Promise.allSettled([loadF(z[1].a.id), loadF(z[1].b.id)]).then(() => { if (cur === id) { drawFight.busy = false; drawFight(); } });
+          loadOdds(); Promise.allSettled([loadF(z[1].a.id), loadF(z[1].b.id), z[1].st === 'post' ? loadS(z[0].id, z[1].id, [z[1].a.id, z[1].b.id]) : 0]).then(() => { if (cur === id) { drawFight.busy = false; drawFight(); } });
         },
         'uf-pick': el => {
-          const z = findFight(cur); if (!z || z[1].st === 'post') return; const f = z[1], id = el.dataset.id;
-          if ((picks[f.id] || {}).id === id) delete picks[f.id]; else picks[f.id] = { id, o: id === f.a.id ? f.b.id : f.a.id, d: f.d, r: null };
+          const z = findFight(cur); if (!z || z[1].st !== 'pre') return; const f = z[1], id = el.dataset.id, me = f.a.id === id ? f.a : f.b, op = other(f, id), c = oddsOf(f, id);
+          if ((picks[f.id] || {}).id === id) delete picks[f.id]; else if (c) picks[f.id] = { id, o: op.id, d: f.d, r: null, c, n: me.s, v: op.s };
           savePicks(); haptic('success'); draw();
-        }
+        },
+        'uf-unpick': el => { delete picks[el.dataset.id]; savePicks(); haptic('light'); draw(); },
+        'uf-slipc': () => { active().forEach(p => delete picks[p.id]); savePicks(); haptic('light'); draw(); },
+        'uf-man': el => { man = { id: el.dataset.id, n: el.dataset.n }; if (isOpen('ufcMan')) return drawMan(); $('ufManB').innerHTML = ''; openSheet('ufcMan'); loadIx(true); drawMan(); },
+        'uf-past': el => {
+          const id = el.dataset.id, q = form(id).find(x => x.ci === el.dataset.c); if (!q) return; const me = { id, n: q.x[1] === id ? q.x[2] : q.x[4] }, mine = past = { q, me, busy: !C.s[q.ci] };
+          $('ufPastB').innerHTML = ''; openSheet('ufcPast'); drawPast(); loadS(q.ei, q.ci, [id, q.oid]).catch(() => {}).then(() => { mine.busy = false; drawPast(); });
+        },
+        'uf-old': async el => {
+          const id = el.dataset.id, d = +new Date(el.dataset.d); if (!findEv(id)) { try { const j = await get(BOARD + ymd(d - DAY) + '-' + ymd(d + DAY)); arr(j.events).map(parseEvent).forEach(e => { if (!findEv(e.id)) X[e.id] = e; }); } catch (e) {} }
+          if (!findEv(id)) { toast(tr('none')); return; } sel = id;
+          ['ufcPast', 'ufcMan', 'ufcFight', 'ufcCard'].forEach(k => { if (isOpen(k)) closeSheet(k); }); $('ufCardB').innerHTML = ''; openSheet('ufcCard'); draw();
+        },
+        'uf-find': () => { const b = $('ufFind'), on = b.classList.toggle('hidden'); if (on) { query = ''; $('ufQ').value = ''; $('ufQ').blur(); } else { $('ufQ').focus(); loadIx(true); } drawSearch(); }
       });
-      setInterval(() => { if (!document.hidden && (isOpen('ufcSheet') || isOpen('ufcCard')) && hot()) load(); }, 30000);
+      setInterval(() => { if (!document.hidden && (isOpen('ufcSheet') || isOpen('ufcCard')) && hot()) load(); if (!document.hidden && isOpen('ufcSheet')) loadOdds(); }, 30000);
       const idle = () => { if (!document.hidden && currentTab === 'apps') load(); };
       { const _st = showTab; showTab = function () { const r = _st.apply(this, arguments); setTimeout(idle, 600); return r; }; }
       document.addEventListener('visibilitychange', idle);
       { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); draw(); }; }
+      $('ufQ').placeholder = tr('find'); { const _ap = applyLang; applyLang = function () { _ap.apply(this, arguments); $('ufQ').placeholder = tr('find'); }; }
       document.querySelectorAll('#ufcSheet [data-i18n], #appGrid [data-v="ufcSheet"] [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
     }
 
