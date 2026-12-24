@@ -25,13 +25,17 @@ export default {
       if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
       return wishRoute(q, json, cors);
     }
+    if (q.get('croco')) {
+      if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
+      return json(await crocoOdds());
+    }
     try {
       if (q.get('tt')) return json(await tiktokInfo(q.get('tt'), new URL(req.url).origin));
       if (q.get('ttv')) return await tiktokFile(q.get('ttv'), q.get('ck') || '', cors);
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v13 rooms photos edit opts games barcode push pay wish ufc', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v14 rooms photos edit opts games barcode push pay wish ufc croco', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -86,6 +90,25 @@ async function tiktokFile(src, ck, cors) {
 }
 
 // ---------- WishList: по ссылке на товар из любого магазина вернуть название, фото и цену ----------
+// Коэффициенты Crocobet на бои UFC: только победа первого или второго. Ответ хранится минуту, чтобы не нагружать их сайт
+const CROCO = 'https://sport-gateway.crocobet.com/sport/ka/rest/market/categories';
+async function crocoOdds() {
+  const get = async u => { const r = await fetch(u, { headers: { 'User-Agent': 'Kvela/1.0', Accept: 'application/json' }, cf: { cacheTtl: 60, cacheEverything: true } }); if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); return Array.isArray(j && j.data) ? j.data : []; };
+  try {
+    let l = await get(`${CROCO}/multi/122684/events?lang=ka`);
+    if (!l.some(e => e.category2Name === 'UFC')) { // номер раздела поменялся: ищем его по названию
+      const c = (await get(`${CROCO}?lang=ka`)).find(x => x.level === 2 && x.categoryName === 'UFC'); l = c ? await get(`${CROCO}/multi/${Number(c.categoryId)}/events?lang=ka`) : [];
+    }
+    const out = [];
+    for (const e of l) {
+      const g = (e.eventGames || []).find(x => { const o = x.outcomes || []; return o.length === 2 && o[0].outcomeName === '1' && o[1].outcomeName === '2'; }), p = (e.participants || []).slice().sort((a, b) => a.number - b.number);
+      if (!g || p.length !== 2 || g.outcomes.some(o => o.status !== 100 || !(o.outcomeOdds > 1))) continue;
+      out.push({ s: e.eventStart, a: String(p[0].name), b: String(p[1].name), x: g.outcomes[0].outcomeOdds, y: g.outcomes[1].outcomeOdds });
+    }
+    return { ok: true, l: out };
+  } catch (e) { return { ok: false, err: String(e && e.message || e) }; }
+}
+
 // Наружу уходит только разобранная карточка (и картинка через ?wli=), сама страница не отдаётся: это не открытый прокси
 const WL_ENT = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', euro: '€', pound: '£', yen: '¥', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', reg: '®', trade: '™', copy: '©', deg: '°', eacute: 'é', uuml: 'ü', ouml: 'ö', auml: 'ä', szlig: 'ß' };
 const wlDec = s => String(s == null ? '' : s).replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
