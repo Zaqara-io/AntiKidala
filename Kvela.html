@@ -4022,7 +4022,7 @@ var qrcode = function() {
     .ft-stars { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; padding: 5px 12px; } .ft-pl { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 7px 0; background: none; border-radius: 0; color: inherit; text-align: left; font-size: 14.500px; line-height: 1.2; font-weight: 700; } .ft-pl span:last-child { min-width: 0; overflow-wrap: anywhere; } .ft-pl small { display: block; font-size: 12.500px; font-weight: 500; color: var(--muted); }
     .ft-t { width: 100%; border-collapse: collapse; font-size: 14.500px; font-variant-numeric: tabular-nums; } .ft-t th { padding: 9px 3px 7px; font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; } .ft-t td { padding: 8px 3px; border-top: .5px solid var(--hairline); text-align: center; } .ft-t :is(td, th):nth-child(2) { width: 100%; text-align: left; } .ft-t td:last-child { font-weight: 800; } .ft-t td:first-child { min-width: 27px; font-weight: 700; color: var(--muted); box-shadow: inset 3px 0 0 var(--z, transparent); }
     .ft-t .tm { display: flex; align-items: center; gap: 8px; --s: 23px; font-weight: 600; line-height: 1.15; } .ft-t tr.top .tm { font-weight: 800; } .ft-t tr { cursor: pointer; } .ft-t tr.me td { background: var(--accent-soft); }
-    .ft-me { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; min-height: 64px; padding: 2px 2px 4px; --s: 58px; --w: 62px; } .ft-me b { display: block; font-size: 23px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; } .ft-me small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); } .ft-me button { display: flex; align-items: center; gap: 7px; margin-top: 7px; padding: 0; background: none; color: var(--accent); font-size: 16px; font-weight: 700; --s: 24px; }
+    .ft-me { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 64px; padding: 2px 2px 4px; --s: 58px; --w: 62px; } .ft-me b { display: block; font-size: 23px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; } .ft-me small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); } .ft-me button { display: flex; align-items: center; gap: 7px; margin-top: 7px; padding: 0; background: none; color: var(--accent); font-size: 16px; font-weight: 700; --s: 24px; }
     .tw-uf .ft-lg { margin: 0 auto; --s: 54px; } .tw-uf .ft-x { font-size: 22px; font-weight: 800; white-space: nowrap; }
     .sp-seg { flex: none; display: grid; grid-auto-flow: column; gap: 3px; padding: 3px; border-radius: 14px; background: var(--fill); } .sp-seg button { padding: 8px 15px; border-radius: 11px; background: none; color: var(--muted); font-size: 16px; line-height: 1.2; font-weight: 700; white-space: nowrap; } .sp-seg button.on { background: var(--seg-on); color: var(--text); }
     .between:has(.uf-find.on) .sp-seg { display: none; } .uf-hd:has(.uf-find.on) .ft-tb { display: none; } .between:has(.sp-seg) .uf-find.on { width: 100%; }
@@ -4039,7 +4039,7 @@ var qrcode = function() {
     .ft-pt.half { padding: 12px 2px 14px; } .ft-pt.half::before { top: auto; bottom: 6px; left: 26%; right: 26%; height: 62px; transform: none; border: 1px solid rgba(255, 255, 255, .28); border-bottom: 0; background: none; }
     .ft-nx { display: flex; align-items: center; gap: 13px; width: 100%; padding: 13px 14px; color: inherit; text-align: left; --s: 44px; } .ft-nx > span:not(.ft-lg) { flex: 1; min-width: 0; } .ft-nx b { display: block; font-size: 18px; line-height: 1.2; font-weight: 800; } .ft-nx small { display: block; margin-top: 2px; font-size: 14px; font-weight: 500; color: var(--muted); } .ft-nx > span.w { flex: none; text-align: right; } .ft-nx .w b { font-size: 21px; font-variant-numeric: tabular-nums; }
     .ft-lds { display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; } .ft-lds::-webkit-scrollbar { display: none; }
-    .ft-ld { flex: 0 0 84%; scroll-snap-align: start; display: flex; align-items: center; gap: 13px; padding: 13px 15px; color: inherit; text-align: left; --w: 50px; } .ft-ld > span:not(.ft-av) { flex: 1; min-width: 0; } .ft-ld b { display: block; margin-top: 2px; font-size: 17px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; } .ft-ld small { display: block; margin-top: 2px; font-size: 13.500px; font-weight: 500; color: var(--muted); } .ft-ld em { font-style: normal; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .ft-ld { flex: 0 0 84%; scroll-snap-align: start; display: flex; align-items: center; gap: 13px; padding: 13px 15px; color: inherit; text-align: left; --w: 50px; } .ft-ld > span:not(.ft-av) { flex: 1; min-width: 0; } .ft-ld b { display: block; margin-top: 2px; font-size: 17px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; } .ft-ld :is(b, small) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ft-ld small { display: block; margin-top: 2px; font-size: 13.500px; font-weight: 500; color: var(--muted); } .ft-ld em { font-style: normal; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .ft-cu { display: flex; justify-content: space-between; width: 100%; padding: 12px 0; background: none; border-radius: 0; color: inherit; font-size: 16px; font-weight: 700; text-align: left; } .ft-cu + .ft-cu { border-top: .5px solid var(--hairline); } .ft-cu i { font-style: normal; color: var(--muted); }
     .ft-vn { padding: 10px 0 8px; font-size: 18px; font-weight: 800; } .ft-vn + .uf-kv { border-top: .5px solid var(--hairline); }
     .ft-gr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .ft-gr div { min-width: 0; padding: 11px 6px; border-radius: 18px; background: var(--fill); text-align: center; } .ft-gr small { display: block; font-size: 12.500px; color: var(--muted); } .ft-gr b { display: block; margin-top: 3px; font-size: 16px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
@@ -4048,6 +4048,12 @@ var qrcode = function() {
     #ftTeamB > .uf-sec:first-child, #ftManB > .uf-sec:first-child { margin-top: 6px; }
     #ftTeam { --muted: color-mix(in srgb, var(--text) 68%, transparent); } #ftTeam .sheet-head { background: none; }
     .ft-p em { font-style: normal; opacity: .75; font-variant-numeric: tabular-nums; } .ft-wk { display: block; text-decoration: none; }
+    :is(.uf-evs, .ft-lds, .ft-days) { overflow-y: hidden; overscroll-behavior-x: contain; } /* ряд листается только вбок */
+    .al-b.on { background: var(--accent); color: #fff; } .al-b.on path:first-child { fill: currentColor; } .between:has(.al-b) h2 { flex: 1; min-width: 0; }
+    #alSheet .sheet-body { display: grid; gap: 12px; } #alSheet .seg button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #alSheet .seg button:disabled { opacity: .35; }
+    #alNote { margin: -4px 6px 0; font-size: 14px; color: var(--muted); } #alRows { border-radius: 20px; background: var(--fill); padding: 4px 14px; } .al-r { min-height: 52px; } .al-r + .al-r { border-top: .5px solid var(--hairline); } .al-r small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); } .al-r:has(:disabled) .switch { opacity: .5; }
+    .al-t { padding: 12px 0; font-size: 16px; line-height: 1.35; } #alWarn { font-size: 14px; color: #ff9f0a; padding: 0 6px; } #alOff { background: none; color: var(--danger, #ff453a); font-size: 16px; font-weight: 600; padding: 10px; }
+    .ft-me > .al-b { display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; background: var(--fill); color: var(--text); } .ft-me > .al-b svg { width: 20px; height: 20px; margin: 0; } .ft-me > .al-b.on { background: var(--accent); color: #fff; }
     /* плитки: 2×2, строка под названием и полезное содержимое */
     :is(#appGrid, #gameGrid) .game-tile { --q: 0; --dl: 0; --d2: 0; }
     :is(#appGrid, #gameGrid) .game-tile.big { --q: 1; grid-row: span 2; }
@@ -4578,13 +4584,13 @@ var qrcode = function() {
   </div>
   <div class="sheet" id="ufcCard">
     <div class="sheet-panel">
-      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ufCardH" class="ellipsis"></h2></div></div>
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ufCardH" class="ellipsis"></h2><span id="ufCardHA"></span></div></div>
       <div class="sheet-body" id="ufCardB"></div>
     </div>
   </div>
   <div class="sheet" id="ufcFight">
     <div class="sheet-panel">
-      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ufHead" class="ellipsis"></h2></div></div>
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ufHead" class="ellipsis"></h2><span id="ufHeadA"></span></div></div>
       <div class="sheet-body" id="ufFight"></div>
     </div>
   </div>
@@ -4601,6 +4607,8 @@ var qrcode = function() {
     </div>
   </div>
 
+  <!-- Уведомления о матчах и боях -->
+  <div class="sheet" id="alSheet"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="alH" class="ellipsis"></h2></div></div><div class="sheet-body"><div class="seg" id="alMode"><div class="seg-thumb"></div><button data-action="al-mode" data-v="all"></button><button data-action="al-mode" data-v="one"></button></div><div id="alNote"></div><div class="seg" id="alCard"><div class="seg-thumb"></div><button data-action="al-card" data-v="card"></button><button data-action="al-card" data-v="main"></button></div><div id="alRows"></div><div id="alWarn" class="hidden"></div><button class="btn-primary btn-block btn-lg" id="alDone" data-action="al-done"></button><button id="alOff" class="hidden" data-action="al-off"></button></div></div></div>
   <!-- RAF -->
   <div class="sheet" id="ufcRaf"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ufRafH" class="ellipsis"></h2></div></div><div class="sheet-body" id="ufRafB"></div></div></div>
   <div class="sheet" id="ufcRafB"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ufRafBH" class="ellipsis"></h2></div></div><div class="sheet-body" id="ufRafBB"></div></div></div>
@@ -9251,7 +9259,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '7.3', APP_DATE = '25.12.2026';
+    const APP_VER = '7.4', APP_DATE = '25.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -10928,7 +10936,7 @@ var qrcode = function() {
           $('ufEvs').softHTML = C.ev.length ? drawCards() : '';
           $('ufBody').softHTML = C.ev.length ? '' : failed ? `<div class="empty">${esc(tr('none'))}</div>` : '<div class="uf-sk big"></div>';
         }
-        const e = findEv(sel); if (e && isOpen('ufcCard')) { $('ufCardH').textContent = shortName(e.n); $('ufCardB').softHTML = drawEvent(e); fit(); }
+        const e = findEv(sel); if (e && isOpen('ufcCard')) { $('ufCardH').textContent = shortName(e.n); $('ufCardHA').softHTML = isOver(e) ? '' : alBell('uc', e.id); $('ufCardB').softHTML = drawEvent(e); fit(); }
         drawFight(); drawMan(); drawPast(); drawSearch(); drawRaf();
       };
       const showNext = () => { const b = $('ufEvs'), c = b.querySelector('.next'); if (c) b.scrollLeft = c.offsetLeft - (b.clientWidth - c.offsetWidth) / 2; };
@@ -10952,7 +10960,7 @@ var qrcode = function() {
       const drawFight = () => {
         if (!isOpen('ufcFight')) return; const z = findFight(cur); if (!z) return;
         const [e, f] = z, day = f.d.slice(0, 10), F = { a: form(f.a.id, day), b: form(f.b.id, day) }, A = C.f[f.a.id] || {}, B = C.f[f.b.id] || {}, busy = !!drawFight.busy, col = { a: 'var(--red)', b: 'var(--blue)' }, my = (picks[f.id] || {}).id;
-        $('ufHead').textContent = `${f.a.s} – ${f.b.s}`;
+        $('ufHead').textContent = `${f.a.s} – ${f.b.s}`; $('ufHeadA').softHTML = f.st === 'pre' ? alBell('uf', f.id) : '';
         const when = +new Date(f.d);
         let h = `<div class="uf-meta">${f.t ? esc(tr('belt')) + ' · ' : ''}${esc(weight(f))}${f.r ? ' · ' + esc(tr(f.r > 4 ? 'rounds5' : 'rounds', { n: f.r })) : ''}<br>${f.st === 'post' ? esc(outcome(f)) : f.st === 'in' ? esc(tr('live')) : `${esc(tr(f.g))}: ${esc(dayS(when))}, ${esc(hm(when))}`}</div><div class="uf-top">`;
         h += ['a', 'b'].map(k => {
@@ -11234,6 +11242,10 @@ var qrcode = function() {
       document.addEventListener('visibilitychange', idle);
       { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); draw(); }; }
       $('ufQ').placeholder = tr('find'); { const _ap = applyLang; applyLang = function () { _ap.apply(this, arguments); $('ufQ').placeholder = tr('find'); }; }
+      window.kvUf = { // для уведомлений
+        ev: id => { const e = findEv(id); return e && { n: shortName(e.n), g: isOver(e) ? null : { id: e.id, d: startAt(e), t: `${e.n.replace(/^[^:]*:\s*/, '')}, ${dt(startAt(e), { day: 'numeric', month: 'long' })}, ${hm(startAt(e))}` } }; },
+        fight: id => { const z = findFight(id); return z ? { e: z[0].id, d: +new Date(z[1].d), main: z[1].g === 'main' } : null; }
+      };
       window.kvSport = { get, country, words, find, dt, hm, plr, daysTo, capOf, flat, bar, num, arr }; // общее для «Футбола»
     }
 
@@ -11524,7 +11536,7 @@ var qrcode = function() {
         if (!team || !isOpen('ftTeam')) return; const id = team.id, l = ofTeam(id), m0 = l[0], x = C.tm[id] || (m0 ? { n: (m0.h.id === id ? m0.h : m0.a).n, l: m0.l, nat: nat(m0.l) || m0.nt ? 1 : 0 } : { n: team.n || '', l: '' }), N = tn(x, x.l), f = l.filter(m => !over(m)), p = l.filter(m => over(m) && !off(m)).reverse(), opp = m => m.h.id === id ? m.a : m.h;
         const tb = TB[x.l], pos = tb && LG[x.l] && LG[x.l].c && tb.g[0] && tb.g[0].r.find(r => r.id === id), sq = (C.sq[id] || {}).p || [], k = hex(x.c), T1 = tint(id);
         $('ftTeam').style.setProperty('--tc', '#' + T1);
-        $('ftTeamH').softHTML = `${logo({ id, n: x.n })}<div><b>${esc(N)}</b>${LG[x.l] && LG[x.l].c && !x.nat ? `<small>${esc([lgName(x.l), pos && pos.r && tr('place', { n: pos.r })].filter(Boolean).join(' · '))}</small>` : ''}</div>`; let h = '';
+        $('ftTeamH').softHTML = `${logo({ id, n: x.n })}<div><b>${esc(N)}</b>${LG[x.l] && LG[x.l].c && !x.nat ? `<small>${esc([lgName(x.l), pos && pos.r && tr('place', { n: pos.r })].filter(Boolean).join(' · '))}</small>` : ''}</div>${/^\d+$/.test(id) ? alBell('ft', id) : ''}`; let h = '';
         const n = f[0]; if (n) h += sec(live(n) ? 'live' : 'nextm') + `<button class="uf-box ft-nx" data-action="ft-match" data-id="${esc(n.id)}">${logo(opp(n))}<span><b>${esc(tn(opp(n), n.l))}</b><small>${esc(comp(n))}</small></span><span class="w"><b>${esc(live(n) ? score(n) : hm(at(n)))}</b><small>${esc(live(n) ? clock(n) : day0(at(n)) - day0(Date.now()) < 2 ? dayName(at(n)) : dnum(at(n)))}</small></span></button>`;
         if (p.length) {
           h += sec('form') + `<div class="uf-box ft-hf"><div>${p.slice(0, 5).map(m => `<button data-action="ft-match" data-id="${esc(m.id)}" aria-label="${esc(tn(opp(m), m.l))}"><b class="${resOf(m, id)}">${score(m)}</b>${logo(opp(m))}</button>`).join('')}</div><button class="ft-more" data-action="ft-all">${esc(tr(team.all ? 'less' : 'allm'))} <i class="${team.all ? 'up' : ''}">⌄</i></button></div>`;
@@ -11534,7 +11546,7 @@ var qrcode = function() {
         const xm = p.slice(0, 4).find(m => D[m.id] && D[m.id].r[m.h.id === id ? 'h' : 'a']), hf = xm ? half(xm, D[xm.id], id) : '';
         if (hf) h += sec('lastxi', D[xm.id].r[xm.h.id === id ? 'h' : 'a'].f) + hf;
         if (sq.length) h += `<button class="ft-more solo" data-action="ft-sq">${esc(tr(team.sq ? 'less' : 'squad'))} <i class="${team.sq ? 'up' : ''}">⌄</i></button>` + (team.sq ? ['G', 'D', 'M', 'F'].map(q => { const z = sq.filter(y => (y.q || 'M') === q).sort((a, b) => (star(b.n) ? 1 : 0) - (star(a.n) ? 1 : 0) || (+a.j || 99) - (+b.j || 99)); return z.length ? `<div class="ft-day"><small>${esc(tr('pos_' + q))}</small></div><div class="uf-box ft-stars">${z.map(y => plb(y, id, k || '3a4256', country(y.c))).join('')}</div>` : ''; }).join('') : '');
-        const best = (i, key, sub) => { const y = sq.filter(z => (z.st || [])[i] > 0).sort((a, b) => b.st[i] - a.st[i])[0]; return y ? `<button class="uf-box ft-ld" data-action="ft-man" data-id="${esc(y.id)}" data-t="${esc(id)}" data-n="${esc(y.n)}">${av(y, k || '3a4256')}<span><small>${esc(tr(key))}</small><b class="${nz(pn(y.n))}">${esc(pn(y.n))}</b>${sub && sub(y) ? `<small>${sub(y)}</small>` : ''}</span><em>${esc(y.st[i])}</em></button>` : ''; };
+        const best = (i, key, sub) => { const y = sq.filter(z => (z.st || [])[i] > 0).sort((a, b) => b.st[i] - a.st[i])[0]; return y ? `<button class="uf-box ft-ld" data-action="ft-man" data-id="${esc(y.id)}" data-t="${esc(id)}" data-n="${esc(y.n)}">${av(y, k || '3a4256')}<span><small>${esc(tr(key))}</small><b class="${nz(pn(y.n))}">${esc(pn(y.n))}</b><small>${[y.st[0] ? `${esc(tr('apps'))}: ${esc(y.st[0])}` : '', sub ? sub(y) : ''].filter(Boolean).join(' &nbsp;') || '&nbsp;'}</small></span><em>${esc(y.st[i])}</em></button>` : ''; };
         const ld = best(1, 'top_g') + best(2, 'top_a') + best(4, 'top_f', y => [y.st[5] ? `${CARD.y} ${y.st[5]}` : '', y.st[6] ? `${CARD.r} ${y.st[6]}` : ''].filter(Boolean).join(' &nbsp;')); if (ld) h += sec('lead', lgName(x.l)) + `<div class="ft-lds">${ld}</div>`;
         const cs = [...new Set(l.map(m => m.l).filter(q => LG[q] && q !== 'fifa.friendly'))].sort((a, b) => (b === x.l) - (a === x.l) || lgRank(b) - lgRank(a));
         if (cs.length) h += sec('cups') + `<div class="uf-box">${cs.map(q => `<button class="ft-cu" data-action="ft-tab" data-v="${q}" data-t="${esc(id)}"><span>${esc(lgName(q))}</span><i>›</i></button>`).join('')}</div>`;
@@ -11644,14 +11656,104 @@ var qrcode = function() {
       /* ---- «Спорт»: одна карточка, внутри вкладки UFC и Футбол. Окна меняются на месте, без анимации ---- */
       const SPK = 'kvela_sport'; let sp = 'ftSheet'; try { if (localStorage.getItem(SPK) === 'ufcSheet') sp = 'ufcSheet'; } catch (e) {}
       const spMark = () => document.querySelectorAll('.sp-seg button').forEach(b => b.classList.toggle('on', b.closest('.sheet').id === b.dataset.v));
-      window.sportId = () => sp; spMark();
+      window.sportId = () => sp; spMark(); window.sportSet = w => { sp = w; try { localStorage.setItem(SPK, sp); } catch (e) {} spMark(); };
+      window.kvFt = { // для уведомлений
+        next: id => { const m = ofTeam(id).find(m => !over(m)), x = C.tm[id] || (m ? { n: (m.h.id === id ? m.h : m.a).n, l: m.l } : null); return x && { n: tn(Object.assign({ id }, x), x.l), g: m && { id: m.id, d: at(m), l: m.l, t: `${tn(m.h, m.l)} – ${tn(m.a, m.l)}, ${dnum(at(m))}, ${hm(at(m))}` } }; },
+        names: () => { const o = {}; if (li() < 2) { Object.keys(T).forEach(k => { const v = T[k][li() + 1]; if (v) o[k] = v; }); Object.keys(NAT).forEach(k => { o[k] = country(k); }); } return o; },
+        has: async (id, k) => { if (findM(id)) return true; for (const n of [0, -1, 1]) if (keysOf(n).includes(k)) { await loadDay(n); if (findM(id)) return true; } return false; }
+      };
       actions['sp-tab'] = el => {
         const to = el.dataset.v, a = $(sp); if (to === sp || !isOpen(sp)) return; const b = $(to), pa = a.querySelector('.sheet-panel'), pb = b.querySelector('.sheet-panel');
         document.body.classList.add('sp-swap'); a.classList.remove('open', 'opening', 'out'); pa.style.transform = ''; const i = sheetStack.lastIndexOf(sp); if (i >= 0) sheetStack.splice(i, 1);
         sp = to; try { localStorage.setItem(SPK, sp); } catch (e) {} openSheet(to); b.classList.remove('opening'); void pb.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('sp-swap')));
       };
+      // листаем ряд вбок: окно под ним в это время стоит на месте
+      const hold = { b: null, x: 0, y: 0, on: 0 }, free = () => { if (hold.on) hold.b.style.overflowY = ''; hold.b = null; hold.on = 0; };
+      document.addEventListener('touchstart', e => {
+        free(); const g = e.target, q = g.closest && e.touches.length === 1 && g.closest('.uf-evs, .ft-lds, .ft-days'); if (!q) return;
+        hold.b = q.closest('.sheet-body'); hold.x = e.touches[0].clientX; hold.y = e.touches[0].clientY; if (!hold.b) return;
+        const mv = v => { if (!hold.b || hold.on) return; const x = Math.abs(v.touches[0].clientX - hold.x), y = Math.abs(v.touches[0].clientY - hold.y); if (x < 4 && y < 4) return; if (x > y) { hold.on = 1; hold.b.style.overflowY = 'hidden'; } else hold.b = null; };
+        const end = () => { g.removeEventListener('touchmove', mv); g.removeEventListener('touchend', end); g.removeEventListener('touchcancel', end); free(); }; // на самой цели: событие придёт, даже если ряд перерисуют
+        g.addEventListener('touchmove', mv, { passive: true }); g.addEventListener('touchend', end); g.addEventListener('touchcancel', end);
+      }, { passive: true });
     }
 
+
+    /* ===== 7.4: уведомления о матчах команды и боях UFC. Следит Worker (/push/live/save), здесь только выбор ===== */
+    {
+      const L = {
+        ru: { title: 'Уведомления', all: 'Всегда', one: 'Только этот матч', onec: 'Только этот турнир', card: 'Весь кард', main: 'Главный кард', n_all: 'Все матчи команды, пока не выключишь', n_none: 'Ближайшего матча пока нет', nc_all: 'Все турниры UFC, пока не выключишь', p: 'За 15 минут до матча', p2: 'включено всегда', s: 'Начало матча', h: 'Таймы и перерыв', x: 'Доп. время и пенальти', n_card: 'Уведомление придёт в начале каждого боя', n_main: 'Уведомление придёт в начале каждого боя главного карда', done: 'Готово', off: 'Выключить уведомления', saved: 'Готово, сообщу 🔔', offed: 'Уведомления выключены', duel: 'Сообщу, когда бой начнётся 🔔' },
+        ka: { title: 'შეტყობინებები', all: 'ყოველთვის', one: 'მხოლოდ ეს მატჩი', onec: 'მხოლოდ ეს ტურნირი', card: 'მთელი კარდი', main: 'მთავარი კარდი', n_all: 'გუნდის ყველა მატჩი, სანამ არ გამორთავ', n_none: 'უახლოესი მატჩი ჯერ არ არის', nc_all: 'UFC-ის ყველა ტურნირი, სანამ არ გამორთავ', p: 'მატჩამდე 15 წუთით ადრე', p2: 'ყოველთვის ჩართულია', s: 'მატჩის დაწყება', h: 'ტაიმები და შესვენება', x: 'დამატებითი დრო და პენალტები', n_card: 'შეტყობინება მოვა ყოველი ბრძოლის დაწყებისას', n_main: 'შეტყობინება მოვა მთავარი კარდის ყოველი ბრძოლის დაწყებისას', done: 'მზადაა', off: 'შეტყობინებების გამორთვა', saved: 'მზადაა, შეგატყობინებ 🔔', offed: 'შეტყობინებები გამორთულია', duel: 'შეგატყობინებ, როცა ბრძოლა დაიწყება 🔔' },
+        en: { title: 'Notifications', all: 'Always', one: 'Only this match', onec: 'Only this event', card: 'Full card', main: 'Main card', n_all: 'Every match of the team until you turn it off', n_none: 'No upcoming match yet', nc_all: 'Every UFC event until you turn it off', p: '15 minutes before the match', p2: 'always on', s: 'Kick-off', h: 'Halves and half-time', x: 'Extra time and penalties', n_card: 'You’ll be notified when each fight starts', n_main: 'You’ll be notified when each main card fight starts', done: 'Done', off: 'Turn off notifications', saved: 'Done, I’ll let you know 🔔', offed: 'Notifications are off', duel: 'I’ll tell you when the fight starts 🔔' },
+        de: { title: 'Mitteilungen', all: 'Immer', one: 'Nur dieses Spiel', onec: 'Nur dieses Event', card: 'Ganze Card', main: 'Main Card', n_all: 'Alle Spiele des Teams, bis du es ausschaltest', n_none: 'Noch kein nächstes Spiel', nc_all: 'Alle UFC-Events, bis du es ausschaltest', p: '15 Minuten vor dem Spiel', p2: 'immer an', s: 'Anpfiff', h: 'Halbzeiten und Pause', x: 'Verlängerung und Elfmeter', n_card: 'Mitteilung zu Beginn jedes Kampfes', n_main: 'Mitteilung zu Beginn jedes Kampfes der Main Card', done: 'Fertig', off: 'Mitteilungen ausschalten', saved: 'Fertig, ich melde mich 🔔', offed: 'Mitteilungen sind aus', duel: 'Ich melde mich, wenn der Kampf beginnt 🔔' }
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['al_' + n] = L[k][n]; }); });
+      const KEY = 'kvela_alerts', H = 36e5; let l = []; try { l = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {} if (!Array.isArray(l)) l = [];
+      const ttl = { ft: 5 * H, uc: 14 * H, uf: 14 * H }, live = x => x.m !== 'one' || Date.now() < x.d + ttl[x.k];
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} };
+      { const n = l.length; l = l.filter(live); if (n !== l.length) save(); }
+      const of = (k, id) => l.find(x => x.k === k && live(x) && (x.id === id || (k === 'uc' && x.id === '*')));
+      const covers = z => z && of('uc', z.e) && (of('uc', z.e).c === 'card' || z.main) ? of('uc', z.e) : null; // бой уже входит в выбранный кард
+      const isOn = (k, id) => !!(of(k, id) || (k === 'uf' && covers(kvUf.fight(id))));
+      const SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9.500a6 6 0 0 0-12 0c0 6-2.500 7-2.500 7h17s-2.500-1-2.500-7"/><path d="M10 20a2.300 2.300 0 0 0 4 0"/></svg>';
+      window.alBell = (k, id) => `<button class="ft-tb al-b${isOn(k, id) ? ' on' : ''}" data-action="al-open" data-k="${k}" data-id="${esc(id)}" aria-label="${esc(t('al_title'))}">${SVG}</button>`;
+      const bells = () => document.querySelectorAll('.al-b').forEach(b => b.classList.toggle('on', isOn(b.dataset.k, b.dataset.id)));
+      // запросы по очереди: на сервере всегда остаётся последний выбор
+      let chain = Promise.resolve(), busy = false, f = null;
+      const push = () => (chain = chain.catch(() => {}).then(async () => {
+        if (!window.akPush || akPush.status() !== 'granted') throw new Error('perm');
+        const s = await akPush.sub(), r = await akPush.post('/push/live/save', { id: akPush.id(), lang: state.lang, sub: s.toJSON(), l: l.filter(live), nm: l.some(x => x.k === 'ft') ? kvFt.names() : {} });
+        if (!r || !r.ok) throw new Error(r && r.err || 'net');
+      }));
+      const why = () => { const s = window.akPush ? akPush.status() : 'unsupported'; return s === 'need-home' ? t('sg_home') : s === 'denied' ? t('sg_denied') : s === 'unsupported' ? t('sg_unsup') : ''; };
+      // меняем список и отправляем; не получилось — возвращаем как было. Разрешение спрашиваем прямо из нажатия (правило iOS)
+      const apply = (next, msg) => {
+        if (busy) return Promise.resolve(false); const note = why(); if (note) { haptic('warning'); toast(note); return Promise.resolve(false); }
+        const old = l, ready = akPush.status() === 'granted' ? Promise.resolve() : akPush.enable(); busy = true; draw();
+        return ready.then(() => { l = next; return push(); }).then(() => { save(); haptic('success'); toast(msg); return true; }).catch(e => { l = old; haptic('warning'); toast(t(e && e.message === 'path' ? 'sg_old' : akPush.status() !== 'granted' ? 'sg_noperm' : 'sg_net')); return false; }).finally(() => { busy = false; bells(); draw(); });
+      };
+      const rest = () => l.filter(x => !(x.k === f.k && (x.id === f.id || (f.k === 'uc' && x.id === '*'))));
+      const swi = (n, sub) => `<label class="fu-self al-r"><span class="t">${esc(t('al_' + n))}${sub ? `<small>${esc(t('al_' + sub))}</small>` : ''}</span><span class="switch"><input type="checkbox" ${sub ? 'checked disabled' : `data-al="${n}" ${f[n] ? 'checked' : ''}`}/><span></span></span></label>`;
+      const draw = () => {
+        if (!f || !$('alSheet').classList.contains('open')) return; const ft = f.k === 'ft', g = f.next, note = why();
+        $('alH').textContent = f.n; const b = $('alMode').querySelectorAll('button'); b[0].textContent = t('al_all'); b[1].textContent = t(ft ? 'al_one' : 'al_onec'); b[1].disabled = !g; setSeg('alMode', f.m);
+        $('alNote').textContent = f.m === 'one' ? g.t : ft && !g ? t('al_n_all') + '. ' + t('al_n_none') : t(ft ? 'al_n_all' : 'al_nc_all');
+        $('alCard').classList.toggle('hidden', ft); if (!ft) { const c = $('alCard').querySelectorAll('button'); c[0].textContent = t('al_card'); c[1].textContent = t('al_main'); setSeg('alCard', f.c); }
+        $('alRows').softHTML = ft ? swi('p', 'p2') + swi('s') + swi('h') + swi('x') : `<div class="al-t">${esc(t('al_n_' + f.c))}</div>`;
+        $('alWarn').textContent = note; $('alWarn').classList.toggle('hidden', !note); $('alDone').textContent = t('al_done'); $('alDone').disabled = !!note || busy; $('alOff').textContent = t('al_off'); $('alOff').classList.toggle('hidden', !of(f.k, f.id));
+      };
+      const open = (k, id) => {
+        const x = of(k, id), a = k === 'ft' ? kvFt.next(id) : kvUf.ev(id); if (!a) return;
+        f = Object.assign({ k, id, n: a.n, next: a.g, m: 'all', c: 'card', s: true, h: true, x: true }, x ? { m: x.m, c: x.c || 'card', s: k !== 'ft' || !!x.s, h: k !== 'ft' || !!x.h, x: k !== 'ft' || !!x.x } : {}); if (!f.next) f.m = 'all';
+        if (window.akPush) akPush.prep(); openSheet('alSheet'); $('alSheet').style.zIndex = 95; draw();
+      };
+      Object.assign(actions, {
+        'al-open': el => {
+          const { k, id } = el.dataset; if (k !== 'uf') { open(k, id); return; }
+          const z = kvUf.fight(id); if (!z) return; const c = covers(z); if (c && !of('uf', id)) { open('uc', z.e); return; }
+          f = null; const was = of('uf', id), o = l.filter(x => x !== was); apply(was ? o : o.concat({ k: 'uf', id, m: 'one', d: z.d }), t(was ? 'al_offed' : 'al_duel'));
+        },
+        'al-mode': el => { if (el.disabled) return; f.m = el.dataset.v; haptic('select'); draw(); }, 'al-card': el => { f.c = el.dataset.v; haptic('select'); draw(); },
+        'al-done': () => {
+          const g = f.next, one = f.m === 'one' && g, x = f.k === 'ft' ? Object.assign({ k: 'ft', id: f.id, m: one ? 'one' : 'all', s: f.s, h: f.h, x: f.x }, one ? { g: g.id, d: g.d, l: g.l } : {}) : Object.assign({ k: 'uc', id: one ? f.id : '*', m: one ? 'one' : 'all', c: f.c }, one ? { d: g.d } : {});
+          apply(rest().concat(x), t('al_saved')).then(ok => { if (ok) closeSheet('alSheet'); });
+        },
+        'al-off': () => apply(rest(), t('al_offed')).then(ok => { if (ok) closeSheet('alSheet'); })
+      });
+      $('alRows').addEventListener('change', e => { const n = e.target.dataset.al; if (n && f) { f[n] = e.target.checked; haptic('select'); } });
+      { const c = applyLang; applyLang = function () { c.apply(this, arguments); draw(); if (l.length) push().catch(() => {}); }; }
+      if (l.length) setTimeout(() => push().catch(() => {}), 5000); // подписка на iPhone иногда меняется: тихо обновляем
+      // нажали на уведомление: открыть матч или бой
+      const from = u => {
+        const m = String(u || '').match(/#sport=(ft|uf)\.(\d+)\.(\d+)/); if (!m) return; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+        setTimeout(async () => {
+          while (sheetStack.length) closeSheet(sheetStack[sheetStack.length - 1]); showTab('apps'); const w = m[1] === 'ft' ? 'ftSheet' : 'ufcSheet'; sportSet(w); openSheet(w);
+          for (let i = 0; i < 40; i++) { if (!$(w).classList.contains('open')) return; if (m[1] === 'ft' ? await kvFt.has(m[2], m[3]) : kvUf.fight(m[2])) { if (m[1] === 'uf') actions['uf-ev']({ dataset: { id: m[3] } }); actions[m[1] === 'ft' ? 'ft-match' : 'uf-fight']({ dataset: { id: m[2] } }); return; } await new Promise(r => setTimeout(r, 400)); }
+        }, 400);
+      };
+      if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.akOpen) from(e.data.akOpen); });
+      from(location.hash);
+    }
     /* ===== 4.5: окна закрываются вниз; если внутри что-то идёт, оно продолжается, а на карточке виден индикатор ===== */
     const GAME_SHEET = { billiard: 'billiardSheet', impostor: 'impSheet', croc: 'crocSheet', joker: 'jokerSheet', ttt: 'duelSheet', chk: 'duelSheet', sea: 'duelSheet' };
     const tileLive = {};
