@@ -18,7 +18,8 @@ export default {
     if (url.pathname === '/push/sigcron') return json({ ok: false, err: 'path' }, 404); // только по расписанию
     if (url.pathname.startsWith('/push/')) {
       if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
-      const r = await pushStub(env).fetch('https://push' + url.pathname, { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'POST' ? await req.text() : undefined });
+      const live = url.pathname === '/push/live/save'; // напоминания о матчах живут в своём объекте
+      const r = await (live ? liveStub(env) : pushStub(env)).fetch(live ? 'https://live/live/save' : 'https://push' + url.pathname, { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'POST' ? await req.text() : undefined });
       return new Response(r.body, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
     }
     if (q.get('wl') || q.get('wli')) {
@@ -35,7 +36,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v15 rooms photos edit opts games barcode push pay wish ufc croco raf', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v16 rooms photos edit opts games barcode push pay wish ufc croco raf live', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -352,6 +353,7 @@ export class Room {
     const url = new URL(req.url);
     if (/^\/pay(int)?\//.test(url.pathname)) return this.payDo().handle(req);
     if (url.pathname === '/internal/push-send') { const b = await req.json(); return Response.json(await sendPush(b.sub, b.msg, await vapidKeys(this.ctx.storage))); } // только изнутри, снаружи этот путь недоступен
+    if (url.pathname === '/live/save') return liveSave(this.ctx.storage, req);
     if (url.pathname.startsWith('/push/')) return pushHandle(this.ctx.storage, url.pathname, req);
     if (url.pathname === '/create') {
       if (await this.load()) return new Response('taken', { status: 409 });
@@ -450,7 +452,7 @@ export class Room {
   }
   async webSocketClose(ws) { if (await this.load()) this.broadcast(ws); }
   async webSocketError(ws) { if (await this.load()) this.broadcast(ws); }
-  async alarm() { if (await this.ctx.storage.get('p')) return this.payDo().alarm(); await this.ctx.storage.deleteAll(); this.s = null; this.ctx.getWebSockets().forEach(w => { try { w.close(1000, 'expired'); } catch (e) {} }); }
+  async alarm() { if (await this.ctx.storage.get('live')) return liveTick(this.ctx.storage, this.env); if (await this.ctx.storage.get('p')) return this.payDo().alarm(); await this.ctx.storage.deleteAll(); this.s = null; this.ctx.getWebSockets().forEach(w => { try { w.close(1000, 'expired'); } catch (e) {} }); }
 }
 
 // v8: prices by barcode (EAN) across Georgian stores, read from dazoge.info product page.
@@ -548,7 +550,7 @@ async function pushEncrypt(sub, text) {
 async function sendPush(sub, msg, k) {
   try {
     const body = await pushEncrypt(sub, JSON.stringify(msg));
-    const r = await fetch(sub.endpoint, { method: 'POST', body, headers: { 'Authorization': await vapidAuth(sub.endpoint, k), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': '86400', 'Urgency': 'normal' } });
+    const r = await fetch(sub.endpoint, { method: 'POST', body, headers: { 'Authorization': await vapidAuth(sub.endpoint, k), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': String(msg.ttl || 86400), 'Urgency': msg.ttl ? 'high' : 'normal' } });
     return { status: r.status, text: r.ok ? '' : (await r.text()).slice(0, 200) };
   } catch (e) { return { status: 0, text: String(e && e.message || e) }; }
 }
@@ -742,6 +744,176 @@ async function sigCron(st, k) {
     if (ch) await st.put(key, cur);
   }
   return { ok: true, ...log };
+}
+
+// ---------- Напоминания о матчах и боях ----------
+// Отдельный Durable Object «__live__»: a:<id> = { sub, lang, l: [выбор], nm: { имя: перевод } }, gs = что уже видели в ESPN.
+// Будильник спит до ближайшего события и проверяет счёт раз в 40 секунд, только пока идёт нужный матч или турнир.
+const liveStub = env => env.ROOMS.get(env.ROOMS.idFromName('__live__'));
+const LV_API = 'https://site.api.espn.com/apis/site/v2/sports/', LV_MIN = 60e3, LV_POLL = 40e3, LV_FRESH = 20 * LV_MIN, LV_KEEP = 6 * 3600e3;
+const LV_TXT = {
+  ru: { pre: n => 'Начало через ' + n + ' мин.', start: 'Матч начался', ht: 'Перерыв', h2: 'Второй тайм начался', et: 'Дополнительное время', so: 'Серия пенальти', fight: 'Бой начинается' },
+  ka: { pre: n => 'დაიწყება ' + n + ' წუთში', start: 'მატჩი დაიწყო', ht: 'შესვენება', h2: 'მეორე ტაიმი დაიწყო', et: 'დამატებითი დრო', so: 'პენალტების სერია', fight: 'ბრძოლა იწყება' },
+  en: { pre: n => 'Starts in ' + n + ' min', start: 'The match has started', ht: 'Half-time', h2: 'Second half has started', et: 'Extra time', so: 'Penalty shoot-out', fight: 'The fight is starting' },
+  de: { pre: n => 'Beginnt in ' + n + ' Min.', start: 'Das Spiel hat begonnen', ht: 'Halbzeitpause', h2: 'Zweite Halbzeit hat begonnen', et: 'Verlängerung', so: 'Elfmeterschießen', fight: 'Der Kampf beginnt' }
+};
+const LV_PH = { 1: ['start', 's'], 2: ['ht', 'h'], 3: ['h2', 'h'], 4: ['et', 'x'], 5: ['so', 'x'] }; // этап матча: текст и какой переключатель за него отвечает
+const lvNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(fc|cf|afc|sc|ac|as|ssc|cd|rcd|club|ud|bc|calcio)\b/g, '').replace(/\s+/g, ' ').trim();
+const lvNum = v => /^\d{1,15}$/.test(String(v || '')) ? String(v) : '';
+const lvDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms).replace(/-/g, '');
+const lvArr = x => Array.isArray(x) ? x : [];
+async function lvGet(path) {
+  const r = await fetch(LV_API + path, { headers: { 'User-Agent': UA, 'Accept': 'application/json' }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+function lvGame(e, slug) {
+  const c = lvArr(e && e.competitions)[0]; if (!c) return null;
+  const st = c.status || e.status || {}, ty = st.type || {}, g = { id: lvNum(e.id), d: Date.parse(c.date || e.date), l: (e.league || {}).slug || slug, st: ty.state || 'pre', x: ty.name || '', p: +st.period || 0 };
+  lvArr(c.competitors).forEach(q => { const t = q.team || {}, s = q.score; g[q.homeAway === 'away' ? 'a' : 'h'] = { i: String(t.id || ''), n: String(t.displayName || t.name || ''), s: s == null ? '' : String(typeof s === 'object' ? s.displayValue ?? '' : s) }; });
+  return g.id && g.d && g.h && g.a ? g : null;
+}
+const lvPhase = g => /postpon|cancel|abandon/i.test(g.x) || g.st === 'post' ? 99 : g.st !== 'in' ? 0 : /shootout/i.test(g.x) || g.p >= 5 ? 5 : g.p >= 3 || /overtime|extra/i.test(g.x) ? 4 : /half_?time/i.test(g.x) ? 2 : g.p === 2 ? 3 : 1;
+function lvEvent(e) {
+  const f = lvArr(e.competitions).map(c => {
+    const w = lvArr(c.competitors).slice().sort((x, y) => (x.order || 0) - (y.order || 0)).map(q => String(((q.athlete || {}).displayName) || ''));
+    return { id: lvNum(c.id), d: Date.parse(c.date || e.date) || 0, a: w[0] || '', b: w[1] || '', st: ((c.status || {}).type || {}).state || 'pre' };
+  }).filter(x => x.id && x.a && x.b);
+  const last = Math.max(...f.map(x => x.d)); f.forEach(x => { x.m = x.d === last; }); // главный кард начинается последним
+  return { id: lvNum(e.id), n: String(e.name || 'UFC').slice(0, 80), d: Math.min(Date.parse(e.date) || Infinity, ...f.map(x => x.d)), f };
+}
+function lvClean(list, now) {
+  const seen = new Set();
+  return lvArr(list).slice(0, 60).map(x => {
+    if (!x || typeof x !== 'object') return null;
+    const one = x.m === 'one', d = +x.d || 0;
+    if (x.k === 'ft') return { k: 'ft', id: lvNum(x.id), m: one ? 'one' : 'all', ...(one ? { g: lvNum(x.g), d, l: /^[a-z0-9._]{3,40}$/.test(x.l || '') ? x.l : 'all' } : {}), s: !!x.s, h: !!x.h, x: !!x.x };
+    if (x.k === 'uc') return { k: 'uc', id: one ? lvNum(x.id) : '*', m: one ? 'one' : 'all', c: x.c === 'main' ? 'main' : 'card', ...(one ? { d } : {}) };
+    if (x.k === 'uf') return { k: 'uf', id: lvNum(x.id), m: 'one', d };
+    return null;
+  }).filter(x => {
+    if (!x || !x.id || (x.k === 'ft' && x.m === 'one' && !x.g) || (x.m === 'one' && !(x.d > now - DAY && x.d < now + 400 * DAY))) return false;
+    const k = x.k + x.id; if (seen.has(k)) return false; seen.add(k); return true;
+  });
+}
+async function liveSave(st, req) {
+  const b = await req.json().catch(() => ({})), id = String(b.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40), now = Date.now();
+  if (id.length < 8) return Response.json({ ok: false, err: 'id' }, { status: 400 });
+  const l = lvClean(b.l, now);
+  if (!l.length) { await st.delete('a:' + id); return Response.json({ ok: true, n: 0 }); }
+  if (!okSub(b.sub)) return Response.json({ ok: false, err: 'sub' }, { status: 400 });
+  const nm = {}; Object.entries(b.nm && typeof b.nm === 'object' ? b.nm : {}).slice(0, 200).forEach(([k, v]) => { if (typeof v === 'string' && v) nm[k.slice(0, 40)] = v.slice(0, 40); });
+  await st.put({ live: 1, poke: now, ['a:' + id]: { sub: b.sub, lang: LV_TXT[b.lang] ? b.lang : 'ru', l, nm, t: now } });
+  await st.setAlarm(now + 300);
+  return Response.json({ ok: true, n: l.length });
+}
+async function liveTick(st, env) {
+  const t0 = Date.now(); let next = t0 + LV_MIN; // если что-то сломается, попробуем через минуту
+  try { next = await liveRun(st, env, t0); } catch (e) { console.error('live', e && e.message || e); }
+  if (next == null) return;
+  if ((await st.get('poke')) >= t0) next = Math.min(next, Date.now() + 1000); // пока проверяли, человек изменил выбор
+  await st.setAlarm(Math.max(next, Date.now() + 1000));
+}
+async function liveRun(st, env, now) {
+  const subs = await st.list({ prefix: 'a:' });
+  if (!subs.size) { await st.delete('gs'); return null; }
+  const gs = (await st.get('gs')) || { g: {}, tm: {}, uf: null }, out = []; // out: [ключ подписки, уведомление]
+  let next = now + LV_KEEP; const wake = t => { next = Math.min(next, t); };
+  const each = fn => { for (const [key, d] of subs) d.l.forEach(x => fn(x, d, key)); };
+
+  // 1. расписания команд, раз в 6 часов
+  const teams = new Set(); let ufc = false; each(x => { if (x.k === 'ft') teams.add(x.id); else ufc = true; });
+  Object.keys(gs.tm).forEach(k => { if (!teams.has(k)) delete gs.tm[k]; });
+  const stale = [...teams].filter(k => !gs.tm[k] || now - gs.tm[k].at >= LV_KEEP);
+  await Promise.all(stale.slice(0, 8).map(async k => {
+    try {
+      const j = await lvGet('soccer/all/teams/' + k + '/schedule?fixture=true');
+      gs.tm[k] = { at: now, l: lvArr(j.events).map(e => lvGame(e, 'all')).filter(g => g && g.d > now - DAY && g.d < now + 21 * DAY).slice(0, 12).map(g => ({ id: g.id, d: g.d, l: g.l, h: g.h, a: g.a })) };
+    } catch (e) { gs.tm[k] = { at: now - LV_KEEP + 10 * LV_MIN, l: (gs.tm[k] || {}).l || [] }; }
+  }));
+  if (stale.length > 8) wake(now + 2000);
+  Object.values(gs.tm).forEach(x => wake(x.at + LV_KEEP));
+
+  // 2. какие матчи нужны и кому
+  const games = new Map(), want = new Map();
+  each((x, d, key) => {
+    if (x.k !== 'ft') return; const l = (gs.tm[x.id] || { l: [] }).l;
+    (x.m === 'all' ? l : [l.find(g => g.id === x.g) || { id: x.g, d: x.d, l: x.l }]).forEach(g => {
+      games.set(g.id, g); const w = want.get(g.id) || want.set(g.id, new Map()).get(g.id), o = w.get(key) || {}; w.set(key, { s: o.s || x.s, h: o.h || x.h, x: o.x || x.x });
+    });
+  });
+  const board = new Map(), active = [];
+  for (const g of games.values()) {
+    const s = gs.g[g.id]; if (s && s.d && Math.abs(s.d0 - g.d) > LV_KEEP) delete gs.g[g.id]; // матч перенесли на другой день
+    const z = gs.g[g.id] || {}, d = z.d || g.d; if (z.ph === 99 || now > d + 4.5 * 3600e3) continue;
+    if (now < d - 15 * LV_MIN) { wake(d - 15 * LV_MIN); continue; }
+    active.push(g); const k = g.l + '|' + lvDay(g.d); if (!board.has(k)) board.set(k, null);
+  }
+  await Promise.all([...board.keys()].slice(0, 20).map(async k => {
+    const [l, day] = k.split('|');
+    try { const m = new Map(); lvArr((await lvGet('soccer/' + l + '/scoreboard?limit=400&dates=' + day)).events).forEach(e => { const g = lvGame(e, l); if (g) m.set(g.id, g); }); board.set(k, m); } catch (e) {}
+  }));
+  for (const g of active) {
+    const b = (board.get(g.l + '|' + lvDay(g.d)) || new Map()).get(g.id), d1 = ((gs.g[g.id] || {}).d) || g.d;
+    if (!b) { wake(now < d1 - LV_MIN ? now + LV_MIN : now + LV_POLL); continue; }
+    const z = gs.g[g.id] || (gs.g[g.id] = { d0: g.d }), ph = lvPhase(b), was = z.ph, ok = was != null && now - z.at < LV_FRESH; let ev = null;
+    z.d = b.d; z.at = now;
+    if (ph === 0) {
+      const left = Math.round((b.d - now) / LV_MIN);
+      if (!z.p && left >= 1 && left <= 15) { z.p = 1; ev = ['pre', '', left]; }
+      wake(now < b.d - 15 * LV_MIN ? b.d - 15 * LV_MIN : now < b.d - LV_MIN ? Math.min(b.d - LV_MIN, now + 14 * LV_MIN) : now + LV_POLL);
+    } else if (ph < 99) { if (ok && ph > was) ev = LV_PH[ph]; wake(now + LV_POLL); }
+    z.ph = was != null && ph < was ? was : ph; // источник иногда на миг возвращается назад
+    if (!ev) continue;
+    for (const [key, o] of want.get(g.id)) {
+      if (ev[1] && !o[ev[1]]) continue;
+      const s = subs.get(key), T = LV_TXT[s.lang], n = q => s.nm[lvNorm(q.n)] || q.n, txt = ev[0] === 'pre' ? T.pre(ev[2]) : T[ev[0]];
+      out.push([key, { title: n(b.h) + ' – ' + n(b.a), body: txt + (ph > 1 && b.h.s !== '' ? ' · ' + b.h.s + ':' + b.a.s : ''), tag: 'ft-' + g.id + '-' + ev[0], url: './Kvela.html#sport=ft.' + g.id + '.' + lvDay(b.d), ttl: ev[0] === 'pre' ? 840 : 900 }]);
+    }
+  }
+  Object.keys(gs.g).forEach(k => { if (now - gs.g[k].at > 3 * DAY) delete gs.g[k]; });
+
+  // 3. UFC: расписание раз в 6 часов, во время турнира каждые 40 секунд
+  if (!ufc) gs.uf = null;
+  else {
+    const U = gs.uf || (gs.uf = { at: 0, ev: [] }), old = id => U.ev.find(e => e.id === id), on = e => now > e.d - 10 * LV_MIN && now < e.d + 14 * 3600e3 && !e.f.every(f => f.st === 'post');
+    if (now - U.at >= LV_KEEP) {
+      try {
+        const l = lvArr((await lvGet('mma/ufc/scoreboard?limit=100&dates=' + lvDay(now - DAY) + '-' + lvDay(now + 150 * DAY))).events).map(lvEvent).filter(e => e.id && e.f.length);
+        l.forEach(e => { const o = old(e.id); if (o && o.at) { e.at = o.at; e.f.forEach(f => { const p = o.f.find(x => x.id === f.id); if (p) { f.st = p.st; f.m = p.m; } }); } });
+        U.ev = l; U.at = now;
+      } catch (e) { U.at = now - LV_KEEP + 10 * LV_MIN; }
+    }
+    wake(U.at + LV_KEEP);
+    for (const e of U.ev) {
+      if (now <= e.d - 10 * LV_MIN) wake(e.d - 10 * LV_MIN + 1);
+      if (!on(e)) continue;
+      const mine = []; each((x, d, key) => { if (x.k === 'uc' && (x.id === '*' || x.id === e.id) || x.k === 'uf' && e.f.some(f => f.id === x.id)) mine.push([x, key]); });
+      if (!mine.length) continue;
+      wake(now + LV_POLL);
+      let n; try { n = lvArr((await lvGet('mma/ufc/scoreboard?limit=100&dates=' + lvDay(e.d))).events).map(lvEvent).find(x => x.id === e.id); } catch (q) {}
+      if (!n || !n.f.length) continue;
+      const fresh = e.at && now - e.at < LV_FRESH;
+      n.f.forEach(f => { const p = e.f.find(x => x.id === f.id); if (p) f.m = p.m; if (!fresh || f.st !== 'in' || !p || p.st !== 'pre') return;
+        new Set(mine.filter(([x]) => x.k === 'uf' ? x.id === f.id : x.c === 'card' || f.m).map(x => x[1])).forEach(key => out.push([key, { title: f.a + ' – ' + f.b, body: LV_TXT[subs.get(key).lang].fight + ' · ' + e.n.split(':')[0], tag: 'uf-' + f.id, url: './Kvela.html#sport=uf.' + f.id + '.' + e.id, ttl: 900 }]));
+      });
+      e.f = n.f; e.at = now;
+    }
+  }
+  await st.put('gs', gs); // сначала запоминаем, потом отправляем: лучше пропустить одно уведомление, чем прислать дважды
+
+  // 4. отправка: ключи подписи лежат в объекте __push__
+  const gone = new Set(), one = async () => { while (out.length) { const [key, msg] = out.shift(); if (gone.has(key)) continue; for (let i = 0; i < 2; i++) { const r = await pushStub(env).fetch('https://push/internal/push-send', { method: 'POST', body: JSON.stringify({ sub: subs.get(key).sub, msg }) }).then(x => x.json()).catch(() => ({ status: 0 })); if (r.status === 404 || r.status === 410) gone.add(key); if (r.status && r.status < 500) break; } } };
+  await Promise.all([one(), one(), one(), one(), one(), one()]);
+
+  // 5. разовые напоминания, которые уже отработали
+  const done = x => x.m === 'one' && (x.d < now - DAY || (x.k === 'ft' ? (gs.g[x.g] || {}).ph === 99 : x.k === 'uc' ? (gs.uf.ev.find(e => e.id === x.id) || { f: [] }).f.some(f => f.st === 'post') && gs.uf.ev.find(e => e.id === x.id).f.every(f => f.st === 'post') : gs.uf.ev.some(e => e.f.some(f => f.id === x.id && f.st === 'post'))));
+  for (const [key, d] of subs) {
+    if (!gone.has(key) && !d.l.some(done)) continue;
+    const c = await st.get(key); if (!c || c.t !== d.t) continue;
+    const l = c.l.filter(x => !done(x)); if (gone.has(key) || !l.length) await st.delete(key); else await st.put(key, { ...c, l });
+  }
+  return next;
 }
 
 // ---------- Сбор денег по общему счёту: кто сколько должен, отметки об оплате, напоминания ----------
