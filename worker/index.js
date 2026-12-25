@@ -1,7 +1,7 @@
 const ORIGINS = ['https://zaqara-io.github.io'];
 const HOSTS = ['api.aggregator.ge', 'www.tikwm.com', 'tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokv.com',
   'sg.media-imdb.com', 'v3.sg.media-imdb.com', 'www.imdb.com', 'm.imdb.com', 'm.media-amazon.com', 'v3-cinemeta.strem.io',
-  'site.api.espn.com', 'sports.core.api.espn.com'];
+  'site.api.espn.com', 'sports.core.api.espn.com', 'www.realamericanfreestyle.com'];
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
 const okHost = (u, list) => u.protocol === 'https:' && list.some(h => u.hostname === h || u.hostname.endsWith('.' + h));
 
@@ -35,7 +35,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v14 rooms photos edit opts games barcode push pay wish ufc croco', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v15 rooms photos edit opts games barcode push pay wish ufc croco raf', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
