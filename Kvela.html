@@ -3984,6 +3984,65 @@ var qrcode = function() {
     .uf-top1 .pl .ar { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .uf-top1 .pl b { color: var(--text); font-weight: 700; } .uf-top1 .pl .cp { flex: none; display: flex; align-items: center; gap: 4px; margin-left: 7px; } .uf-top1 svg { flex: none; width: 1.15em; height: 1.15em; color: var(--accent); }
     .uf-fut { margin-top: 14px; }
     :is(#ufcSheet, #ufcCard, #ufcFight, #ufcMan, #ufcPast) .sheet-head { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    /* ===== Футбол ===== */
+    :is(#ftSheet, #ftMatch, #ftTeam, #ftMan, #ftTab) { --red: var(--c1, #ff453a); --blue: var(--c2, #0a84ff); }
+    :is(#ftMatch, #ftTeam, #ftMan, #ftTab, #ftSheet) .sheet-panel { height: calc(100dvh - var(--safe-t) - 28px - max(8px, calc(var(--safe-b, env(safe-area-inset-bottom)) - 20px))); }
+    :is(#ftSheet, #ftMatch, #ftTeam, #ftMan, #ftTab) .sheet-head { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #ftSheet.finding :is(#ftTop, #ftSeg, #ftList) { display: none; }
+    #ftRes .uf-box { margin-bottom: 10px; }
+    .ft-lg { position: relative; flex: none; display: grid; place-items: center; width: var(--s, 30px); height: var(--s, 30px); font-size: calc(var(--s, 30px) * .36); font-weight: 800; color: inherit; }
+    .ft-lg > i { font-style: normal; opacity: .55; } .ft-lg:has(img) > i { visibility: hidden; }
+    .ft-lg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .ft-c { position: relative; flex: 0 0 min(82%, 330px); scroll-snap-align: center; display: block; padding: 14px 10px 16px; border-radius: 26px; color: #fff; text-align: center; background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 62%, #0a0d14), #0d121c 46% 54%, color-mix(in srgb, var(--c2) 62%, #0a0d14)); }
+    .ft-c .lg { display: block; font-size: 13px; font-weight: 600; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ft-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; margin: 12px 0 10px; }
+    .ft-vs .t { min-width: 0; padding: 0; background: none; border-radius: 0; color: inherit; --s: 62px; display: grid; justify-items: center; gap: 8px; font-size: 16px; line-height: 1.15; font-weight: 700; }
+    .ft-vs .t b { min-height: 2.3em; display: grid; align-items: center; font-weight: 700; overflow-wrap: anywhere; }
+    .ft-sc { min-width: 84px; font-size: 38px; line-height: 1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; } .ft-sc small { display: block; margin-top: 7px; font-size: 13px; font-weight: 600; letter-spacing: 0; opacity: .85; } .ft-sc.tm { font-size: 30px; }
+    .ft-lv { color: #ff6961; } .ft-lv::before { content: '● '; font-size: .7em; vertical-align: .12em; }
+    .ft-c .dt { display: block; font-size: 14px; font-weight: 600; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ft-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; margin: 4px 0 4px; border-radius: 13px; background: var(--fill); }
+    .ft-seg button { padding: 9px 4px; border-radius: 10px; font-size: 15px; font-weight: 600; background: none; color: var(--text); white-space: nowrap; } .ft-seg button.on { background: var(--seg-on); }
+    .ft-seg:empty { display: none; }
+    .ft-day { margin: 16px 4px 8px; font-size: 17px; font-weight: 800; letter-spacing: -.02em; } .ft-day small { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+    .ft-r { display: grid; grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr); align-items: center; gap: 6px; width: 100%; padding: 10px 0; background: none; border-radius: 0; color: inherit; font-size: 15px; font-weight: 600; --s: 26px; }
+    .ft-r + .ft-r { border-top: .5px solid var(--hairline); }
+    .ft-r .h, .ft-r .a { min-width: 0; display: flex; align-items: center; gap: 7px; line-height: 1.15; } .ft-r .h { justify-content: flex-end; text-align: right; } .ft-r .a { text-align: left; } .ft-r .h span:first-child, .ft-r .a span:last-child { min-width: 0; overflow-wrap: anywhere; }
+    .ft-r .m { text-align: center; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; } .ft-r .m small { display: block; margin-top: 1px; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .ft-r .ds { grid-column: 1 / -1; margin-top: -3px; font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--muted); text-align: center; }
+    .ft-r .m small.ft-lv { color: #ff6961; } html[data-theme="light"] .ft-r .m small.ft-lv { color: #d70015; }
+    .ft-vs .z1 { font-size: 14.500px; } .ft-vs .z2 { font-size: 12px; } .ft-vs .zk { font-size: 13px; } .ft-r .zk { font-size: 13px; } .ft-pl .z2 { font-size: 12.500px; } .ft-r .z1 { font-size: 13.500px; } .ft-r .z2 { font-size: 11.500px; }
+    .ft-r .los { opacity: .55; }
+    .ft-ls { display: grid; gap: 9px; margin-top: 12px; }
+    .ft-l { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: 20px; background: var(--fill); color: inherit; text-align: left; font-size: 17px; font-weight: 700; } .ft-l span { flex: 1; min-width: 0; } .ft-l i { font-style: normal; color: var(--muted); } .ft-l small { display: block; margin-top: 1px; font-size: 13px; font-weight: 500; color: var(--muted); }
+    .ft-hero { border-radius: 24px; padding: 14px 12px 14px; color: #fff; text-align: center; background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 62%, #0a0d14), #0d121c 46% 54%, color-mix(in srgb, var(--c2) 62%, #0a0d14)); }
+    .ft-hero .lg { font-size: 13px; font-weight: 600; opacity: .85; } .ft-hero .ft-vs { margin-bottom: 4px; }
+    .ft-gl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; font-size: 13px; line-height: 1.45; font-weight: 500; opacity: .92; } .ft-gl > :first-child { text-align: right; } .ft-gl > :last-child { text-align: left; }
+    .ft-inf { text-align: center; margin: 12px 4px 0; font-size: 15px; line-height: 1.4; } .ft-inf b { font-weight: 700; } .ft-inf span { white-space: nowrap; } .ft-inf small { display: block; font-size: 14px; color: var(--muted); }
+    .ft-pt { position: relative; margin: 0 -4px; padding: 8px 2px; border-radius: 20px; color: #fff; background: repeating-linear-gradient(180deg, #1f7a43 0 9.090%, #1c7040 9.090% 18.180%); overflow: hidden; }
+    .ft-pt::before { content: ''; position: absolute; left: 8px; right: 8px; top: 50%; height: 88px; transform: translateY(-50%); background: radial-gradient(circle 43px, transparent 41px, rgba(255, 255, 255, .28) 42px 43px, transparent 44px), linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, .28)) 0 50% / 100% 1px no-repeat; }
+    .ft-pt::after { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 14px; pointer-events: none; }
+    .ft-tn { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 4px 14px; font-size: 14px; font-weight: 700; --s: 20px; } .ft-tn span { display: flex; align-items: center; gap: 7px; }
+    .ft-ln { position: relative; z-index: 1; display: flex; justify-content: space-around; padding: 5px 0; }
+    .ft-p { position: relative; flex: 1 1 0; max-width: 86px; min-width: 0; padding: 0 1px; background: none; border-radius: 0; color: #fff; display: grid; justify-items: center; gap: 3px; font-size: 11.5px; line-height: 1.15; font-weight: 600; }
+    .ft-p > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+    .ft-av { position: relative; display: grid; place-items: center; width: var(--w, 36px); height: var(--w, 36px); border-radius: 50%; background: var(--k, var(--fill-strong)); color: var(--kt, #fff); font-size: calc(var(--w, 36px) * .4); font-weight: 800; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85); flex: none; }
+    .ft-av > img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 0; background: var(--k, var(--fill-strong)); }
+    .ft-av.star { box-shadow: 0 0 0 2.500px #ffd60a; }
+    .ft-av .bd { position: absolute; z-index: 1; right: -9px; top: -5px; display: flex; font: 600 12px/1 system-ui; } .ft-av .bd.l { right: auto; left: -7px; } .ft-av .bd.b { top: auto; bottom: -3px; left: -13px; right: auto; padding: 1px 3px; border-radius: 6px; background: #0b1a12; font-size: 9.500px; font-weight: 700; color: #ff8a80; }
+    .ft-cd { display: inline-block; width: 9px; height: 12px; border-radius: 2px; background: #ffd60a; vertical-align: -1px; } .ft-cd.r { background: #ff3b30; } .ft-cd.yr { background: linear-gradient(115deg, #ffd60a 50%, #ff3b30 50%); }
+    .ft-sb { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } .ft-sb > div { min-width: 0; }
+    .ft-s { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 0; background: none; border-radius: 0; color: inherit; text-align: left; font-size: 13.5px; line-height: 1.2; font-weight: 600; } .ft-s em { flex: 0 0 21px; font-style: normal; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; } .ft-s span { min-width: 0; overflow-wrap: anywhere; } .ft-s small { color: var(--ok); font-weight: 700; } .ft-s.st { color: var(--text); } .ft-s.st span::after { content: ' ★'; color: #e6b800; }
+    .ft-e { display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); align-items: center; padding: 8px 0; font-size: 14.500px; line-height: 1.25; } .ft-e + .ft-e { border-top: .5px solid var(--hairline); }
+    .ft-e > i { font-style: normal; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; } .ft-e .x { display: flex; align-items: center; gap: 7px; min-width: 0; } .ft-e .x > span { min-width: 0; overflow-wrap: anywhere; } .ft-e .x small { display: block; font-size: 12.500px; color: var(--muted); } .ft-e .x.l { grid-column: 1; grid-row: 1; flex-direction: row-reverse; text-align: right; } .ft-e > i { grid-column: 2; grid-row: 1; } .ft-e .x.r { grid-column: 3; grid-row: 1; } .ft-e b { font-weight: 700; }
+    .ft-fm { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 12px 14px; } .ft-fm > div { min-width: 0; --s: 24px; } .ft-fm > div > b { display: flex; align-items: center; gap: 7px; font-size: 14px; margin-bottom: 8px; }
+    .ft-wl { display: flex; gap: 4px; } .ft-wl i { width: 23px; height: 23px; border-radius: 7px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: #d7263d; } .ft-wl i.w { background: #28a94a; } .ft-wl i.d { background: #8e8e93; }
+    .ft-stars { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; padding: 5px 12px; } .ft-pl { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 7px 0; background: none; border-radius: 0; color: inherit; text-align: left; font-size: 14.500px; line-height: 1.2; font-weight: 700; } .ft-pl span:last-child { min-width: 0; overflow-wrap: anywhere; } .ft-pl small { display: block; font-size: 12.500px; font-weight: 500; color: var(--muted); }
+    .ft-t { width: 100%; border-collapse: collapse; font-size: 14.500px; font-variant-numeric: tabular-nums; } .ft-t th { padding: 9px 3px 7px; font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; } .ft-t td { padding: 8px 3px; border-top: .5px solid var(--hairline); text-align: center; } .ft-t :is(td, th):nth-child(2) { width: 100%; text-align: left; } .ft-t td:last-child { font-weight: 800; } .ft-t td:first-child { min-width: 27px; font-weight: 700; color: var(--muted); box-shadow: inset 3px 0 0 var(--z, transparent); }
+    .ft-t .tm { display: flex; align-items: center; gap: 8px; --s: 23px; font-weight: 600; line-height: 1.15; } .ft-t tr.top .tm { font-weight: 800; } .ft-t tr { cursor: pointer; } .ft-t tr.me td { background: var(--accent-soft); }
+    .ft-me { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 14px; --s: 84px; --w: 92px; } .ft-me b { display: block; font-size: 23px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; } .ft-me small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); } .ft-me button { display: flex; align-items: center; gap: 7px; margin-top: 7px; padding: 0; background: none; color: var(--accent); font-size: 16px; font-weight: 700; --s: 24px; }
+    .ft-ns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 12px; } .ft-ns div { padding: 11px 4px; border-radius: 18px; background: var(--fill); text-align: center; } .ft-ns b { display: block; font-size: 24px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; } .ft-ns small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+    .tw-uf .ft-lg { margin: 0 auto; --s: 54px; } .tw-uf .ft-x { font-size: 22px; font-weight: 800; white-space: nowrap; }
     /* плитки: 2×2, строка под названием и полезное содержимое */
     :is(#appGrid, #gameGrid) .game-tile { --q: 0; --dl: 0; --d2: 0; }
     :is(#appGrid, #gameGrid) .game-tile.big { --q: 1; grid-row: span 2; }
@@ -4328,6 +4387,10 @@ var qrcode = function() {
           <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.300 3h7.400L21 8.300v7.400L15.700 21H8.300L3 15.700V8.300z"/><path d="M10.200 7.600h3.600l2.600 2.600v3.600l-2.600 2.600h-3.600l-2.600-2.600v-3.600z" fill="currentColor" fill-opacity=".16"/></svg></div>
           <div><div class="gt" data-i18n="uf_title"></div><div class="gs ellipsis" data-i18n="uf_sub"></div></div><span class="tile-q" data-action="tile-help" data-v="uf_help" role="button" aria-label="?">!</span>
         </button>
+        <button class="game-tile wide" data-action="open-app" data-v="ftSheet" style="animation-delay:360ms">
+          <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.200l3.600 2.600-1.400 4.300H9.800L8.400 10.800z" fill="currentColor" fill-opacity=".16"/><path d="M12 8.200V3.200M15.600 10.800l4.800-1.700M14.200 15.100l3 4.100M9.800 15.100l-3 4.100M8.400 10.800L3.600 9.100"/></svg></div>
+          <div><div class="gt" data-i18n="ft_title"></div><div class="gs ellipsis" data-i18n="ft_sub"></div></div><span class="tile-q" data-action="tile-help" data-v="ft_help" role="button" aria-label="?">!</span>
+        </button>
       </div>
     </section>
   </div>
@@ -4546,6 +4609,17 @@ var qrcode = function() {
     </div>
   </div>
 
+  <!-- Футбол -->
+  <div class="sheet" id="ftSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.200l3.600 2.600-1.400 4.300H9.800L8.400 10.800z" fill="currentColor" fill-opacity=".16"/><path d="M12 8.200V3.200M15.600 10.800l4.800-1.700M14.200 15.100l3 4.100M9.800 15.100l-3 4.100M8.400 10.800L3.600 9.100"/></svg></span><span data-i18n="ft_title"></span></h2><div class="uf-hd"><div class="uf-find" id="ftFind"><button data-action="ft-find" aria-label="🔍"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></button><input id="ftQ" type="text" inputmode="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" /><button class="x" data-action="ft-findx" aria-label="✕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div></div></div></div>
+      <div class="sheet-body" id="ftBody"><div id="ftRes"></div><div class="uf-evs" id="ftTop"></div><div class="ft-seg" id="ftSeg"></div><div id="ftList"></div></div>
+    </div>
+  </div>
+  <div class="sheet" id="ftMatch"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ftMatchH" class="ellipsis"></h2></div></div><div class="sheet-body" id="ftMatchB"></div></div></div>
+  <div class="sheet" id="ftTeam"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ftTeamH" class="ellipsis"></h2></div></div><div class="sheet-body" id="ftTeamB"></div></div></div>
+  <div class="sheet" id="ftMan"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ftManH" class="ellipsis"></h2></div></div><div class="sheet-body" id="ftManB"></div></div></div>
+  <div class="sheet" id="ftTab"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="ftTabH" class="ellipsis"></h2></div></div><div class="sheet-body" id="ftTabB"></div></div></div>
   <!-- Шторка: Кино -->
   <div class="sheet full" id="salesSheet">
     <div class="sheet-panel">
@@ -9250,7 +9324,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '6.7', APP_DATE = '24.12.2026';
+    const APP_VER = '6.9', APP_DATE = '25.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -11052,7 +11126,327 @@ var qrcode = function() {
       document.addEventListener('visibilitychange', idle);
       { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); draw(); }; }
       $('ufQ').placeholder = tr('find'); { const _ap = applyLang; applyLang = function () { _ap.apply(this, arguments); $('ufQ').placeholder = tr('find'); }; }
+      window.kvSport = { get, country, words, find, dt, hm, plr, daysTo, capOf, flat, bar, num, arr }; // общее для «Футбола»
       document.querySelectorAll('#ufcSheet [data-i18n], #appGrid [data-v="ufcSheet"] [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+    }
+
+    /* ===== Футбол: только матчи популярных команд, составы, статистика, таблицы. Данные ESPN тем же путём, что и UFC ===== */
+    {
+      const { get, country, words, find, dt, hm, plr, daysTo, capOf, flat, bar, num, arr } = window.kvSport;
+      const L = {
+        ru: { title: 'Футбол', sub: 'Главные матчи и счёт', help: 'Матчи только популярных клубов и сборных: счёт вживую, составы, статистика, таблицы и известные футболисты. Нужен интернет.', find: 'Команда или футболист', nothing: 'Ничего не нашёл', more: 'Загружаю составы команд…', none: 'Не удалось загрузить матчи. Проверьте интернет.', near: 'Ближайшие', past: 'Прошедшие', tabs: 'Таблицы', nomatch: 'Нет матчей популярных команд', live: 'Идёт', ht: 'Перерыв', fin: 'Окончен', aet: 'После доп. времени', pens: 'Пенальти {x}', post: 'Перенесён', canc: 'Отменён', today: 'Сегодня', tomo: 'Завтра', yest: 'Вчера', bye: 'Закрыть футбол?', xi: 'Составы', xiw: 'Составы обычно появляются примерно за час до начала', subs: 'Запасные', ev: 'События', st: 'Статистика', form: 'Последние матчи', h2h: 'Личные встречи', stars: 'Известные игроки', ref: 'Судья', att: 'Зрителей', seats: 'мест', pen: 'пенальти', own: 'автогол', misp: 'не забил пенальти', assist: 'пас: {x}', possessionPct: 'Владение мячом', totalShots: 'Удары', shotsOnTarget: 'В створ', wonCorners: 'Угловые', foulsCommitted: 'Фолы', offsides: 'Офсайды', saves: 'Сейвы', squad: 'Состав команды', next: 'Ближайшие матчи', last: 'Прошедшие матчи', g: 'В', tm: 'Команда', p: 'И', gd: '±', pts: 'О', scorers: 'Бомбардиры', pos_G: 'Вратарь', pos_D: 'Защитник', pos_M: 'Полузащитник', pos_F: 'Нападающий', born: 'Дата рождения', age: 'Возраст', yo: '{n} {w}', height: 'Рост', cm: '{n} см', ctry: 'Страна', num: 'Номер', apps: 'Матчи', goals: 'Голы', ast: 'Передачи', svs: 'Сейвы', season: 'В этом сезоне', src: 'Данные ESPN, время по вашему телефону', old: 'Нет связи, данные от {d}', notab: 'Таблица пока недоступна', nodata: 'Подробностей пока нет', place: '{n} место', r_final: 'Финал', r_semi: 'Полуфинал', r_quarter: 'Четвертьфинал', r_16: '1/8 финала', r_po: 'Стыковые матчи', loading: 'Загружаю…' },
+        ka: { title: 'ფეხბურთი', sub: 'მთავარი მატჩები და ანგარიში', help: 'მხოლოდ პოპულარული კლუბებისა და ნაკრებების მატჩები: ცოცხალი ანგარიში, შემადგენლობები, სტატისტიკა, ცხრილები და ცნობილი ფეხბურთელები. საჭიროა ინტერნეტი.', find: 'გუნდი ან ფეხბურთელი', nothing: 'ვერაფერი ვიპოვე', more: 'იტვირთება გუნდების შემადგენლობები…', none: 'მატჩები ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტი.', near: 'მომავალი', past: 'წინა', tabs: 'ცხრილები', nomatch: 'პოპულარული გუნდების მატჩები არ არის', live: 'მიდის', ht: 'შესვენება', fin: 'დასრულდა', aet: 'დამატებითი დროის შემდეგ', pens: 'პენალტები {x}', post: 'გადაიდო', canc: 'გაუქმდა', today: 'დღეს', tomo: 'ხვალ', yest: 'გუშინ', bye: 'დავხურო ფეხბურთი?', xi: 'შემადგენლობები', xiw: 'შემადგენლობები ჩვეულებრივ დაწყებამდე დაახლოებით ერთი საათით ადრე ჩნდება', subs: 'სათადარიგოები', ev: 'მოვლენები', st: 'სტატისტიკა', form: 'ბოლო მატჩები', h2h: 'პირადი შეხვედრები', stars: 'ცნობილი მოთამაშეები', ref: 'მსაჯი', att: 'მაყურებელი', seats: 'ადგილი', pen: 'პენალტი', own: 'ავტოგოლი', misp: 'ვერ გაიტანა პენალტი', assist: 'პასი: {x}', possessionPct: 'ბურთის ფლობა', totalShots: 'დარტყმები', shotsOnTarget: 'კარში', wonCorners: 'კუთხურები', foulsCommitted: 'ჯარიმები', offsides: 'თამაშგარე', saves: 'სეივები', squad: 'გუნდის შემადგენლობა', next: 'მომავალი მატჩები', last: 'წინა მატჩები', g: 'მ', tm: 'გუნდი', p: 'თ', gd: '±', pts: 'ქ', scorers: 'ბომბარდირები', pos_G: 'მეკარე', pos_D: 'მცველი', pos_M: 'ნახევარმცველი', pos_F: 'თავდამსხმელი', born: 'დაბადების თარიღი', age: 'ასაკი', yo: '{n} წლის', height: 'სიმაღლე', cm: '{n} სმ', ctry: 'ქვეყანა', num: 'ნომერი', apps: 'მატჩები', goals: 'გოლები', ast: 'პასები', svs: 'სეივები', season: 'ამ სეზონში', src: 'ESPN-ის მონაცემები, დრო თქვენი ტელეფონით', old: 'კავშირი არ არის, მონაცემები: {d}', notab: 'ცხრილი ჯერ მიუწვდომელია', nodata: 'დეტალები ჯერ არ არის', place: '{n} ადგილი', r_final: 'ფინალი', r_semi: 'ნახევარფინალი', r_quarter: 'მეოთხედფინალი', r_16: '1/8 ფინალი', r_po: 'პლეი-ოფი', loading: 'იტვირთება…' },
+        en: { title: 'Football', sub: 'Big matches and scores', help: 'Only matches of popular clubs and national teams: live score, line-ups, stats, tables and famous players. Needs internet.', find: 'Team or player', nothing: 'Nothing found', more: 'Loading squads…', none: 'Could not load matches. Check your internet.', near: 'Upcoming', past: 'Results', tabs: 'Tables', nomatch: 'No matches of popular teams', live: 'Live', ht: 'Half-time', fin: 'Full time', aet: 'After extra time', pens: 'Penalties {x}', post: 'Postponed', canc: 'Cancelled', today: 'Today', tomo: 'Tomorrow', yest: 'Yesterday', bye: 'Close football?', xi: 'Line-ups', xiw: 'Line-ups usually appear about an hour before kick-off', subs: 'Substitutes', ev: 'Events', st: 'Stats', form: 'Last matches', h2h: 'Head to head', stars: 'Famous players', ref: 'Referee', att: 'Attendance', seats: 'seats', pen: 'penalty', own: 'own goal', misp: 'missed penalty', assist: 'assist: {x}', possessionPct: 'Possession', totalShots: 'Shots', shotsOnTarget: 'On target', wonCorners: 'Corners', foulsCommitted: 'Fouls', offsides: 'Offsides', saves: 'Saves', squad: 'Squad', next: 'Next matches', last: 'Last matches', g: 'W', tm: 'Team', p: 'P', gd: '±', pts: 'Pts', scorers: 'Top scorers', pos_G: 'Goalkeeper', pos_D: 'Defender', pos_M: 'Midfielder', pos_F: 'Forward', born: 'Date of birth', age: 'Age', yo: '{n} years', height: 'Height', cm: '{n} cm', ctry: 'Country', num: 'Number', apps: 'Matches', goals: 'Goals', ast: 'Assists', svs: 'Saves', season: 'This season', src: 'Data by ESPN, times by your phone', old: 'Offline, data from {d}', notab: 'Table is not available yet', nodata: 'No details yet', place: '#{n}', r_final: 'Final', r_semi: 'Semi-final', r_quarter: 'Quarter-final', r_16: 'Round of 16', r_po: 'Play-off', loading: 'Loading…' },
+        de: { title: 'Fußball', sub: 'Topspiele und Ergebnisse', help: 'Nur Spiele beliebter Vereine und Nationalteams: Live-Ergebnis, Aufstellungen, Statistik, Tabellen und bekannte Spieler. Braucht Internet.', find: 'Team oder Spieler', nothing: 'Nichts gefunden', more: 'Lade Kader…', none: 'Spiele konnten nicht geladen werden. Internet prüfen.', near: 'Nächste', past: 'Ergebnisse', tabs: 'Tabellen', nomatch: 'Keine Spiele beliebter Teams', live: 'Live', ht: 'Halbzeit', fin: 'Beendet', aet: 'Nach Verlängerung', pens: 'Elfmeter {x}', post: 'Verschoben', canc: 'Abgesagt', today: 'Heute', tomo: 'Morgen', yest: 'Gestern', bye: 'Fußball schließen?', xi: 'Aufstellungen', xiw: 'Aufstellungen kommen meist etwa eine Stunde vor Anpfiff', subs: 'Ersatzbank', ev: 'Ereignisse', st: 'Statistik', form: 'Letzte Spiele', h2h: 'Direkter Vergleich', stars: 'Bekannte Spieler', ref: 'Schiedsrichter', att: 'Zuschauer', seats: 'Plätze', pen: 'Elfmeter', own: 'Eigentor', misp: 'Elfmeter verschossen', assist: 'Vorlage: {x}', possessionPct: 'Ballbesitz', totalShots: 'Schüsse', shotsOnTarget: 'Aufs Tor', wonCorners: 'Ecken', foulsCommitted: 'Fouls', offsides: 'Abseits', saves: 'Paraden', squad: 'Kader', next: 'Nächste Spiele', last: 'Letzte Spiele', g: 'S', tm: 'Team', p: 'Sp', gd: '±', pts: 'Pkt', scorers: 'Torjäger', pos_G: 'Torwart', pos_D: 'Abwehr', pos_M: 'Mittelfeld', pos_F: 'Sturm', born: 'Geburtsdatum', age: 'Alter', yo: '{n} Jahre', height: 'Größe', cm: '{n} cm', ctry: 'Land', num: 'Nummer', apps: 'Spiele', goals: 'Tore', ast: 'Vorlagen', svs: 'Paraden', season: 'Diese Saison', src: 'Daten von ESPN, Zeit laut Handy', old: 'Offline, Daten von {d}', notab: 'Tabelle noch nicht verfügbar', nodata: 'Noch keine Details', place: 'Platz {n}', r_final: 'Finale', r_semi: 'Halbfinale', r_quarter: 'Viertelfinale', r_16: 'Achtelfinale', r_po: 'Play-offs', loading: 'Lädt…' }
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['ft_' + n] = L[k][n]; }); });
+      const tr = (k, o) => t('ft_' + k, o), DAY = 864e5, CK = 'kv_ft';
+      const li = () => ({ ru: 0, ka: 1, en: 2, de: 2 })[state.lang] || 0;
+      // турниры: названия, страна; w — вес турнира, m — главный (загружается первым), t — есть таблица, n — сборные
+      const LG = {
+        'uefa.champions': { n: ['Лига чемпионов', 'ჩემპიონთა ლიგა', 'Champions League'], w: 2, m: 1, t: 1 }, 'eng.1': { n: ['АПЛ', 'პრემიერ ლიგა', 'Premier League'], c: 'England', m: 1, t: 1 }, 'esp.1': { n: ['Ла Лига', 'ლა ლიგა', 'La Liga'], c: 'Spain', m: 1, t: 1 },
+        'ita.1': { n: ['Серия A', 'სერია A', 'Serie A'], c: 'Italy', m: 1, t: 1 }, 'ger.1': { n: ['Бундеслига', 'ბუნდესლიგა', 'Bundesliga'], c: 'Germany', m: 1, t: 1 }, 'fra.1': { n: ['Лига 1', 'ლიგა 1', 'Ligue 1'], c: 'France', m: 1, t: 1 }, 'uefa.europa': { n: ['Лига Европы', 'ევროპის ლიგა', 'Europa League'], w: 1, t: 1 },
+        'eng.fa': { n: ['Кубок Англии', 'ინგლისის თასი', 'FA Cup'] }, 'eng.league_cup': { n: ['Кубок лиги', 'ლიგის თასი', 'League Cup'] }, 'esp.copa_del_rey': { n: ['Кубок Испании', 'ესპანეთის თასი', 'Copa del Rey'] }, 'esp.super_cup': { n: ['Суперкубок Испании', 'ესპანეთის სუპერთასი', 'Supercopa'], w: 1 }, 'ita.coppa_italia': { n: ['Кубок Италии', 'იტალიის თასი', 'Coppa Italia'] }, 'ita.super_cup': { n: ['Суперкубок Италии', 'იტალიის სუპერთასი', 'Supercoppa'], w: 1 },
+        'ger.dfb_pokal': { n: ['Кубок Германии', 'გერმანიის თასი', 'DFB-Pokal'] }, 'fra.coupe_de_france': { n: ['Кубок Франции', 'საფრანგეთის თასი', 'Coupe de France'] }, 'uefa.super_cup': { n: ['Суперкубок УЕФА', 'უეფას სუპერთასი', 'UEFA Super Cup'], w: 2 }, 'fifa.cwc': { n: ['Клубный чемпионат мира', 'კლუბური მსოფლიო', 'Club World Cup'], w: 1 }, 'usa.1': { n: ['MLS', 'MLS', 'MLS'] }, 'ksa.1': { n: ['Лига Саудовской Аравии', 'საუდის არაბეთის ლიგა', 'Saudi Pro League'] },
+        'fifa.world': { n: ['Чемпионат мира', 'მსოფლიო ჩემპიონატი', 'World Cup'], w: 2, nat: 1 }, 'uefa.euro': { n: ['Чемпионат Европы', 'ევროპის ჩემპიონატი', 'Euro'], w: 2, nat: 1 }, 'uefa.nations': { n: ['Лига наций', 'ერთა ლიგა', 'Nations League'], w: 1, nat: 1 }, 'uefa.euroq': { n: ['Отбор на Евро', 'ევროს შესარჩევი', 'Euro qualifying'], nat: 1 }, 'fifa.worldq.uefa': { n: ['Отбор на чемпионат мира', 'მსოფლიოს შესარჩევი', 'World Cup qualifying'], nat: 1 }, 'conmebol.america': { n: ['Кубок Америки', 'ამერიკის თასი', 'Copa América'], w: 1, nat: 1 }, 'fifa.friendly': { n: ['Товарищеский матч', 'ამხანაგური მატჩი', 'Friendly'], nat: 1 }
+      };
+      const lgName = l => LG[l] ? LG[l].n[li()] : '';
+      // команды: популярность (3 — знают все), русское и грузинское имя. Матч попадает в список, если есть команда с 2 или 3
+      const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(fc|cf|afc|sc|ac|as|ssc|cd|rcd|club|ud|bc|calcio)\b/g, '').replace(/\s+/g, ' ').trim();
+      const T = {};
+      `Real Madrid|3|Реал Мадрид|რეალ მადრიდი;Barcelona|3|Барселона|ბარსელონა;Atlético Madrid|2|Атлетико|ატლეტიკო;Manchester City|3|Манчестер Сити|მანჩესტერ სიტი;Manchester United|3|Манчестер Юнайтед|მანჩესტერ იუნაიტედი;Liverpool|3|Ливерпуль|ლივერპული;Arsenal|3|Арсенал|არსენალი;Chelsea|3|Челси|ჩელსი;Tottenham Hotspur|2|Тоттенхэм|ტოტენჰემი;Bayern Munich|3|Бавария|ბაიერნი;Borussia Dortmund|2|Боруссия Дортмунд|ბორუსია დორტმუნდი;Paris Saint-Germain|3|ПСЖ|პსჟ;Juventus|3|Ювентус|იუვენტუსი;Internazionale|3|Интер|ინტერი;AC Milan|3|Милан|მილანი;Napoli|2|Наполи|ნაპოლი;AS Roma|2|Рома|რომა;Inter Miami CF|2|Интер Майами|ინტერ მაიამი;Al Nassr|2|Аль-Наср|ალ-ნასრი;Al Hilal|1|Аль-Хиляль|ალ-ჰილალი;Al Ittihad|1|Аль-Иттихад|ალ-იტიჰადი;Al Ahli|1|Аль-Ахли|ალ-აჰლი;Newcastle United|1|Ньюкасл|ნიუკასლი;Aston Villa|1|Астон Вилла|ასტონ ვილა;West Ham United|1|Вест Хэм|ვესტ ჰემი;Everton|1|Эвертон|ევერტონი;Brighton & Hove Albion|1|Брайтон|ბრაიტონი;Crystal Palace|1|Кристал Пэлас|კრისტალ პალასი;Fulham|1|Фулхэм|ფულჰემი;Wolverhampton Wanderers|1|Вулверхэмптон|ვულვერჰემპტონი;Nottingham Forest|1|Ноттингем Форест|ნოტინგემ ფორესტი;Brentford|1|Брентфорд|ბრენტფორდი;AFC Bournemouth|1|Борнмут|ბორნმუთი;Leeds United|1|Лидс|ლიდსი;Leicester City|1|Лестер|ლესტერი;Southampton|1|Саутгемптон|საუთჰემპტონი;Burnley|1|Бернли|ბერნლი;Sunderland|1|Сандерленд|სანდერლენდი;Ipswich Town|1|Ипсвич|იპსვიჩი;Coventry City|1|Ковентри|კოვენტრი;Hull City|1|Халл Сити|ჰალ სიტი;Middlesbrough|1|Мидлсбро|მიდლსბრო;Sevilla|1|Севилья|სევილია;Real Betis|1|Бетис|ბეტისი;Valencia|1|Валенсия|ვალენსია;Villarreal|1|Вильярреал|ვილიარეალი;Athletic Club|1|Атлетик Бильбао|ატლეტიკ ბილბაო;Real Sociedad|1|Реал Сосьедад|რეალ სოსიედადი;Girona|1|Жирона|ჟირონა;Celta Vigo|1|Сельта|სელტა;Getafe|1|Хетафе|ხეტაფე;Osasuna|1|Осасуна|ოსასუნა;Rayo Vallecano|1|Райо Вальекано|რაიო ვალიეკანო;Mallorca|1|Мальорка|მალიორკა;Espanyol|1|Эспаньол|ესპანიოლი;Alavés|1|Алавес|ალავესი;Levante|1|Леванте|ლევანტე;Elche|1|Эльче|ელჩე;Real Oviedo|1|Овьедо|ოვიედო;Deportivo La Coruña|1|Депортиво|დეპორტივო;Racing Santander|1|Расинг|რასინგი;Málaga|1|Малага|მალაგა;Atalanta|1|Аталанта|ატალანტა;Lazio|1|Лацио|ლაციო;Fiorentina|1|Фиорентина|ფიორენტინა;Bologna|1|Болонья|ბოლონია;Torino|1|Торино|ტორინო;Udinese|1|Удинезе|უდინეზე;Genoa|1|Дженоа|ჯენოა;Sassuolo|1|Сассуоло|სასუოლო;Como|1|Комо|კომო;Cagliari|1|Кальяри|კალიარი;Parma|1|Парма|პარმა;Lecce|1|Лечче|ლეჩე;Hellas Verona|1|Верона|ვერონა;Monza|1|Монца|მონცა;Venezia|1|Венеция|ვენეცია;Frosinone|1|Фрозиноне|ფროზინონე;Bayer Leverkusen|1|Байер|ბაიერი;RB Leipzig|1|Лейпциг|ლაიფციგი;Eintracht Frankfurt|1|Айнтрахт|აინტრახტი;VfB Stuttgart|1|Штутгарт|შტუტგარტი;Borussia Mönchengladbach|1|Боруссия Мёнхенгладбах|მენხენგლადბახი;SC Freiburg|1|Фрайбург|ფრაიბურგი;Werder Bremen|1|Вердер|ვერდერი;VfL Wolfsburg|1|Вольфсбург|ვოლფსბურგი;TSG Hoffenheim|1|Хоффенхайм|ჰოფენჰაიმი;Mainz|1|Майнц|მაინცი;FC Augsburg|1|Аугсбург|აუგსბურგი;FC Cologne|1|Кёльн|კიოლნი;Hamburg SV|1|Гамбург|ჰამბურგი;FC Union Berlin|1|Унион Берлин|უნიონ ბერლინი;Schalke 04|1|Шальке|შალკე;Marseille|1|Марсель|მარსელი;Lyon|1|Лион|ლიონი;AS Monaco|1|Монако|მონაკო;Lille|1|Лилль|ლილი;Nice|1|Ницца|ნიცა;Lens|1|Ланс|ლანსი;Stade Rennais|1|Ренн|რენი;Strasbourg|1|Страсбург|სტრასბურგი;Paris FC|1|Париж|პარიზი;Benfica|1|Бенфика|ბენფიკა;FC Porto|1|Порту|პორტუ;Sporting CP|1|Спортинг|სპორტინგი;Ajax Amsterdam|1|Аякс|აიაქსი;PSV Eindhoven|1|ПСВ|პსვ;Feyenoord Rotterdam|1|Фейеноорд|ფეიენოორდი;Club Brugge|1|Брюгге|ბრიუგე;Galatasaray|1|Галатасарай|გალათასარაი;Fenerbahce|1|Фенербахче|ფენერბაჰჩე;Celtic|1|Селтик|სელტიკი;Shakhtar Donetsk|1|Шахтёр|შახტარი;Olympiacos|1|Олимпиакос|ოლიმპიაკოსი;Red Star Belgrade|1|Црвена Звезда|ცრვენა ზვეზდა;Slavia Prague|1|Славия|სლავია;Bodo/Glimt|1|Будё-Глимт|ბოდო გლიმტი;Dinamo Tbilisi|1|Динамо Тбилиси|დინამო თბილისი;Deportivo|1|Депортиво|დეპორტივო;1. FC Union Berlin|1|Унион Берлин|უნიონ ბერლინი;SC Paderborn 07|1|Падерборн|პადერბორნი;SV Elversberg|1|Эльферсберг|ელვერსბერგი;AJ Auxerre|1|Осер|ოსერი;Angers|1|Анже|ანჟე;Brest|1|Брест|ბრესტი;Le Havre AC|1|Гавр|ჰავრი;Le Mans|1|Ле-Ман|ლე მანი;Lorient|1|Лорьян|ლორიანი;Toulouse|1|Тулуза|ტულუზა;Troyes|1|Труа|ტრუა;AEK Athens|1|АЕК|აეკი;LASK Linz|1|ЛАСК|ლასკი;Sabah FK|1|Сабах|საბაჰი;Slovan Bratislava|1|Слован|სლოვანი;Viking FK|1|Викинг|ვიკინგი;Besiktas|1|Бешикташ|ბეშიქთაში;RB Salzburg|1|Зальцбург|ზალცბურგი;AZ Alkmaar|1|АЗ Алкмар|აზ ალკმაარი;Anderlecht|1|Андерлехт|ანდერლეხტი;Dinamo Zagreb|1|Динамо Загреб|დინამო ზაგრები;Sparta Prague|1|Спарта Прага|სპარტა პრაღა;Chicago Fire FC|1|Чикаго Файр|ჩიკაგო ფაიერი;Orlando City SC|1|Орландо Сити|ორლანდო სიტი;LAFC|1|Лос-Анджелес|ლოს-ანჯელესი;LA Galaxy|1|Гэлакси|გალაქსი`.split(';').forEach(x => { const p = x.split('|'); T[norm(p[0])] = [+p[1], p[2], p[3]]; });
+      T['inter milan'] = T.inter = T.internazionale; T['al nassr riyadh'] = T['al nassr']; T.tottenham = T['tottenham hotspur']; T['athletic bilbao'] = T[norm('Athletic Club')];
+      const NAT = { georgia: 3, argentina: 3, brazil: 3, france: 3, spain: 3, germany: 3, england: 3, portugal: 3, italy: 2, netherlands: 2, belgium: 2, croatia: 2 };
+      const NN = { georgia: 'Грузия საქართველო', argentina: 'Аргентина არგენტინა', brazil: 'Бразилия ბრაზილია', france: 'Франция საფრანგეთი', spain: 'Испания ესპანეთი', germany: 'Германия გერმანია', england: 'Англия ინგლისი', portugal: 'Португалия პორტუგალია', italy: 'Италия იტალია', netherlands: 'Нидерланды Голландия ნიდერლანდები', belgium: 'Бельгия ბელგია', croatia: 'Хорватия ხორვატია' };
+      const nat = l => !!(LG[l] && LG[l].nat), tier = (x, l) => nat(l) ? NAT[norm(x.n)] || 0 : (T[norm(x.n)] || [0])[0];
+      const tn = (x, l) => { if (nat(l) || x.nat) return country(x.n); const h = T[norm(x.n)]; return h && h[li() + 1] && li() < 2 ? h[li() + 1] : x.n; };
+      // известные футболисты: в составе обведены золотом, имя на языке приложения
+      const ST = {};
+      `Lionel Messi|Месси|მესი;Cristiano Ronaldo|Роналду|რონალდუ;Kylian Mbappé|Мбаппе|მბაპე;Erling Haaland|Холанн|ჰოლანდი;Vinícius Júnior|Винисиус|ვინისიუსი;Jude Bellingham|Беллингем|ბელინგემი;Lamine Yamal|Ямаль|იამალი;Mohamed Salah|Салах|სალაჰი;Neymar|Неймар|ნეიმარი;Robert Lewandowski|Левандовский|ლევანდოვსკი;Harry Kane|Кейн|კეინი;Khvicha Kvaratskhelia|Кварацхелия|კვარაცხელია;Giorgi Mamardashvili|Мамардашвили|მამარდაშვილი;Georges Mikautadze|Микаутадзе|მიქაუტაძე;Pedri|Педри|პედრი;Gavi|Гави|გავი;Raphinha|Рафинья|რაფინია;Ousmane Dembélé|Дембеле|დემბელე;Achraf Hakimi|Хакими|ჰაკიმი;Luka Modric|Модрич|მოდრიჩი;Kevin De Bruyne|Де Брёйне|დე ბრუინე;Phil Foden|Фоден|ფოდენი;Rodri|Родри|როდრი;Bukayo Saka|Сака|საკა;Declan Rice|Райс|რაისი;Martin Ødegaard|Эдегор|ედეგორი;Virgil van Dijk|Ван Дейк|ვან დეიკი;Alisson Becker|Алиссон|ალისონი;Alisson|Алиссон|ალისონი;Florian Wirtz|Вирц|ვირცი;Jamal Musiala|Мусиала|მუსიალა;Alexander Isak|Исак|ისაკი;Cole Palmer|Палмер|პალმერი;Bruno Fernandes|Бруну Фернандеш|ბრუნუ ფერნანდეში;Marcus Rashford|Рэшфорд|რეშფორდი;Lautaro Martínez|Лаутаро Мартинес|ლაუტარო მარტინესი;Rafael Leão|Леау|ლეაუ;Antoine Griezmann|Гризманн|გრიზმანი;Julián Álvarez|Альварес|ალვარესი;Thibaut Courtois|Куртуа|კურტუა;Marc-André ter Stegen|Тер Штеген|ტერ შტეგენი;Manuel Neuer|Нойер|ნოიერი;Joshua Kimmich|Киммих|კიმიხი;Trent Alexander-Arnold|Александер-Арнольд|ალექსანდერ-არნოლდი;Federico Valverde|Вальверде|ვალვერდე;Rodrygo|Родриго|როდრიგო;Arda Güler|Гюлер|გიულერი;Karim Benzema|Бензема|ბენზემა;Sadio Mané|Мане|მანე;Son Heung-Min|Сон Хын Мин|სონ ჰიუნგ-მინი;Heung-Min Son|Сон Хын Мин|სონ ჰიუნგ-მინი;Luis Suárez|Суарес|სუარესი;Sergio Ramos|Серхио Рамос|სერხიო რამოსი;Gianluigi Donnarumma|Доннарумма|დონარუმა;Paulo Dybala|Дибала|დიბალა;Romelu Lukaku|Лукаку|ლუკაკუ;Victor Osimhen|Осимхен|ოსიმენი;Michael Olise|Олисе|ოლისე;Désiré Doué|Дуэ|დუე;Bernardo Silva|Бернарду Силва|ბერნარდუ სილვა;Ederson|Эдерсон|ედერსონი;Rúben Dias|Рубен Диаш|რუბენ დიაში;Luis Díaz|Луис Диас|ლუის დიასი;Kai Havertz|Хаверц|ჰავერცი;Viktor Gyökeres|Дьёкереш|გიოკერეში;Nico Williams|Нико Уильямс|ნიკო უილიამსი;Dani Olmo|Ольмо|ოლმო;Frenkie de Jong|Де Йонг|დე იონგი;Jan Oblak|Облак|ობლაკი;Marquinhos|Маркиньос|მარკინიოსი;Vitinha|Витинья|ვიტინია;Paul Pogba|Погба|პოგბა;Christian Pulisic|Пулишич|პულიშიჩი;Nicolò Barella|Барелла|ბარელა;Alessandro Bastoni|Бастони|ბასტონი;Dusan Vlahovic|Влахович|ვლახოვიჩი;Kenan Yildiz|Йылдыз|ილდიზი;Giorgi Chakvetadze|Чакветадзе|ჩაკვეტაძე;Giorgi Kochorashvili|Кочорашвили|ქოჩორაშვილი;Otar Kakabadze|Какабадзе|კაკაბაძე;Guram Kashia|Кашия|კაშია;Budu Zivzivadze|Зивзивадзе|ზივზივაძე;Zuriko Davitashvili|Давиташвили|დავითაშვილი;Georgiy Sudakov|Судаков|სუდაკოვი;Mykhailo Mudryk|Мудрик|მუდრიკი`.split(';').forEach(x => { const p = x.split('|'); ST[norm(p[0])] = [p[1], p[2]]; });
+      const star = n => ST[norm(n)], pn = n => { const s = star(n); return s && li() < 2 ? s[li()] : n; };
+      const sur = p => { if (star(p.n) && li() < 2) return pn(p.n); const s = p.s || p.n, w = s.split(' '); return w.length > 1 && /^.\.?$/.test(w[0]) ? w.slice(1).join(' ') : w.length > 1 && s === p.n ? w.slice(1).join(' ') : s; };
+
+      const read = () => { try { return JSON.parse(localStorage.getItem(CK)) || {}; } catch (e) { return {}; } };
+      let C = Object.assign({ at: 0, lg: {}, tm: {}, sq: {} }, read()); // lg: матчи турнира, tm: команды, sq: составы клубов
+      // клубы известных футболистов вне главных лиг и сборные: чтобы поиск находил их и тогда, когда у них нет матчей
+      const SEED = { '20232': ['Inter Miami CF', 'f7b5cd', 'usa.1'], 182: ['Chicago Fire FC', '7ccdef', 'usa.1'], 12011: ['Orlando City SC', '60269e', 'usa.1'], 18966: ['LAFC', 'c39e6d', 'usa.1'], 432: ['Galatasaray', 'a90432', 'uefa.champions'], 436: ['Fenerbahce', '1b2a6b', 'uefa.champions'], 1895: ['Besiktas', '222222', 'uefa.europa'], 1929: ['Benfica', 'e10600', 'uefa.champions'], 93: ['Athletic Club', 'c8142f', 'esp.1'], 102: ['Villarreal', 'ffe667', 'esp.1'], 243: ['Sevilla', 'd61019', 'esp.1'], 118: ['Udinese', '222222', 'ita.1'],
+        584: ['Georgia', 'd0021b'], 478: ['France', '21304d'], 164: ['Spain', 'c60b1e'], 481: ['Germany', '222222'], 448: ['England', '14213d'], 482: ['Portugal', 'da291c'], 162: ['Italy', '0066b2'], 449: ['Netherlands', 'f36c21'], 459: ['Belgium', 'e30613'], 477: ['Croatia', 'ed1c24'], 202: ['Argentina', '75aadb', 'fifa.world'], 205: ['Brazil', 'ffdf00', 'fifa.world'] };
+      Object.keys(SEED).forEach(id => { const x = SEED[id]; if (!C.tm[id]) C.tm[id] = { n: x[0], c: x[1], l: x[2] || 'uefa.nations', nat: NAT[norm(x[0])] ? 1 : 0 }; });
+      const save = () => { try { localStorage.setItem(CK, JSON.stringify(C)); } catch (e) { const s = C.sq; C.sq = {}; try { localStorage.setItem(CK, JSON.stringify(C)); } catch (e2) {} C.sq = s; } };
+      const X = {}, D = {}, TB = {}, TX = {}; // матчи из страниц команд, подробности, таблицы, расписания
+      const isOpen = id => $(id).classList.contains('open');
+      const BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/', ymd = ms => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
+      const hex = c => /^[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : '';
+      const val = x => x == null ? '' : typeof x === 'object' ? String(x.displayValue != null ? x.displayValue : x.value != null ? Math.round(x.value) : '') : String(x);
+      const roundOf = s => /semi-?final/i.test(s) ? 'semi' : /quarter-?final/i.test(s) ? 'quarter' : /round[- ]of[- ]16/i.test(s) ? '16' : /play-?offs?\b/i.test(s) ? 'po' : /(^|[^a-z])finals?($|[^a-z])/i.test(s) ? 'final' : '';
+      const kindOf = x => { const s = [x.type && x.type.type, x.type && x.type.text].filter(Boolean).join(' ').toLowerCase(); return x.ownGoal || /own[- ]goal/.test(s) ? 'og' : /penalty/.test(s) && /miss|saved/.test(s) ? 'pm' : /disallow|cancel|overturn|no goal/.test(s) ? '' : x.penaltyKick && x.scoringPlay || /penalty.*scored|scored.*penalty/.test(s) ? 'pg' : x.scoringPlay || /^goal\b|goal( |---)/.test(s) ? 'g' : x.redCard || /red[- ]card/.test(s) ? (/second|yellow-red|2nd/.test(s) ? 'yr' : 'r') : x.yellowCard || /yellow/.test(s) ? 'y' : /substitution/.test(s) ? 's' : ''; };
+      const isSo = x => x.shootout || (x.period && x.period.number === 5);
+      const parse = (e, l) => {
+        const c = arr(e.competitions)[0] || e, st = c.status || e.status || {}, ty = st.type || {}, v = c.venue || e.venue || {}, ad = v.address || {}, z = {};
+        arr(c.competitors).forEach(q => { const m = q.team || {}; z[q.homeAway === 'away' ? 'a' : 'h'] = { id: String(m.id || q.id || ''), n: m.displayName || m.name || m.shortDisplayName || '', c: hex(m.color), c2: hex(m.alternateColor), s: val(q.score), p: q.shootoutScore == null ? '' : val(q.shootoutScore), w: q.winner === true ? 1 : 0 }; });
+        if (!z.h || !z.a || !z.h.n || !z.a.n) return null;
+        const g = arr(c.details).filter(x => !isSo(x)).map(x => { const k = kindOf(x), p = arr(x.athletesInvolved)[0] || {}; return /^(g|pg|og|r|yr)$/.test(k) ? [String((x.team || {}).id) === z.h.id ? 0 : 1, (x.clock || {}).displayValue || '', p.displayName || p.shortName || '', k] : null; }).filter(Boolean);
+        return { id: String(e.id || c.id), l, d: c.date || e.date, st: ty.state || 'pre', x: ty.name || '', k: st.displayClock || '', h: z.h, a: z.a, v: v.fullName || v.displayName || '', ci: ad.city || '', co: ad.country || '', g, r: roundOf([(e.season || {}).slug, (e.seasonType || {}).name, c.altGameNote, ...arr(c.notes).map(n => n.headline)].filter(Boolean).join(' ')) };
+      };
+      const rate = m => { const p = tier(m.h, m.l), q = tier(m.a, m.l), w = LG[m.l] && LG[m.l].w || 0; return Math.max(p, q) < 2 ? 0 : p + q + w * .6 + (/final|semi/.test(m.r) ? 1.500 : m.r ? .5 : 0) + (nat(m.l) && (norm(m.h.n) === 'georgia' || norm(m.a.n) === 'georgia') ? 2 : 0) - (m.l === 'fifa.friendly' ? 1 : 0); };
+      let allK = '', allL = [];
+      const all = () => { const k = Object.values(C.lg).map(x => x.at).join(); if (k !== allK) { allK = k; allL = Object.values(C.lg).flatMap(x => x.m).filter(m => rate(m) > 0).sort((a, b) => +new Date(a.d) - +new Date(b.d)); } return allL; };
+      const findM = id => { for (const x of Object.values(C.lg)) { const m = x.m.find(q => q.id === id); if (m) return m; } return X[id]; };
+      const at = m => +new Date(m.d), live = m => m.st === 'in', off = m => /postpon|cancel|abandon/i.test(m.x);
+      const over = m => m.st === 'post' || off(m), hot = m => !over(m) && Date.now() > at(m) - 10 * 6e4 && Date.now() < at(m) + 4 * 36e5;
+      const big = m => { const p = tier(m.h, m.l), q = tier(m.a, m.l); return Math.min(p, q) >= 2 || m.r === 'final' || (m.r === 'semi' && Math.max(p, q) > 1) || (nat(m.l) && rate(m) >= 4.500); };
+      const top = () => { // главные матчи: шесть прошедших, все идущие и двенадцать будущих
+        const l = all().filter(m => big(m) && !off(m)), p = l.filter(over).slice(-6), f = l.filter(m => !over(m)).slice(0, 12); const soon = all().filter(m => !over(m) && !f.includes(m) && at(m) < Date.now() + 5 * DAY).sort((a, b) => rate(b) - rate(a) || at(a) - at(b)).slice(0, 4); // и лучшие матчи ближайших дней
+        f.push(...soon); f.sort((a, b) => at(a) - at(b)); return p.concat(f);
+      };
+      const nextM = () => { const l = top(); return l.find(live) || l.find(m => !over(m)) || l[l.length - 1]; };
+
+      let loading = null, failed = false, seg = 'near', cur = '', team = null, man = null, tab = '', query = '';
+      const keep = (l, ms) => { ms.forEach(m => [m.h, m.a].forEach(x => { if (tier(x, l) > 0 && x.id) { const h = C.tm[x.id] || {}; C.tm[x.id] = { n: x.n, c: x.c || h.c || '', l: LG[l].t && LG[l].c || nat(l) || !h.l ? l : h.l, nat: nat(l) ? 1 : 0 }; } })); };
+      // расписание ESPN отдаёт только по месяцам (202612) или по дням (20261226, день считается по Нью-Йорку), промежутки дат не принимает
+      const spans = now => { const d = new Date(now), y = d.getUTCFullYear(), m = d.getUTCMonth(), f = k => ymd(Date.UTC(y, m + k, 1)).slice(0, 6); return (d.getUTCDate() < 11 ? [-1, 0, 1] : [0, 1]).map(f); };
+      const loadL = async (l, part) => {
+        const old = (C.lg[l] || {}).m || [], days = part ? [...new Set(old.filter(hot).map(m => ymd(at(m) - 5 * 36e5)))] : spans(Date.now()); if (!days.length) return;
+        const js = await Promise.all(days.map(d => get(`${BASE}${l}/scoreboard?limit=400&dates=${d}`).catch(e => { if (e && e.st && e.st < 500) return { events: [] }; throw e; })));
+        let m = js.flatMap(j => arr(j.events)).map(e => parse(e, l)).filter(Boolean); if (part) { const ids = new Set(m.map(x => x.id)); m = old.filter(x => !ids.has(x.id)).concat(m); }
+        keep(l, m); m = [...new Map(m.map(x => [x.id, x])).values()].filter(x => rate(x) > 0 && at(x) > Date.now() - 21 * DAY); C.lg[l] = { at: Date.now(), full: part ? (C.lg[l] || {}).full : Date.now(), m };
+      };
+      const pool = async (l, n, f) => { let bad = 0, i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < l.length) { const x = l[i++]; try { await f(x); } catch (e) { bad++; } } })); return bad; };
+      const load = () => {
+        if (loading) return loading; const now = Date.now(), ls = Object.keys(LG), age = l => now - ((C.lg[l] || {}).full || (C.lg[l] || {}).at || 0);
+        const full = ls.filter(l => age(l) > (LG[l].m ? 2 : 8) * 36e5).sort((a, b) => (LG[b].m || 0) - (LG[a].m || 0)), part = ls.filter(l => !full.includes(l) && C.lg[l].m.some(hot) && now - C.lg[l].at > 25e3);
+        if (!full.length && !part.length) return Promise.resolve();
+        loading = (async () => {
+          const go1 = async l => { if (!l.length) return 0; const b = await pool(l, 4, x => loadL(x)); draw(); return b; };
+          const bad = await pool(part, 4, l => loadL(l, true)) + await go1(full.filter(l => LG[l].m)) + await go1(full.filter(l => !LG[l].m));
+          failed = bad > 0 && bad >= part.length + full.length; if (!failed) C.at = Date.now(); save(); loading = null; draw(); tilesRefresh();
+        })();
+        return loading;
+      };
+
+      // состав клуба: имя, позиция, номер, дата рождения, голы в сезоне
+      const people = j => { const o = [], walk = x => arr(x).forEach(p => { if (p && Array.isArray(p.items)) walk(p.items); else if (p && (p.displayName || p.fullName) && p.id) o.push(p); }); walk(j.athletes || j.roster); return o; };
+      const POS = p => { const s = String(p && (p.abbreviation || p.name) || p || '').toUpperCase(); return /^G/.test(s) ? 'G' : /^(D|[RLC]B|[RL]?WB|SW|CD)/.test(s) ? 'D' : /^(F|[RLC]F|ST|S$|A$|W$|[RL]W$|ATT|STR)/.test(s) ? 'F' : s ? 'M' : ''; };
+      const cmOf = p => { const m = String(p.displayHeight || '').match(/(\d+)'\s*(\d+)?/); return m ? Math.round((m[1] * 12 + +(m[2] || 0)) * 2.54) : num(p.height) ? Math.round(num(p.height) * (num(p.height) < 100 ? 2.54 : 1)) : 0; };
+      const mk = p => { const s = flat(p.statistics || {}), g = (...k) => { for (const x of k) if (s[x] != null) return s[x]; return null; }; return { id: String(p.id), n: p.displayName || p.fullName, s: p.shortName || '', q: POS(p.position), j: p.jersey || '', b: /^\d{4}-\d\d-\d\d/.test(p.dateOfBirth || '') ? p.dateOfBirth.slice(0, 10) : '', y: p.age || 0, c: (p.flag && p.flag.alt) || p.citizenship || '', h: cmOf(p), im: ((p.headshot || {}).href) || '', st: [g('appearances'), g('totalgoals', 'goals'), g('goalassists', 'assists'), g('saves')] }; };
+      const loadS = async id => {
+        const h = C.sq[id], m = C.tm[id]; if (h && Date.now() - h.at < 3 * DAY) return; if (!/^\d+$/.test(id)) return;
+        const j = await get(`${BASE}${m && m.l || 'all'}/teams/${id}/roster`), p = people(j).map(mk); if (!p.length) return;
+        C.sq[id] = { at: Date.now(), p }; const ks = Object.keys(C.sq); if (ks.length > 60) ks.sort((a, b) => C.sq[a].at - C.sq[b].at).slice(0, ks.length - 60).forEach(k => delete C.sq[k]);
+      };
+      let sqRun = false;
+      const loadAll = async () => { if (sqRun) return; sqRun = true; const l = Object.keys(C.tm).filter(id => SEED[id] || tier(C.tm[id], C.tm[id].l) >= 2).sort((a, b) => tier(C.tm[b], C.tm[b].l) - tier(C.tm[a], C.tm[a].l)); await pool(l, 3, async id => { await loadS(id); drawSearch(); }); save(); sqRun = false; drawSearch(); };
+      const who = id => { for (const k of Object.keys(C.sq)) if (!(C.tm[k] || {}).nat) { const p = C.sq[k].p.find(x => x.id === id); if (p) return [p, k]; } for (const k of Object.keys(C.sq)) { const p = C.sq[k].p.find(x => x.id === id); if (p) return [p, k]; } return null; };
+
+      // подробности матча
+      const loadD = async m => {
+        const j = await get(`${BASE}${m.l}/summary?event=${m.id}`), o = { at: Date.now(), r: {}, ev: [], s: {}, fm: {}, hh: [] }, side = x => { const id = String(((x || {}).team || x || {}).id || ''); return id === m.h.id ? 'h' : id === m.a.id ? 'a' : ''; };
+        const hc = arr((j.header || {}).competitions)[0]; if (hc) { const n = parse(Object.assign({ id: m.id, season: {} }, { competitions: [hc] }), m.l); if (n && n.h.id === m.h.id) { m.st = n.st; m.x = n.x || m.x; m.k = n.k || m.k; if (n.d) m.d = n.d; ['h', 'a'].forEach(k => { if (n[k].s !== '') m[k].s = n[k].s; if (n[k].p) m[k].p = n[k].p; m[k].w = n[k].w; }); } }
+        arr(j.keyEvents).forEach(x => { if (isSo(x)) return; const k = kindOf(x), s = side(x.team), p = arr(x.participants).map(q => q.athlete || {}); if (k && s) o.ev.push({ k, s, m: (x.clock || {}).displayValue || '', p: p.slice(0, 2).map(q => ({ id: String(q.id || ''), n: q.displayName || '' })) }); });
+        // жёлтые карточки часто приходят не в событиях, а у самих игроков
+        const mn = x => { const q = String(x).match(/\d+/g) || []; return +(q[0] || 0) + +(q[1] || 0) / 100; };
+        arr(j.rosters).forEach(r => { const s = side(r.team); if (s) arr(r.roster).forEach(p => { const a = p.athlete || {}, id = String(a.id || ''); arr(p.plays).filter(x => x.yellowCard).forEach(x => { const m1 = (x.clock || {}).displayValue || ''; if (!o.ev.some(e => /^(y|yr)$/.test(e.k) && e.p[0] && e.p[0].id === id && e.m === m1)) o.ev.push({ k: 'y', s, m: m1, p: [{ id, n: a.displayName || '' }] }); }); }); });
+        o.ev = o.ev.map((e, i) => [e, i]).sort((a, b) => mn(a[0].m) - mn(b[0].m) || a[1] - b[1]).map(x => x[0]);
+        const gl = o.ev.filter(e => /^(g|pg|og|r|yr)$/.test(e.k)); if (gl.length) m.g = gl.map(e => [e.s === 'h' ? 0 : 1, e.m, (e.p[0] || {}).n || '', e.k]);
+        arr(j.rosters).forEach(r => { const s = r.homeAway === 'home' ? 'h' : r.homeAway === 'away' ? 'a' : side(r.team), l = arr(r.roster).map(p => { const a = p.athlete || {}; return { id: String(a.id || ''), n: a.displayName || a.fullName || '', s: a.shortName || '', j: p.jersey || a.jersey || '', q: String((p.position || a.position || {}).abbreviation || ''), x: p.starter ? 1 : 0, f: num(p.formationPlace) || 0, im: (a.headshot || {}).href || '' }; }).filter(p => p.n); if (s && l.length) o.r[s] = { f: typeof r.formation === 'string' ? r.formation : (r.formation || {}).name || '', l }; });
+        arr((j.boxscore || {}).teams).forEach(b => { const s = b.homeAway === 'home' ? 'h' : b.homeAway === 'away' ? 'a' : side(b.team); if (s) arr(b.statistics).forEach(q => { const v = num(q.displayValue != null ? q.displayValue : q.value); if (v != null) (o.s[q.name] = o.s[q.name] || {})[s] = v; }); });
+        const res = (e, id) => { const hs = num(val(e.homeTeamScore)), as = num(val(e.awayTeamScore)); if (hs == null || as == null) return ''; const me = String(e.homeTeamId) === id ? hs - as : as - hs; return /^[WDL]$/.test(e.gameResult || '') ? e.gameResult.toLowerCase() : me > 0 ? 'w' : me < 0 ? 'l' : 'd'; };
+        [...arr((j.boxscore || {}).form), ...arr(j.lastFiveGames)].forEach(f => { const s = side(f.team); if (s && !o.fm[s]) o.fm[s] = arr(f.events).slice(0, 5).map(e => ({ w: res(e, m[s].id), s: `${val(e.homeTeamScore)}:${val(e.awayTeamScore)}`, o: (e.opponent || {}).displayName || '' })).filter(x => x.w); });
+        const seen = new Set(); arr(j.headToHeadGames).forEach(f => { arr(f.events).forEach(e => { if (seen.has(e.id) || e.homeTeamScore == null) return; seen.add(e.id); const hm1 = String(e.homeTeamId) === m.h.id; o.hh.push({ d: e.gameDate, h: hm1 ? m.h : m.a, a: hm1 ? m.a : m.h, hs: val(e.homeTeamScore), as: val(e.awayTeamScore), l: e.leagueName || e.competitionName || '' }); }); });
+        arr(j.seasonseries).filter(x => x.type === 'head-to-head').forEach(x => arr(x.events).forEach(e => { const c = arr(e.competitors), h = c.find(q => q.homeAway === 'home'), a = c.find(q => q.homeAway === 'away'); if (seen.has(e.id) || String(e.id) === m.id || !h || !a || h.score == null || e.status !== 'post') return; seen.add(e.id); const mine = String((h.team || {}).id) === m.h.id; o.hh.push({ d: e.date, h: mine ? m.h : m.a, a: mine ? m.a : m.h, hs: val(h.score), as: val(a.score), l: '' }); }));
+        o.hh.sort((a, b) => a.d < b.d ? 1 : -1); const gi = j.gameInfo || {}, rf = arr(gi.officials)[0] || {}; o.ref = rf.displayName || rf.fullName || ''; o.att = num(gi.attendance) || 0;
+        if (gi.venue) { const v = gi.venue, ad = v.address || {}; m.v = m.v || v.fullName || ''; m.ci = m.ci || ad.city || ''; m.co = m.co || ad.country || ''; }
+        D[m.id] = o;
+      };
+      const loadTab = async l => {
+        const h = TB[l]; if (h && Date.now() - h.at < 10 * 6e4) return; const o = { at: Date.now(), g: [], sc: [] };
+        const [a, b] = await Promise.allSettled([get(`https://site.api.espn.com/apis/v2/sports/soccer/${l}/standings`), get(`${BASE}${l}/statistics`)]);
+        if (a.status === 'fulfilled') { const j = a.value, ch = arr(j.children).length ? j.children : [j]; ch.forEach(c => { const r = arr((c.standings || {}).entries).map(e => { const s = {}; arr(e.stats).forEach(q => { s[String(q.name || q.type).toLowerCase()] = q.displayValue != null ? q.displayValue : q.value; }); return { id: String((e.team || {}).id || ''), n: (e.team || {}).displayName || '', r: num(s.rank), p: s.gamesplayed, w: s.wins, gd: s.pointdifferential != null ? s.pointdifferential : s.pointsdiff, pt: s.points, z: /^#?[0-9a-f]{6}$/i.test((e.note || {}).color || '') ? e.note.color.replace('#', '') : '' }; }).filter(x => x.n); r.sort((x, y) => (x.r || 99) - (y.r || 99)); if (r.length) o.g.push({ n: ch.length > 1 ? c.name || '' : '', r }); }); }
+        if (b.status === 'fulfilled') { const s = arr(b.value.stats || (b.value.results || {}).stats || b.value.categories || b.value.leaders).find(x => /goal/i.test(x.name || '') && !/assist/i.test(x.name || '')); if (s) o.sc = arr(s.leaders).slice(0, 10).map(x => ({ id: String((x.athlete || {}).id || ''), n: (x.athlete || {}).displayName || '', t: ((x.athlete || {}).team || x.team || {}).displayName || '', v: num(x.value != null ? x.value : x.displayValue) })).filter(x => x.n && x.v != null); }
+        if (o.g.length || o.sc.length) TB[l] = o;
+      };
+      const loadT = async id => {
+        const h = TX[id]; if (h && Date.now() - h.at < 30 * 6e4) return; const m = C.tm[id], l = m && m.l || 'all', o = [];
+        const rs = await Promise.allSettled([get(`${BASE}all/teams/${id}/schedule`), get(`${BASE}all/teams/${id}/schedule?fixture=true`), loadS(id), LG[l] && LG[l].t && LG[l].c ? loadTab(l) : 0]);
+        rs.slice(0, 2).forEach(r => { if (r.status === 'fulfilled') arr(r.value.events).forEach(e => { const q = String((e.league || {}).slug || ''), x = parse(e, q || (LG[l] ? l : 'all')); if (x) { if (!LG[x.l]) x.ln = (e.league || {}).name || ''; o.push(x); if (!findM(x.id)) X[x.id] = x; } }); });
+        if (rs[0].status === 'fulfilled' || rs[1].status === 'fulfilled') TX[id] = { at: Date.now(), m: o }; save();
+      };
+
+      /* ---- вид ---- */
+      const dark = () => { const x = document.documentElement.dataset.theme; return x === 'dark' || (x !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
+      const ini = n => esc(String(n).split(' ').map(x => x[0] || '').slice(0, 2).join(''));
+      window.ftErr = i => { if (/500-dark/.test(i.src)) i.src = i.src.replace('500-dark', '500'); else i.remove(); };
+      const logo = (x, on) => `<span class="ft-lg"><i>${ini(x.n)}</i>${/^\d+$/.test(x.id) ? `<img src="https://a.espncdn.com/i/teamlogos/soccer/${on || dark() ? '500-dark' : '500'}/${x.id}.png" alt="" loading="lazy" onerror="ftErr(this)">` : ''}</span>`;
+      const rgb = c => [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)), far = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); }, lum = c => { const x = rgb(c); return x[0] * .3 + x[1] * .59 + x[2] * .11; };
+      const cols = m => { const h = m.h.c || (C.tm[m.h.id] || {}).c || '1d5fbf', a0 = m.a.c || (C.tm[m.a.id] || {}).c || 'c0392b', a = far(h, a0) > 95 ? a0 : m.a.c2 && far(h, m.a.c2) > 95 ? m.a.c2 : lum(h) > 140 ? '1b2a49' : 'e8e8ee'; return [h, a]; };
+      const cv = m => { const [a, b] = cols(m); return `--c1:#${a};--c2:#${b}`; };
+      const day0 = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY; };
+      const dayName = ms => { const n = day0(ms) - day0(Date.now()); return n === 0 ? tr('today') : n === 1 ? tr('tomo') : n === -1 ? tr('yest') : dt(ms, { weekday: 'long' }).replace(/^./, c => c.toUpperCase()); };
+      const dnum = ms => dt(ms, { day: 'numeric', month: 'long' }), dyr = ms => dt(ms, { day: 'numeric', month: 'short', year: 'numeric' });
+      const clock = m => /half_?time/i.test(m.x) ? tr('ht') : m.k && m.k !== '0:00' && m.k !== "0'" ? m.k.replace(/'?$/, "'").replace(/:\d\d'/, "'") : tr('live');
+      const stat = m => /postpon/i.test(m.x) ? tr('post') : /cancel|abandon/i.test(m.x) ? tr('canc') : live(m) ? clock(m) : m.h.p !== '' && m.a.p !== '' ? tr('pens', { x: m.h.p + ':' + m.a.p }) : /aet|extra/i.test(m.x) ? tr('aet') : tr('fin');
+      const score = m => `${esc(m.h.s || 0)}:${esc(m.a.s || 0)}`, played = m => !off(m) && m.st !== 'pre';
+      const comp = m => [lgName(m.l) || m.ln || '', m.r && tr('r_' + m.r)].filter(Boolean).join(' · ');
+      const mid = m => played(m) ? `<div class="ft-sc">${score(m)}<small class="${live(m) ? 'ft-lv' : ''}">${esc(stat(m))}</small></div>` : `<div class="ft-sc tm">${off(m) ? '–' : esc(hm(at(m)))}<small>${esc(off(m) ? stat(m) : dayName(at(m)))}</small></div>`;
+      const nz = s => { const n = Math.max(...String(s).split(/[\s-]/).map(w => w.length)); return n > 11 ? 'z2' : n > 8 ? (/[ა-ჰ]/.test(s) ? 'zk' : 'z1') : ''; }; // длинное слово печатаем мельче, чтобы не рвалось
+      const card = m => `<button class="ft-c" data-action="ft-match" data-id="${esc(m.id)}" style="${cv(m)}"><span class="lg">${esc(comp(m))}</span><span class="ft-vs"><span class="t">${logo(m.h, 1)}<b class="${nz(tn(m.h, m.l))}">${esc(tn(m.h, m.l))}</b></span>${mid(m).replace(/div/g, 'span')}<span class="t">${logo(m.a, 1)}<b class="${nz(tn(m.a, m.l))}">${esc(tn(m.a, m.l))}</b></span></span><span class="dt">${esc(over(m) ? dnum(at(m)) : live(m) ? m.v : `${dnum(at(m))}${daysTo(at(m)) && day0(at(m)) - day0(Date.now()) > 1 ? ` (${daysTo(at(m))})` : ''}`)}</span></button>`;
+      const row = (m, sub) => `<button class="ft-r" data-action="ft-match" data-id="${esc(m.id)}"><span class="h ${over(m) && m.a.w ? 'los' : ''}"><span class="${nz(tn(m.h, m.l))}">${esc(tn(m.h, m.l))}</span>${logo(m.h)}</span><span class="m">${played(m) ? score(m) : off(m) ? '–' : esc(hm(at(m)))}${live(m) ? `<small class="ft-lv">${esc(clock(m))}</small>` : off(m) || m.h.p !== '' ? `<small>${esc(stat(m))}</small>` : ''}</span><span class="a ${over(m) && m.h.w ? 'los' : ''}">${logo(m.a)}<span class="${nz(tn(m.a, m.l))}">${esc(tn(m.a, m.l))}</span></span><span class="ds">${esc(sub ? [comp(m), dyr(at(m))].filter(Boolean).join(' · ') : comp(m))}</span></button>`;
+      const drawHome = () => {
+        if (!isOpen('ftSheet')) return; const l = top(), nx = nextM(), had = C.at || all().length;
+        $('ftTop').softHTML = l.map(m => card(m).replace('class="ft-c"', `class="ft-c${m === nx ? ' next' : ''}"`)).join('');
+        $('ftSeg').softHTML = had || failed ? ['near', 'past', 'tabs'].map(k => `<button data-action="ft-seg" data-v="${k}" class="${seg === k ? 'on' : ''}">${esc(tr(k))}</button>`).join('') : '';
+        let h = '';
+        if (seg === 'tabs') h = `<div class="ft-ls">${Object.keys(LG).filter(k => LG[k].t).map(k => `<button class="ft-l" data-action="ft-tab" data-v="${k}"><span>${esc(lgName(k))}${LG[k].c ? `<small>${esc(country(LG[k].c))}</small>` : ''}</span><i>›</i></button>`).join('')}</div>`;
+        else {
+          const q = seg === 'past' ? all().filter(over).reverse().slice(0, 60) : all().filter(m => !over(m)).slice(0, 60); let d = null, buf = '';
+          q.forEach(m => { const k = day0(at(m)); if (k !== d) { h += buf ? `<div class="uf-box">${buf}</div>` : ''; buf = ''; d = k; h += `<div class="ft-day">${esc(dayName(at(m)))} <small>${esc(dnum(at(m)))}</small></div>`; } buf += row(m); });
+          h += buf ? `<div class="uf-box">${buf}</div>` : ''; if (!q.length) h = loading || !had && !failed ? '<div class="uf-sk big"></div>' : `<div class="empty">${esc(tr(failed && !had ? 'none' : 'nomatch'))}</div>`;
+          else h += `<div class="uf-note">${esc(failed && C.at ? tr('old', { d: dt(C.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : tr('src'))}</div>`;
+        }
+        $('ftList').softHTML = h;
+      };
+      const showNext = () => { const b = $('ftTop'), c = b.querySelector('.next'); if (c) b.scrollLeft = c.offsetLeft - (b.clientWidth - c.offsetWidth) / 2; };
+
+      const av = (p, k, extra) => { const im = /^https:\/\//.test(p.im || '') ? p.im : /^\d+$/.test(p.id) && star(p.n) ? `https://a.espncdn.com/i/headshots/soccer/players/full/${p.id}.png` : ''; return `<span class="ft-av ${star(p.n) ? 'star' : ''}" ${k ? `style="--k:#${k};--kt:${lum(k) > 150 ? '#10141c' : '#fff'}"` : ''}><span>${esc(p.j || String(p.n)[0])}</span>${im ? `<img src="${esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${extra || ''}</span>`; };
+      const CARD = { y: '<i class="ft-cd"></i>', r: '<i class="ft-cd r"></i>', yr: '<i class="ft-cd yr"></i>' };
+      // расстановка: линии берём из схемы (4-3-3), место игрока из его позиции
+      const linesOf = r => {
+        const xi = r.l.filter(p => p.x).slice(0, 11), deep = q => { q = q.toUpperCase(); return /^G/.test(q) ? 0 : /WB/.test(q) ? 1.200 : /^(CD|CB|SW|D$|LB|RB|[LR]CB)/.test(q) ? 1 : /^DM|^[LR]DM|^CDM/.test(q) ? 2 : /^(LM|RM)/.test(q) ? 3 : /^AM|^CAM/.test(q) ? 3.500 : /^(CM|M|[LR]CM)/.test(q) ? 2.600 : /^(LW|RW)/.test(q) ? 4 : 4.500; }, wide = q => { q = q.toUpperCase(); return /^L(B|M|W|WB|F)/.test(q) ? -2 : /^R(B|M|W|WB|F)/.test(q) ? 2 : /-L|^LC/.test(q) ? -1 : /-R|^RC/.test(q) ? 1 : 0; };
+        if (xi.length < 11) return null; const s = xi.map(p => ({ p, d: deep(p.q), w: wide(p.q) })).sort((a, b) => a.d - b.d || a.p.f - b.p.f); if (s[0].d > 0) { const g = s.findIndex(x => x.p.f === 1); if (g > 0) s.unshift(s.splice(g, 1)[0]); }
+        let n = (r.f.match(/\d+/g) || []).map(Number); if (n.reduce((a, b) => a + b, 0) !== 10) { n = []; [[0, 1.500], [1.500, 3.200], [3.200, 9]].forEach(([a, b]) => { const c = s.slice(1).filter(x => x.d > a && x.d <= b).length; if (c) n.push(c); }); if (n.some(x => x > 5)) n = [4, 3, 3]; }
+        const o = [[s[0].p]]; let i = 1; n.forEach(k => { o.push(s.slice(i, i + k).sort((a, b) => a.w - b.w).map(x => x.p)); i += k; }); return o;
+      };
+      const pitch = (m, o) => {
+        if (!o.r.h || !o.r.a) return ''; const A = linesOf(o.r.h), B = linesOf(o.r.a); if (!A || !B) return ''; const c = cols(m);
+        const pl = (p, k) => { const e = o.ev.filter(x => x.p.some(q => q.id && q.id === p.id)), gl = e.filter(x => /^(g|pg)$/.test(x.k) && x.p[0].id === p.id).length, og = e.some(x => x.k === 'og' && x.p[0].id === p.id), cd = e.filter(x => /^(y|yr|r)$/.test(x.k)).pop(), out = e.find(x => x.k === 's' && x.p[1] && x.p[1].id === p.id); return `<button class="ft-p" data-action="ft-man" data-id="${esc(p.id)}" data-t="${esc(k ? m.a.id : m.h.id)}" data-n="${esc(p.n)}">${av(p, c[k], (gl || og ? `<i class="bd">${gl ? '⚽'.repeat(Math.min(gl, 3)) : '🥅'}</i>` : '') + (cd ? `<i class="bd l">${CARD[cd.k]}</i>` : '') + (out ? `<i class="bd b">↓${esc(out.m)}</i>` : ''))}<span>${esc(sur(p))}</span></button>`; };
+        const ln = (l, k) => `<div class="ft-ln">${l.map(p => pl(p, k)).join('')}</div>`, nm = (x, r) => `<div class="ft-tn"><span>${logo(x, 1)}${esc(tn(x, m.l))}</span><b>${esc(r.f)}</b></div>`;
+        // хозяева сверху смотрят вниз, поэтому их стороны зеркальны
+        return `<div class="ft-pt">${nm(m.h, o.r.h)}${A.map(l => ln(l.slice().reverse(), 0)).join('')}${B.slice().reverse().map(l => ln(l, 1)).join('')}${nm(m.a, o.r.a)}</div>`;
+      };
+      const sec = (k, x) => `<div class="uf-sec"><span>${esc(tr(k))}</span>${x ? `<small>${esc(x)}</small>` : ''}</div>`;
+      const ofTeam = id => { const s = {}; Object.values(C.lg).flatMap(x => x.m).concat((TX[id] || {}).m || []).forEach(m => { if (m.h.id === id || m.a.id === id) s[m.id] = findM(m.id) || m; }); return Object.values(s).sort((a, b) => at(a) - at(b)); };
+      const starsOf = id => ((C.sq[id] || {}).p || []).filter(p => star(p.n)).slice(0, 5);
+      const plb = (p, id, k, sub) => `<button class="ft-pl" data-action="ft-man" data-id="${esc(p.id)}" data-t="${esc(id)}" data-n="${esc(p.n)}">${av(p, k)}<span class="${nz(pn(p.n))}">${esc(pn(p.n))}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
+      const drawMatch = () => {
+        if (!isOpen('ftMatch')) return; const m = findM(cur); if (!m) return; const o = D[m.id], H = tn(m.h, m.l), A = tn(m.a, m.l), c = cols(m), g = s => m.g.filter(x => x[0] === s).map(x => `<div>${/^(r|yr)$/.test(x[3]) ? CARD[x[3]] : '⚽'} ${esc(pn(x[2]).replace(/^(\S)\S* (?=\S)/, star(x[2]) ? '$&' : '$1. '))} ${esc(x[1])}${x[3] === 'pg' ? ` (${esc(tr('pen'))})` : x[3] === 'og' ? ` (${esc(tr('own'))})` : ''}</div>`).join('');
+        $('ftMatchH').textContent = `${H} – ${A}`;
+        const tb = (x) => `<button class="t" data-action="ft-team" data-id="${esc(x.id)}">${logo(x, 1)}<b class="${nz(tn(x, m.l))}">${esc(tn(x, m.l))}</b></button>`;
+        let h = `<div class="ft-hero" style="${cv(m)}"><div class="lg">${esc(comp(m))}</div><div class="ft-vs">${tb(m.h)}${mid(m)}${tb(m.a)}</div>${m.g.length ? `<div class="ft-gl"><div>${g(0)}</div><div>${g(1)}</div></div>` : ''}</div>`;
+        const cap = m.v ? capOf(m.v) : null, pl = [m.ci, country(m.co)].filter(Boolean).join(', '), dn = over(m) || live(m) ? '' : daysTo(at(m));
+        h += `<div class="ft-inf"><b>${esc(at(m) < Date.now() - 200 * DAY ? dyr(at(m)) : dt(at(m), { weekday: 'long', day: 'numeric', month: 'long' }))}, ${esc(hm(at(m)))}</b>${dn ? ` <span>(${esc(dn)})</span>` : ''}${m.v || pl ? `<div>${esc([m.v, pl].filter(Boolean).join(' · '))}</div>` : ''}${cap || o && (o.att || o.ref) ? `<small>${esc([o && o.att ? `${tr('att')}: ${o.att.toLocaleString(LOCALES[state.lang])}` : cap ? `~${cap.toLocaleString(LOCALES[state.lang])} ${tr('seats')}` : '', o && o.ref ? `${tr('ref')}: ${o.ref}` : ''].filter(Boolean).join(' · '))}</small>` : ''}</div>`;
+        const xi = o ? pitch(m, o) : '';
+        const evs = o && o.ev.length ? sec('ev') + `<div class="uf-box">${o.ev.map(e => { const a = e.p[0] || {}, b = e.p[1], ic = /^(g|pg|og)$/.test(e.k) ? '⚽' : e.k === 'pm' ? '❌' : e.k === 's' ? '🔄' : CARD[e.k], sm = e.k === 'g' && b && b.n ? tr('assist', { x: pn(b.n) }) : e.k === 'pg' ? tr('pen') : e.k === 'og' ? tr('own') : e.k === 'pm' ? tr('misp') : e.k === 's' && b ? '↓ ' + pn(b.n) : '', bold = /^(g|pg|og)$/.test(e.k); return `<div class="ft-e"><i>${esc(e.m)}</i><div class="x ${e.s === 'h' ? 'l' : 'r'}"><em style="font-style:normal">${ic}</em><span>${bold ? '<b>' : ''}${esc((e.k === 's' ? '↑ ' : '') + pn(a.n || ''))}${bold ? '</b>' : ''}${sm ? `<small>${esc(sm)}</small>` : ''}</span></div></div>`; }).join('')}</div>` : '';
+        const K = ['possessionPct', 'totalShots', 'shotsOnTarget', 'wonCorners', 'foulsCommitted', 'offsides', 'saves'], pc = k => k === 'possessionPct' ? v => Math.round(v) + '%' : v => String(Math.round(v)), sb = o && played(m) ? K.map(k => { const s = o.s[k]; if (s && k === 'possessionPct' && s.h != null) { s.h = Math.round(s.h); s.a = 100 - s.h; } return s && (s.h != null || s.a != null) && (s.h || s.a) ? bar(tr(k), s.h, s.a, pc(k)(s.h || 0), pc(k)(s.a || 0), 0) : ''; }).join('') : '';
+        const stt = sb ? sec('st') + `<div class="uf-box" style="${lum(c[0]) < 45 || lum(c[0]) > 225 ? '' : `--red:#${c[0]};`}${lum(c[1]) < 45 || lum(c[1]) > 225 ? '' : `--blue:#${c[1]}`}">${sb}</div>` : '';
+        const benches = o && o.r.h && o.r.a ? `<div class="uf-sec"><span>${esc(tr(xi ? 'subs' : 'xi'))}</span></div><div class="uf-box ft-sb">${['h', 'a'].map(s => `<div>${o.r[s].l.filter(p => !xi || !p.x).map(p => { const i = o.ev.find(e => e.k === 's' && e.p[0] && e.p[0].id === p.id), gl = o.ev.filter(e => /^(g|pg)$/.test(e.k) && e.p[0] && e.p[0].id === p.id).length; return `<button class="ft-s ${star(p.n) ? 'st' : ''}" data-action="ft-man" data-id="${esc(p.id)}" data-t="${esc(m[s].id)}" data-n="${esc(p.n)}"><em>${esc(p.j)}</em><span>${esc(sur(p))}${i ? ` <small>↑${esc(i.m)}</small>` : ''}${gl ? ' ⚽' : ''}</span></button>`; }).join('')}</div>`).join('')}</div>` : '';
+        const lineup = xi ? sec('xi') + xi + benches : benches;
+        const sh = starsOf(m.h.id), sa = starsOf(m.a.id), strs = !xi && sh.length + sa.length ? sec('stars') + `<div class="uf-box ft-stars"><div>${sh.map(p => plb(p, m.h.id, c[0], p.q && tr('pos_' + p.q))).join('')}</div><div>${sa.map(p => plb(p, m.a.id, c[1], p.q && tr('pos_' + p.q))).join('')}</div></div>` : '';
+        const fm = o && o.fm.h && o.fm.a && o.fm.h.length + o.fm.a.length ? sec('form') + `<div class="uf-box ft-fm">${['h', 'a'].map(s => `<div><b>${logo(m[s])}${esc(tn(m[s], m.l))}</b><div class="ft-wl">${o.fm[s].map(x => `<i class="${x.w}" title="${esc(x.o + ' ' + x.s)}">${x.w === 'w' ? '✓' : x.w === 'l' ? '✕' : '='}</i>`).join('')}</div></div>`).join('')}</div>` : '';
+        const hh = o && o.hh.length ? sec('h2h') + `<div class="uf-box">${o.hh.slice(0, 5).map(x => `<div class="ft-r"><span class="h ${+x.as > +x.hs ? 'los' : ''}"><span class="${nz(tn(x.h, m.l))}">${esc(tn(x.h, m.l))}</span>${logo(x.h)}</span><span class="m">${esc(x.hs)}:${esc(x.as)}</span><span class="a ${+x.hs > +x.as ? 'los' : ''}">${logo(x.a)}<span class="${nz(tn(x.a, m.l))}">${esc(tn(x.a, m.l))}</span></span><span class="ds">${esc([x.l, x.d && dyr(+new Date(x.d))].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>` : '';
+        h += (played(m) ? evs + stt + lineup : lineup + strs) + fm + hh;
+        if (!o) h += drawMatch.busy ? '<div class="uf-sk big"></div>' : `<div class="uf-note">${esc(tr('nodata'))}</div>`; else if (!lineup && !over(m)) h += `<div class="uf-note">${esc(tr('xiw'))}</div>`;
+        $('ftMatchB').softHTML = h;
+      };
+      const drawTeam = () => {
+        if (!team || !isOpen('ftTeam')) return; const id = team.id, l = ofTeam(id), m0 = l[0], x = C.tm[id] || (m0 ? { n: (m0.h.id === id ? m0.h : m0.a).n, l: m0.l, nat: nat(m0.l) } : { n: team.n || '', l: '' }), N = tn(x, x.l), f = l.filter(m => !over(m)).slice(0, 6), p = l.filter(m => over(m) && !off(m)).slice(-8).reverse();
+        const tb = TB[x.l], pos = tb && LG[x.l] && LG[x.l].c && tb.g[0] && tb.g[0].r.find(r => r.id === id), sq = (C.sq[id] || {}).p || [], k = hex(x.c);
+        $('ftTeamH').textContent = N;
+        let h = `<div class="ft-me">${logo({ id, n: x.n })}<div><b>${esc(N)}</b>${LG[x.l] && !x.nat ? `<small>${esc([LG[x.l].c && country(LG[x.l].c)].filter(Boolean).join(''))}</small>` : ''}${LG[x.l] && LG[x.l].c ? `<button data-action="ft-tab" data-v="${esc(x.l)}" data-t="${esc(id)}">${esc(lgName(x.l))}${pos && pos.r ? ` · ${esc(tr('place', { n: pos.r }))}` : ''} ›</button>` : ''}</div></div>`;
+        if (f.length) h += sec('next') + `<div class="uf-box">${f.map(m => row(m, 1)).join('')}</div>`;
+        if (p.length) h += sec('last') + `<div class="uf-box">${p.map(m => row(m, 1)).join('')}</div>`;
+        if (sq.length) h += sec('squad') + ['G', 'D', 'M', 'F'].map(q => { const z = sq.filter(y => (y.q || 'M') === q).sort((a, b) => (star(b.n) ? 1 : 0) - (star(a.n) ? 1 : 0) || (+a.j || 99) - (+b.j || 99)); return z.length ? `<div class="ft-day"><small>${esc(tr('pos_' + q))}</small></div><div class="uf-box ft-stars">${z.map(y => plb(y, id, k || '3a4256', country(y.c))).join('')}</div>` : ''; }).join('');
+        if (team.busy && !sq.length) h += '<div class="uf-sk"></div>'; else if (!f.length && !p.length && !sq.length) h += `<div class="empty">${esc(tr('nodata'))}</div>`;
+        $('ftTeamB').softHTML = h;
+      };
+      const ageOf = p => { if (!p.b) return p.y || 0; const [y, m, d] = p.b.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
+      const drawMan = () => {
+        if (!man || !isOpen('ftMan')) return; const w = who(man.id), p = Object.assign({ id: man.id, n: man.n, st: [] }, man.x || {}, w ? w[0] : {}), tid = w ? w[1] : man.t, x = C.tm[tid] || {}, a = ageOf(p), kv = (k, v) => v ? `<div class="uf-kv"><span>${esc(tr(k))}</span><b>${esc(v)}</b></div>` : '', s = p.st || [], gk = p.q === 'G';
+        $('ftManH').textContent = pn(p.n);
+        let h = `<div class="ft-me">${av(p, hex(x.c) || '3a4256')}<div><b>${esc(pn(p.n))}</b>${p.q || pn(p.n) !== p.n ? `<small>${esc([pn(p.n) !== p.n && p.n, p.q && tr('pos_' + p.q)].filter(Boolean).join(' · '))}</small>` : ''}${x.n ? `<button data-action="ft-team" data-id="${esc(tid)}">${logo({ id: tid, n: x.n })}${esc(tn(x, x.l))} ›</button>` : ''}</div></div>`;
+        const tl = [[s[0], 'apps'], gk ? [s[3], 'svs'] : [s[1], 'goals'], gk ? [null] : [s[2], 'ast']].filter(q => q[0] != null);
+        if (tl.length) h += sec('season') + `<div class="ft-ns">${tl.map(q => `<div><b>${esc(q[0])}</b><small>${esc(tr(q[1]))}</small></div>`).join('')}</div>`;
+        const base = kv('ctry', p.c && country(p.c)) + kv('num', p.j) + kv('born', p.b && dt(new Date(p.b + 'T12:00:00'), { day: 'numeric', month: 'long', year: 'numeric' })) + kv('age', a && tr('yo', { n: a, w: plr(a, 'год', 'года', 'лет') })) + kv('height', p.h && tr('cm', { n: p.h }));
+        if (base) h += `<div class="uf-box" style="margin-top:12px">${base}</div>`; else if (man.busy) h += '<div class="uf-sk"></div>';
+        const f = tid ? ofTeam(tid).filter(m => !over(m)).slice(0, 3) : []; if (f.length) h += sec('next') + `<div class="uf-box">${f.map(m => row(m, 1)).join('')}</div>`;
+        $('ftManB').softHTML = h;
+      };
+      const drawTab = () => {
+        if (!tab || !isOpen('ftTab')) return; const o = TB[tab.l]; $('ftTabH').textContent = lgName(tab.l);
+        $('ftTabB').softHTML = !o ? tab.busy ? '<div class="uf-sk big"></div>' : `<div class="empty">${esc(tr('notab'))}</div>` : o.g.map(g => `${g.n ? `<div class="ft-day">${esc(g.n)}</div>` : ''}<div class="uf-box"><table class="ft-t"><tr><th>#</th><th>${esc(tr('tm'))}</th><th>${esc(tr('p'))}</th><th>${esc(tr('g'))}</th><th>${esc(tr('gd'))}</th><th>${esc(tr('pts'))}</th></tr>${g.r.map((r, i) => `<tr class="${tier(r, tab.l) > 1 ? 'top' : ''} ${r.id === tab.t ? 'me' : ''}" data-action="ft-team" data-id="${esc(r.id)}" data-n="${esc(r.n)}" data-l="${esc(tab.l)}"><td style="${r.z ? `--z:#${r.z}` : ''}">${esc(r.r || i + 1)}</td><td><span class="tm">${logo(r)}<span>${esc(tn(r, tab.l))}</span></span></td><td>${esc(r.p == null ? '' : r.p)}</td><td>${esc(r.w == null ? '' : r.w)}</td><td>${esc(r.gd == null ? '' : r.gd)}</td><td>${esc(r.pt == null ? '' : r.pt)}</td></tr>`).join('')}</table></div>`).join('')
+          + (o.sc.length ? sec('scorers') + `<div class="uf-box">${o.sc.map((p, i) => `<div class="uf-kv"><span style="color:inherit"><b>${i + 1}. ${esc(pn(p.n))}</b>${p.t ? ` <small style="color:var(--muted)">${esc(tn({ n: p.t }, tab.l))}</small>` : ''}</span><b>${esc(p.v)}</b></div>`).join('')}</div>` : '') + `<div class="uf-note">${esc(tr('src'))}</div>`;
+      };
+      const drawSearch = () => {
+        const on = $('ftFind').classList.contains('on'), qs = on ? words(query) : []; $('ftSheet').classList.toggle('finding', on && !!qs.length);
+        if (!on || !qs.length) { $('ftRes').innerHTML = ''; return; } if (!isOpen('ftSheet')) return;
+        const E = Object.entries(C.tm).map(([id, x]) => { const h = T[norm(x.n)] || []; return { id, x, s: Math.max(find(qs, words(x.n)), h[1] ? find(qs, words(h[1])) : 0, h[2] ? find(qs, words(h[2])) : 0, x.nat ? find(qs, words(country(x.n) + ' ' + (NN[norm(x.n)] || ''))) : 0) }; }).filter(r => r.s >= .8).sort((a, b) => b.s - a.s || tier(b.x, b.x.l) - tier(a.x, a.x.l)).slice(0, 5);
+        const P = new Map(); Object.keys(C.sq).forEach(k => C.sq[k].p.forEach(p => { if (P.has(p.id) && (C.tm[k] || {}).nat) return; const st = star(p.n), s = Math.max(find(qs, words(p.n)), st ? find(qs, words(st[0])) : 0, st ? find(qs, words(st[1])) : 0); if (s >= .8) P.set(p.id, { p, k, s: s + (st ? .15 : 0) }); }));
+        const mx = Math.max(0, ...[...P.values()].map(r => r.s)), F = [...P.values()].filter(r => r.s >= mx - .16).sort((a, b) => b.s - a.s).slice(0, 8);
+        let h = E.map(({ id, x }) => { const l = ofTeam(id), n = l.find(m => !over(m)), q = l.filter(m => over(m) && !off(m)).pop(); return `<div class="uf-box"><button class="ft-pl" data-action="ft-team" data-id="${esc(id)}">${logo({ id, n: x.n })}<span>${esc(tn(x, x.l))}</span></button>${[n, q].filter(Boolean).map(m => row(m, 1)).join('')}</div>`; }).join('');
+        if (F.length) h += `<div class="uf-box">${F.map(({ p, k }) => plb(p, k, hex((C.tm[k] || {}).c) || '3a4256', [tn(C.tm[k] || { n: '' }, (C.tm[k] || {}).l), p.q && tr('pos_' + p.q)].filter(Boolean).join(' · '))).join('')}</div>`;
+        $('ftRes').softHTML = h ? h + (sqRun ? `<div class="uf-note">${esc(tr('more'))}</div>` : '') : `<div class="empty">${esc(tr(sqRun ? 'more' : 'nothing'))}</div>`;
+      };
+      const draw = () => { drawHome(); drawMatch(); drawTeam(); drawMan(); drawTab(); drawSearch(); };
+
+      window.ftInfo = () => { const l = all().filter(live).sort((a, b) => rate(b) - rate(a)), m = l[0] || nextM(); return m ? { live: live(m), over: over(m), a: tn(m.h, m.l), b: tn(m.a, m.l), sc: played(m) ? `${m.h.s || 0}:${m.a.s || 0}` : '', k: live(m) ? clock(m) : '', when: `${dt(at(m), { day: 'numeric', month: 'short' })}, ${hm(at(m))}`, la: logo(m.h), lb: logo(m.a) } : null; };
+
+      /* ---- окна: смахивание возвращает туда, откуда пришли, даже если окно встретилось дважды ---- */
+      const NAV = { ftMatch: { get: () => cur, set: v => { cur = v; } }, ftTeam: { get: () => team, set: v => { team = v; } }, ftMan: { get: () => man, set: v => { man = v; } }, ftTab: { get: () => tab, set: v => { tab = v; } } }, B = id => $(id + 'B');
+      let frames = [], back = null;
+      const giveBack = () => {
+        if (!back) return; const f = back; clearTimeout(f.tm); back = null; const i = frames.indexOf(f); if (i < 0 || isOpen(f.id)) return;
+        const el = $(f.id), pn = el.querySelector('.sheet-panel'), nx = frames[i + 1], p = nx ? sheetStack.indexOf(nx.id) : -1;
+        clearTimeout(el._outT); pn.style.transition = 'none'; el.classList.remove('out'); el.classList.add('open'); el.style.zIndex = f.z; if (p >= 0) sheetStack.splice(p, 0, f.id); else sheetStack.push(f.id);
+        NAV[f.id].set(f.v); f.off = false; B(f.id).innerHTML = ''; draw(); B(f.id).scrollTop = f.y; void pn.offsetHeight; requestAnimationFrame(() => { pn.style.transition = ''; });
+      };
+      const go = (id, v) => {
+        giveBack(); const N = NAV[id];
+        if (isOpen(id)) {
+          const f = frames.filter(x => x.id === id && !x.off).pop(), el = $(id); if (f) { f.v = N.get(); f.y = B(id).scrollTop; f.off = true; }
+          const i = sheetStack.lastIndexOf(id); if (i >= 0) sheetStack.splice(i, 1);
+          const pn = el.querySelector('.sheet-panel'); pn.style.transition = 'none'; el.classList.remove('open', 'opening', 'out'); void el.offsetHeight; pn.style.transition = '';
+        }
+        N.set(v); B(id).innerHTML = ''; const z = Math.max(61, ...frames.map(f => f.z)) + 1; frames.push({ id, z, off: false }); openSheet(id); $(id).style.zIndex = z; B(id).scrollTop = 0;
+      };
+      { const _cs = closeSheet; closeSheet = function (id) {
+        if (!NAV[id] || !isOpen(id)) return _cs.apply(this, arguments); giveBack(); const r = _cs.apply(this, arguments);
+        for (let i = frames.length - 1; i >= 0; i--) if (frames[i].id === id && !frames[i].off) { frames.splice(i, 1); break; }
+        if (!sheetStack.some(x => /^ft/.test(x))) { frames = []; return r; }
+        const f = frames.filter(x => x.id === id && x.off).pop(); if (f) { back = f; f.tm = setTimeout(giveBack, 600); } return r;
+      }; }
+      { const _os = openSheet; openSheet = function (id) { const r = _os.apply(this, arguments); if (id === 'ftSheet') { const had = all().length; draw(); showNext(); load().then(() => { if (!had) showNext(); }); } return r; }; }
+      const closeAll = () => {
+        if (back) clearTimeout(back.tm); back = null; frames = []; const l = sheetStack.filter(id => /^ft/.test(id)), last = l.pop();
+        l.forEach(id => { closeSheet(id); clearTimeout($(id)._outT); $(id).classList.remove('out'); }); if (last) closeSheet(last);
+        query = ''; $('ftQ').value = ''; $('ftFind').classList.remove('on'); seg = 'near'; drawSearch(); cur = ''; team = man = tab = null; tilesRefresh();
+      };
+      ['ftSheet', ...Object.keys(NAV)].forEach(id => {
+        const head = $(id).querySelector('.sheet-head'), ask = document.createElement('div'); ask.className = 'end-ask'; $(id).querySelector('.sheet-panel').appendChild(ask);
+        ask.addEventListener('click', e => { const b = e.target.closest('[data-jea]'); if (!b && e.target !== ask) return; ask.classList.remove('show'); if (b && b.dataset.jea === 'yes') { closeAll(); haptic('success'); } });
+        let tm = null, x = 0, y = 0; const stop = () => clearTimeout(tm);
+        head.addEventListener('pointerdown', e => { stop(); if (e.target.closest('button, input')) return; x = e.clientX; y = e.clientY; tm = setTimeout(() => { if (!isOpen(id)) return; haptic('warning'); ask.innerHTML = `<div class="jea-card"><div class="jea-q">${esc(tr('bye'))}</div><div class="jea-btns"><button data-jea="no">${t('jk_no')}</button><button data-jea="yes" class="danger">${t('jk_yes')}</button></div></div>`; ask.classList.add('show'); }, 550); });
+        head.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 8) stop(); }, true); ['pointerup', 'pointercancel'].forEach(n => head.addEventListener(n, stop, true));
+      });
+      const pull = id => { const m = findM(id); if (!m) return Promise.resolve(); return loadD(m).catch(() => {}).then(() => { if (cur === id) { drawMatch.busy = false; drawMatch(); } }); };
+      Object.assign(actions, {
+        'ft-match': el => { const id = el.dataset.id, m = findM(id); if (!m) return; go('ftMatch', id); drawMatch.busy = !D[id]; drawMatch(); if (!D[id] || !over(m) || Date.now() - D[id].at > 36e5) pull(id); if (!played(m)) Promise.allSettled([loadS(m.h.id), loadS(m.a.id)]).then(() => { save(); drawMatch(); }); setTimeout(drawMatch, 3500); },
+        'ft-team': el => { const id = el.dataset.id; if (!/^\d+$/.test(id)) return; if (!C.tm[id] && el.dataset.l) C.tm[id] = { n: el.dataset.n, c: '', l: el.dataset.l, nat: nat(el.dataset.l) ? 1 : 0 }; const me = { id, n: el.dataset.n || '', busy: true }; go('ftTeam', me); drawTeam(); loadT(id).catch(() => {}).then(() => { me.busy = false; draw(); }); },
+        'ft-man': async el => {
+          const { id, n, t: tid } = el.dataset; if (!id && !n) return; const me = { id, n, t: tid, busy: true }; go('ftMan', me); drawMan();
+          try { if (!who(id) && tid) await loadS(tid); } catch (e) {} if (!who(id) && /^\d+$/.test(id)) { try { me.x = mk(Object.assign({ id }, await get(`https://sports.core.api.espn.com/v2/sports/soccer/athletes/${id}?lang=en&region=us`))); } catch (e) {} } me.busy = false; drawMan();
+        },
+        'ft-tab': el => { const me = { l: el.dataset.v, t: el.dataset.t || '', busy: true }; go('ftTab', me); drawTab(); loadTab(me.l).catch(() => {}).then(() => { me.busy = false; drawTab(); }); },
+        'ft-seg': el => { seg = el.dataset.v; haptic('light'); drawHome(); },
+        'ft-find': () => { if ($('ftFind').classList.contains('on')) return; $('ftFind').classList.add('on'); $('ftQ').focus({ preventScroll: true }); loadAll(); drawSearch(); },
+        'ft-findx': () => { query = ''; $('ftQ').value = ''; $('ftQ').blur(); $('ftFind').classList.remove('on'); drawSearch(); }
+      });
+      $('ftQ').addEventListener('blur', () => setTimeout(() => { if (!$('ftQ').value.trim() && document.activeElement !== $('ftQ')) { query = ''; $('ftFind').classList.remove('on'); drawSearch(); } }, 150));
+      $('ftQ').addEventListener('input', e => { query = e.target.value; drawSearch(); }); $('ftQ').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+      setInterval(() => { if (document.hidden) return; if (isOpen('ftSheet') || (currentTab === 'apps' && all().some(live))) load(); if (isOpen('ftMatch')) { const m = findM(cur); if (m && (hot(m) || live(m) || (!over(m) && at(m) - Date.now() < 75 * 6e4 && Date.now() - (D[cur] || { at: 0 }).at > 12e4))) pull(cur); } }, 30000);
+      const idle = () => { if (!document.hidden && currentTab === 'apps') load(); };
+      { const _st = showTab; showTab = function () { const r = _st.apply(this, arguments); setTimeout(idle, 1200); return r; }; }
+      document.addEventListener('visibilitychange', idle);
+      { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); draw(); $('ftQ').placeholder = tr('find'); }; } $('ftQ').placeholder = tr('find');
+      document.querySelectorAll('#ftSheet [data-i18n], #appGrid [data-v="ftSheet"] [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
     }
 
     /* ===== 4.5: окна закрываются вниз; если внутри что-то идёт, оно продолжается, а на карточке виден индикатор ===== */
@@ -11076,6 +11470,7 @@ var qrcode = function() {
         dlSheet: () => dl.busy ? up(t('bg_dl_find')) : dl.prep ? up(t('bg_dl_n', { p: dl.prepP || '' })) : !seen.dlSheet && dl.file && !dl.file.failed ? up(t('bg_ready'), 'done') : null,
         mvSheet: () => { const q = $('mvQ').value.trim(); return q ? up(t('bg_q', { x: q }), 'done') : null; },
         salesSheet: () => { let b = ''; try { const w = salesWin(); b = w && w.akBusy ? w.akBusy() : ''; } catch (e) {} return b ? up(t('bg_open_x', { x: b }), 'done') : null; },
+        ftSheet: () => { const u = ftInfo(); return u && u.live ? up(`${u.a} ${u.sc} ${u.b} · ${u.k}`) : null; },
         ufcSheet: () => { const u = ufcInfo(); return u && u.live ? up(u.a ? `${u.a} – ${u.b}` : t('uf_live')) : null; },
         wishSheet: () => wishInfo().busy ? up(t('ws_find')) : null,
         billiard: () => { const b = state.billiard, c = Number(b.cur1) || Number(b.cur2); return c || BC().run ? up(`${t('g_live')} · ${Number(b.cur1) || 0} : ${Number(b.cur2) || 0}`) : null; },
@@ -11191,6 +11586,10 @@ var qrcode = function() {
             const l = list().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)).slice(0, 4);
             return l.length ? `<div class="tw-rows">${l.map(x => `<div class="tw-r ${x.done ? 'off' : ''}" role="button" data-action="tw-list"><i class="tw-ck ${x.done ? 'on' : ''}" role="button" data-action="tw-chk" data-id="${esc(x.id)}" aria-label="✓">${x.done ? '✓' : ''}</i><span>${esc(x.name)}</span><em>${esc(x.store || t('tw_any'))}</em></div>`).join('')}</div>` : hint(t('tw_none_sl'));
           } },
+        ftSheet: {
+          small: () => { const u = ftInfo(); return u && !u.over ? `<b>${esc(u.a)}</b> ${esc(u.when)}` : esc(t('ft_sub')); },
+          line: big => { const u = ftInfo(); return !u || u.over ? t('ft_sub') : big ? u.when : `${u.a} – ${u.b} · ${u.when}`; },
+          big: () => { const u = ftInfo(); return u ? `<div class="tw-uf"><div>${u.la}<b>${esc(u.a)}</b></div><span class="ft-x">${esc(u.sc || '–')}</span><div>${u.lb}<b>${esc(u.b)}</b></div></div>` : hint(t('ft_help')); } },
         ufcSheet: {
           small: () => { const u = ufcInfo(); return u && !u.over ? `<b>${esc(u.s)}</b> ${esc(u.when)}` : esc(t('uf_sub')); },
           line: big => { const u = ufcInfo(); return !u || u.over ? t('uf_sub') : big ? `${u.s} · ${u.when}` : u.a ? `${u.a} – ${u.b} · ${u.when}` : `${u.s} · ${u.when}`; },
